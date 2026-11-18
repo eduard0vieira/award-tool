@@ -1,6 +1,6 @@
 # Smiles: the two blocks (406 and 403)
 
-Last updated: 2026-10-06.
+Last updated: 2026-11-18.
 
 The Smiles search runs from inside Chrome, with the page sitting on the API's
 origin (`api-air-flightsearch-prd.smiles.com.br`). There are two different ways
@@ -187,3 +187,27 @@ becomes a failed day.
   and the pace goes from ~1 per 7-8 s to ~1 per 4 s. Not yet measured against
   the budget: the 372 calls above were at the old pace. A 406 at the new pace
   is the signal to go back to 1.
+
+## Two calls in flight got the IP blocked (2026-11-18)
+
+- GRU→MCO with ceilings: 47 probes + 63 details (~110 calls) in 8 min, no 406.
+- MCO→GRU started right after it, at the same pace (two in flight, one start
+  every ~4 s). The 406 came about 40 calls in, so ~150 calls in ~12 min.
+- From there every 10 min recheck let one or two calls through, and the sweep
+  went straight back to full pace and got another 406. That leg made ~100
+  calls in 117 min. Each log line said "0 de no máximo 180 min", because each
+  passing call ended the block, so the 3 h limit never came close.
+- Compare with 2026-10-06: 372 calls in a row at one every ~7 s, with no 406.
+  The limit looks like a rate, not a daily count, but the window was not
+  measured.
+
+What changed:
+
+- `SMILES_PARALLEL` defaults to 1 again.
+- Each block doubles the interval between calls (up to `SMILES_MAX_INTERVAL_MS`,
+  60 s), and 30 clean calls halve it back toward `SMILES_SEARCH_INTERVAL_MS`.
+  The pace is kept across sweeps, since the return leg starts into the same
+  window.
+
+Still open: whether the notebook and the Mac share a public IP. If both sweep
+Smiles at once, they spend the same budget.
