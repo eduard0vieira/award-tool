@@ -667,12 +667,11 @@ const BLOCK_RECHECK_MS = Number(process.env.SMILES_BLOCK_RECHECK_MS) || 10 * 60_
 const MAX_BLOCK_WAIT_MS = Number(process.env.SMILES_MAX_BLOCK_WAIT_MS) || 3 * 60 * 60_000;
 const MAX_CONSECUTIVE_FAILURES = 3;
 
-// Calls in flight at once. Smiles takes 4-8 s to answer, so a second call while
-// the first waits roughly halves a sweep without asking for more: the limiter
-// still spaces every start by SMILES_SEARCH_INTERVAL_MS. Read per sweep so the
-// tests can pin it.
+// Calls in flight at once. One: at one call every ~7 s, 372 calls passed in a
+// row (2026-10-06); with two in flight (one every ~4 s) the IP got the 406
+// after ~150 calls in ~12 min (2026-11-18). Read per sweep so the tests can pin it.
 function smilesParallel(): number {
-  return Math.max(1, Number(process.env.SMILES_PARALLEL) || 2);
+  return Math.max(1, Number(process.env.SMILES_PARALLEL) || 1);
 }
 
 // Runs `work` over the items with up to `limit` in flight, in order of start.
