@@ -6,6 +6,7 @@ import type { Page } from "playwright";
 import { FIXTURES_DIR } from "../../core/paths.ts";
 
 process.env.SMILES_SEARCH_INTERVAL_MS = "1";
+process.env.SMILES_MAX_INTERVAL_MS = "4";
 process.env.SMILES_PARALLEL = "1";
 process.env.SMILES_BLOCK_RECHECK_MS = "30";
 process.env.SMILES_MAX_BLOCK_WAIT_MS = "200";
@@ -60,6 +61,20 @@ describe("Smiles sweep on a route without calendar", () => {
     assert.equal(asked[3], asked[4]);
     assert.equal(asked[4], asked[5]);
     assert.ok(logs.some((m) => m.includes("(406). Esperando")));
+  });
+
+  test("slows down after a 406 and speeds up again after a clean run", async () => {
+    const { page } = fakePage((call) => (call === 2 ? blocked : partnerDay));
+    const logs: string[] = [];
+    const fortyDays = { from: tomorrowPlus(0), until: tomorrowPlus(39) };
+
+    const result = await searchSmilesYear(page, { origin: "QQQ", destination: "RRR" }, {}, (m) => logs.push(m), () => {}, () => false, fortyDays);
+
+    assert.equal(result.days.length, 40);
+    const slowedAt = logs.findIndex((m) => m.startsWith("Daqui em diante, 1 consulta a cada"));
+    const spedUpAt = logs.findIndex((m) => m.includes("consultas sem bloqueio: acelerando"));
+    assert.ok(slowedAt >= 0);
+    assert.ok(spedUpAt > slowedAt);
   });
 
   test("retries a day their backend crashed on", async () => {

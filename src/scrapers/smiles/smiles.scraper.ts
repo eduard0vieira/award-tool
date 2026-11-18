@@ -48,7 +48,39 @@ const API_HEADERS: Record<string, string> = {
 };
 
 const SMILES_MIN_INTERVAL_MS = Number(process.env.SMILES_SEARCH_INTERVAL_MS) || 4000;
-const smilesRateLimiter = new RateLimiter(SMILES_MIN_INTERVAL_MS);
+const SMILES_MAX_INTERVAL_MS = Number(process.env.SMILES_MAX_INTERVAL_MS) || 60_000;
+const CLEAN_CALLS_TO_SPEED_UP = 30;
+
+// Going back to full pace as soon as a block lifted got the IP blocked again
+// after one or two calls, all evening on 2026-11-18. So every block doubles the
+// interval and only a long clean run halves it. The pace belongs to the IP, not
+// to the sweep: the return leg starts right after the outbound, into the same
+// window.
+let smilesInterval = SMILES_MIN_INTERVAL_MS;
+let smilesRateLimiter = new RateLimiter(smilesInterval);
+let cleanCallsAtThisPace = 0;
+
+function setSmilesInterval(ms: number) {
+  smilesInterval = ms;
+  smilesRateLimiter = new RateLimiter(ms);
+  cleanCallsAtThisPace = 0;
+}
+
+function slowDownAfterBlock(onLog: OnLog) {
+  setSmilesInterval(Math.min(smilesInterval * 2, SMILES_MAX_INTERVAL_MS));
+  onLog(`Daqui em diante, 1 consulta a cada ${formatSeconds(smilesInterval)} para o bloqueio não voltar.`);
+}
+
+function noteCleanCall(onLog: OnLog) {
+  if (smilesInterval <= SMILES_MIN_INTERVAL_MS) return;
+  if (++cleanCallsAtThisPace < CLEAN_CALLS_TO_SPEED_UP) return;
+  setSmilesInterval(Math.max(Math.round(smilesInterval / 2), SMILES_MIN_INTERVAL_MS));
+  onLog(`${CLEAN_CALLS_TO_SPEED_UP} consultas sem bloqueio: acelerando para 1 a cada ${formatSeconds(smilesInterval)}.`);
+}
+
+function formatSeconds(ms: number): string {
+  return `${Math.round(ms / 100) / 10} s`;
+}
 
 export type SmilesCabin = "economy" | "premium" | "business";
 
@@ -594,6 +626,7 @@ export async function fetchSmilesDay(
     throw new Error(`O Smiles respondeu ${result.status} para ${date}. ${summarizeBody(result.text)}`);
   }
 
+  noteCleanCall(onLog);
   const response = readSmilesResponse(result.text, date, onLog);
   if (!response) return { date, flights: [], calendar: [] };
   dayCache.set(cacheKey(route, date), response);
@@ -787,7 +820,10 @@ export async function searchSmilesYear(
         return response;
       } catch (err) {
         if (!(err instanceof SmilesBudgetError)) throw err;
-        blockedSince ??= Date.now();
+        if (blockedSince == null) {
+          blockedSince = Date.now();
+          slowDownAfterBlock(onLog);
+        }
         const blockedMs = Date.now() - blockedSince;
         if (blockedMs >= MAX_BLOCK_WAIT_MS) throw err;
         onLog(

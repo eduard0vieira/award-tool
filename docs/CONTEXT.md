@@ -318,6 +318,7 @@ QUEUE_LEG_MAX_HOURS                               # a queued leg running longer 
 IDLE_MINUTES                                      # closes an idle session (0 turns it off)
 *_SEARCH_INTERVAL_MS                              # rate limiter
 SMILES_PARALLEL                                   # Smiles calls in flight in a sweep (1)
+SMILES_MAX_INTERVAL_MS                            # slowest Smiles pace after repeated blocks (60 s)
 AA_CHROME_PROFILE, AA_CDP_PORT                    # the bot Chrome's profile/port
 ```
 
