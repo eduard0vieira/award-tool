@@ -385,12 +385,76 @@ export async function searchAaYear(
   return { days: allDays, failedMonths };
 }
 
+export type AaSeatCount = { seats: Map<string, number>; failedMonths: FailedMonth[]; stopped: boolean };
+
+// The calendar has no seat count, but a day only shows up for N adults when a
+// flight has N award seats. Measured on 2026-11-19, AUH→CDG business in
+// November: 11 days with 1 adult, 9 with 2, 3 with 3, 2 with 4, each one a
+// subset of the one before, all at 42.5K. So asking again with one more adult,
+// only for the months that still have days standing, counts the seats. A day
+// counts only at the same miles or less: a pricier answer is another fare, not
+// more seats at the price the alert quotes. Stops at AA's 9, which therefore
+// reads "9 or more".
+export async function countAaSeats(
+  page: Page,
+  params: AaSearchParams,
+  days: AaDay[],
+  onLog: OnLog = () => {},
+  shouldStop: ShouldStop = () => false,
+): Promise<AaSeatCount> {
+  const normalized = { ...params, origin: params.origin.toUpperCase(), destination: params.destination.toUpperCase() };
+  const seats = new Map(days.map((day) => [day.date, params.passengers]));
+  const milesOf = new Map(days.map((day) => [day.date, day.miles]));
+  const failedMonths: FailedMonth[] = [];
+  let standing = days.map((day) => day.date);
+
+  for (let passengers = params.passengers + 1; passengers <= AA_MAX_PASSENGERS && standing.length > 0; passengers++) {
+    const firstDayOfMonth = new Map<string, string>();
+    for (const date of standing) if (!firstDayOfMonth.has(date.slice(0, 7))) firstDayOfMonth.set(date.slice(0, 7), date);
+
+    const stillStanding: string[] = [];
+    for (const [month, probeDate] of firstDayOfMonth) {
+      if (shouldStop()) return { seats, failedMonths, stopped: true };
+      try {
+        const found = await fetchMonthRetryingBlock(page, { ...normalized, passengers }, probeDate, onLog);
+        for (const day of found) {
+          const miles = milesOf.get(day.date);
+          if (miles != null && standing.includes(day.date) && day.miles <= miles) stillStanding.push(day.date);
+        }
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        failedMonths.push({ month, error: `contando ${passengers} assentos: ${error}` });
+        onLog(`Falha ao contar ${passengers} assentos em ${month}: ${error}`);
+      }
+    }
+    for (const date of stillStanding) seats.set(date, passengers);
+    onLog(`${passengers} passageiros: ${stillStanding.length} dia(s) ainda com assento pelo mesmo valor.`);
+    standing = stillStanding;
+  }
+  return { seats, failedMonths, stopped: false };
+}
+
+async function fetchMonthRetryingBlock(page: Page, params: AaSearchParams, departureDate: string, onLog: OnLog): Promise<AaDay[]> {
+  await aaRateLimiter.waitTurn();
+  await page.waitForTimeout(500 + Math.random() * 1500);
+  try {
+    return await fetchMonth(page, params, departureDate);
+  } catch (err) {
+    if (!(err instanceof Error) || !/status 403/.test(err.message)) throw err;
+    onLog(`Bloqueio 403 ao contar assentos; esperando ${BLOCK_COOLDOWN_MS / 60000} min.`);
+    await page.waitForTimeout(BLOCK_COOLDOWN_MS);
+    await aaRateLimiter.waitTurn();
+    return fetchMonth(page, params, departureDate);
+  }
+}
+
 // One cabin per report (AA searches per cabin). The ceiling is in absolute
 // miles (e.g. 60000); pricier days are left out.
 export function buildAaReport(
   days: AaDay[],
   ceilingMiles: number | null,
   linkParams?: Required<LinkParams>,
+  seats?: Map<string, number>,
 ): ReportSection {
   const accepted = days.filter((day) => ceilingMiles == null || day.miles <= ceilingMiles);
 
@@ -402,6 +466,7 @@ export function buildAaReport(
     date: day.date,
     valueK: Math.round(day.miles / 10) / 100, // 171500 -> 171.5
     ...(linkParams ? { link: aaBookingLink(linkParams, day.date) } : {}),
+    ...(seats?.has(day.date) ? { seats: seats.get(day.date)! } : {}),
   }));
   const values = formattedDays.map((day) => day.valueK);
 
@@ -409,6 +474,9 @@ export function buildAaReport(
     min: Math.min(...values),
     max: Math.max(...values),
     days: formattedDays,
-    text: formatDatesByMonth(formattedDays.map((day) => day.date)),
+    text: formatDatesByMonth(
+      formattedDays.map((day) => day.date),
+      seats ? (date) => ` (${seats.get(date)})` : undefined,
+    ),
   };
 }

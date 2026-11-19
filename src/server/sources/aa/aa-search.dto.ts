@@ -1,6 +1,6 @@
 import { IsIn, IsOptional } from "class-validator";
 import { AA_CABIN_LABELS, AA_MAX_PASSENGERS, type AaCabin } from "../../../scrapers/aa/aa.scraper.ts";
-import { OptionalCeilingField, OptionalIntField, RouteRequestDto } from "../../search/request-fields.ts";
+import { OptionalBooleanField, OptionalCeilingField, OptionalIntField, RouteRequestDto } from "../../search/request-fields.ts";
 
 const CABINS = Object.keys(AA_CABIN_LABELS);
 
@@ -17,4 +17,7 @@ export class AaSearchDto extends RouteRequestDto {
 
   @OptionalIntField("passengers", 1, AA_MAX_PASSENGERS)
   passengers?: number;
+
+  @OptionalBooleanField("countSeats")
+  countSeats?: boolean;
 }

@@ -1,0 +1,387 @@
+{
+ "source": "aa.com /booking/api/search/calendar, AUH-CDG BUSINESS,FIRST, November 2026, read on 2026-11-19; trimmed to the fields the bot reads, days before the 19th dropped",
+ "byPassengers": {
+  "1": {
+   "error": "",
+   "calendarMonths": [
+    {
+     "month": "11",
+     "year": "2026",
+     "weeks": [
+      {
+       "days": [
+        {
+         "date": "2026-11-19",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-20",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-21",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-22",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-23",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-24",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-25",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-26",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-27",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-28",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-29",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-30",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "2": {
+   "error": "",
+   "calendarMonths": [
+    {
+     "month": "11",
+     "year": "2026",
+     "weeks": [
+      {
+       "days": [
+        {
+         "date": "2026-11-19",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-20",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-21",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-22",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-23",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-24",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-25",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-26",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-27",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-28",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-29",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-30",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "3": {
+   "error": "",
+   "calendarMonths": [
+    {
+     "month": "11",
+     "year": "2026",
+     "weeks": [
+      {
+       "days": [
+        {
+         "date": "2026-11-19",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-20",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-21",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-22",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-23",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-24",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-25",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-26",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-27",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-28",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-29",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-30",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "4": {
+   "error": "",
+   "calendarMonths": [
+    {
+     "month": "11",
+     "year": "2026",
+     "weeks": [
+      {
+       "days": [
+        {
+         "date": "2026-11-19",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-20",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-21",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-22",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-23",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-24",
+         "validDay": true,
+         "solution": {
+          "perPassengerAwardPoints": 42500
+         }
+        },
+        {
+         "date": "2026-11-25",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-26",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-27",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-28",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      },
+      {
+       "days": [
+        {
+         "date": "2026-11-29",
+         "validDay": true,
+         "solution": null
+        },
+        {
+         "date": "2026-11-30",
+         "validDay": true,
+         "solution": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
