@@ -91,6 +91,24 @@ miles ceiling keeps its meaning with more passengers.
 Maximum: **9**. With 10 it answers 400 with
 `"Total number of passengers must be between 1 and 9."` (reasonCode 27).
 
+## Seat count by asking again (2026-11-19)
+
+The calendar has no seat count, so "Contar assentos" searches again with one
+more adult at a time, only in the months that still have days standing, and
+gives each day the most adults that still found it. AUH→CDG business,
+November 2026: 11 days with 1 adult, 9 with 2, 3 with 3, 2 with 4, each a
+subset of the one before, all at 42.5K (`fixtures/aa-calendar-by-passengers.json`).
+
+- A day counts only at the same miles or less. On loose routes the price per
+  person creeps up with more people (48000 → 48500 above): that is another
+  fare, not more seats at the price the alert quotes.
+- Stops at 9, AA's maximum, so 9 reads "9 or more".
+- Only the days under the ceiling are counted. A real AUH→CDG run at 42.5K:
+  12 calls for the year, then 2 to 6 adults over the months still standing,
+  about 4 minutes in all.
+- A month that fails while counting keeps the count found so far, which is a
+  floor, and the result says so.
+
 ## The two meanings of 400
 
 The same status covers two very different things, and the distinction only
