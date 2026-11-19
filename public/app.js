@@ -182,6 +182,7 @@ const aaStopsSelect = document.getElementById("aa-stops");
 const aaPassengersSelect = document.getElementById("aa-passengers");
 const aaCeilingInput = document.getElementById("aa-ceiling");
 const aaRoundTripCheckbox = document.getElementById("aa-round-trip");
+const aaCountSeatsCheckbox = document.getElementById("aa-count-seats");
 const aaNotice = document.getElementById("aa-notice");
 const aaQueue = document.getElementById("aa-queue");
 
@@ -745,6 +746,7 @@ async function openFromHistory(item, button, noticeEl = historyNotice) {
     const response = await apiFetch(`/api/history/groups/${encodeURIComponent(item.groupId)}`);
     const card = await response.json().catch(() => null);
     if (!response.ok || !card) throw new Error(card?.error || "Não deu para abrir essa busca.");
+    card.args = upgradedArgs(card.source, card.args);
     if (!RESUME_BY_SOURCE[card.source] || card.args.length !== ARG_COUNT_BY_SOURCE[card.source]) {
       throw new Error("Essa busca foi salva num formato que esta versão não sabe abrir.");
     }
@@ -1222,8 +1224,8 @@ const LEG_BODIES_BY_SOURCE = {
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
   smiles: ([origin, destination, ceilings, roundTrip, period]) => withReturn({ origin, destination, ceilings, period }, roundTrip),
   qatar: ([origin, destination, ceiling, roundTrip]) => withReturn({ origin, destination, ceiling }, roundTrip),
-  aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers]) =>
-    withReturn({ origin, destination, cabin, maxStops, ceiling, passengers }, roundTrip),
+  aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]) =>
+    withReturn({ origin, destination, cabin, maxStops, ceiling, passengers, countSeats }, roundTrip),
   // SeatSpy's ceilings are not among the card's arguments: they are read off the
   // form when the search starts or is queued, as before.
   seatspy: ([program, origin, destination, roundTrip, showSeats]) => [
@@ -1285,6 +1287,7 @@ async function restoreSearches() {
   for (const record of saved) {
     // A card saved by an older version has fewer arguments, and the session would
     // land in the slot of the one added since.
+    record.args = upgradedArgs(record.source, record.args);
     if (!RESUME_BY_SOURCE[record.source] || record.args.length !== ARG_COUNT_BY_SOURCE[record.source]) continue;
 
     // A step is usable when its result is saved (no server needed) or its job
@@ -1416,7 +1419,12 @@ const spectatedGroups = new Map();
 // The originator's browser starts the next leg as soon as the previous one ends.
 const SHARED_LEG_WAIT_MS = 2 * 60 * 1000;
 // The session goes in right after these arguments; a different count would put it in the wrong one.
-const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 7, latam: 4, iberia: 7, qatar: 4 };
+// AA searches saved before "Contar assentos" have seven arguments; they did not count seats.
+function upgradedArgs(source, args) {
+  return source === "aa" && args.length === 7 ? [...args, false] : args;
+}
+
+const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 8, latam: 4, iberia: 7, qatar: 4 };
 
 function followSharedGroup(group, fromSnapshot) {
   if (ownGroupIds.has(group.id)) return;
@@ -1425,6 +1433,7 @@ function followSharedGroup(group, fromSnapshot) {
     addSharedLegs(known, group.legs);
     return;
   }
+  group.args = upgradedArgs(group.source, group.args);
   if (!RESUME_BY_SOURCE[group.source] || group.args.length !== ARG_COUNT_BY_SOURCE[group.source]) return;
   const session = {
     record: { id: group.id, source: group.source, args: group.args, steps: [], createdAt: Date.now() },
@@ -3125,11 +3134,11 @@ function cheapestDayWithLink(section) {
 }
 
 // One cabin per search, one job per direction; no Upgrade tab (a single cabin never crosses another).
-async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roundTrip, passengers = 1, session) {
-  session = session || newSession("aa", [origin, destination, cabin, maxStops, ceiling, roundTrip, passengers]);
+async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roundTrip, passengers = 1, countSeats = false, session) {
+  session = session || newSession("aa", [origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]);
   const cabinLabel = AA_CABIN_LABELS[cabin] || cabin;
   // One passenger is the common case; the title only mentions it when there are more.
-  const passengersLabel = passengers > 1 ? `, ${passengers} passageiros` : "";
+  const passengersLabel = (passengers > 1 ? `, ${passengers} passageiros` : "") + (countSeats ? ", contando assentos" : "");
   const card = createJobCard(aaQueue, {
     program: "American Airlines",
     detail: `${cabinLabel}${passengersLabel}`,
@@ -3138,7 +3147,7 @@ async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roun
     roundTrip,
   });
   const partialNotices = [];
-  const legBodies = LEG_BODIES_BY_SOURCE.aa([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers]);
+  const legBodies = LEG_BODIES_BY_SOURCE.aa([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]);
 
   try {
     const outbound = await runOnServer(
@@ -3856,6 +3865,7 @@ function aaArgs() {
     Number.isFinite(ceilingK) && ceilingK > 0 ? ceilingK * 1000 : null,
     aaRoundTripCheckbox.checked,
     Number(aaPassengersSelect.value) || 1,
+    aaCountSeatsCheckbox.checked,
   ];
 }
 

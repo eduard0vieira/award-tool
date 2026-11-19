@@ -257,6 +257,11 @@
           <input type="checkbox" id="aa-round-trip" name="round-trip" checked />
           Ida e volta
         </label>
+        <!-- AA shows no seats: the bot asks again with 2, 3… adults and keeps the most that still found the day. -->
+        <label class="checkbox" title="Busca de novo com 2, 3… passageiros para saber quantos assentos cada data tem. Leva alguns minutos a mais.">
+          <input type="checkbox" id="aa-count-seats" name="count-seats" />
+          Contar assentos
+        </label>
         <button type="button" class="action-button queue-button" data-queue-source="aa">Adicionar à fila</button>
         <button type="submit">Buscar</button>
 
