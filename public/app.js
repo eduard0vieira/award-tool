@@ -183,6 +183,7 @@ const aaPassengersSelect = document.getElementById("aa-passengers");
 const aaCeilingInput = document.getElementById("aa-ceiling");
 const aaRoundTripCheckbox = document.getElementById("aa-round-trip");
 const aaCountSeatsCheckbox = document.getElementById("aa-count-seats");
+const aaFindRoutesCheckbox = document.getElementById("aa-find-routes");
 const aaNotice = document.getElementById("aa-notice");
 const aaQueue = document.getElementById("aa-queue");
 
@@ -1224,8 +1225,8 @@ const LEG_BODIES_BY_SOURCE = {
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
   smiles: ([origin, destination, ceilings, roundTrip, period]) => withReturn({ origin, destination, ceilings, period }, roundTrip),
   qatar: ([origin, destination, ceiling, roundTrip]) => withReturn({ origin, destination, ceiling }, roundTrip),
-  aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]) =>
-    withReturn({ origin, destination, cabin, maxStops, ceiling, passengers, countSeats }, roundTrip),
+  aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats, findRoutes]) =>
+    withReturn({ origin, destination, cabin, maxStops, ceiling, passengers, countSeats, findRoutes }, roundTrip),
   // SeatSpy's ceilings are not among the card's arguments: they are read off the
   // form when the search starts or is queued, as before.
   seatspy: ([program, origin, destination, roundTrip, showSeats]) => [
@@ -1419,12 +1420,14 @@ const spectatedGroups = new Map();
 // The originator's browser starts the next leg as soon as the previous one ends.
 const SHARED_LEG_WAIT_MS = 2 * 60 * 1000;
 // The session goes in right after these arguments; a different count would put it in the wrong one.
-// AA searches saved before "Contar assentos" have seven arguments; they did not count seats.
+// AA searches saved before "Contar assentos" and "Mostrar conexões" have fewer
+// arguments; they did neither.
 function upgradedArgs(source, args) {
-  return source === "aa" && args.length === 7 ? [...args, false] : args;
+  if (source !== "aa" || args.length >= 9) return args;
+  return [...args, ...Array(9 - args.length).fill(false)];
 }
 
-const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 8, latam: 4, iberia: 7, qatar: 4 };
+const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 9, latam: 4, iberia: 7, qatar: 4 };
 
 function followSharedGroup(group, fromSnapshot) {
   if (ownGroupIds.has(group.id)) return;
@@ -1903,6 +1906,28 @@ function renderUpgrade(card) {
   }
 }
 
+function routesLabel(routes) {
+  return routes.map((route) => (route === "direto" ? "voo direto" : `via ${route}`)).join(" ou ");
+}
+
+// Which connection each day flies, counted, so the column says at a glance
+// "MIA em 40 dias" instead of making someone hover every date.
+function showRoutesSummary(columnEl, section) {
+  columnEl.querySelector(".routes-summary")?.remove();
+  const counts = new Map();
+  for (const day of section.days) for (const route of day.routes ?? []) counts.set(route, (counts.get(route) || 0) + 1);
+  if (counts.size === 0) return;
+  const summary = document.createElement("p");
+  summary.className = "routes-summary";
+  summary.textContent =
+    "Conexões: " +
+    [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([route, count]) => `${route === "direto" ? "direto" : route} em ${plural(count, "dia", "dias")}`)
+      .join(" · ");
+  columnEl.querySelector(".column-summary").after(summary);
+}
+
 function renderColumn(columnEl, section, colorClass) {
   const summaryEl = columnEl.querySelector(".column-summary");
   const chipsEl = columnEl.querySelector(".date-chips");
@@ -1933,6 +1958,7 @@ function renderColumn(columnEl, section, colorClass) {
     copyButton.disabled = kept.days.length === 0;
   };
   renderSummary();
+  showRoutesSummary(columnEl, section);
 
   chipsEl.innerHTML = "";
   for (const group of groupByMonth(section.days)) {
@@ -1943,7 +1969,7 @@ function renderColumn(columnEl, section, colorClass) {
 
     const row = document.createElement("div");
     row.className = "date-chip-row";
-    for (const { date, seats: foundSeats, link, seenAt, hint } of group.items) {
+    for (const { date, seats: foundSeats, link, seenAt, hint, routes } of group.items) {
       const seats = seatsEditedIn(section).get(date) ?? foundSeats;
       // With a link the day becomes a real anchor (opens in a new tab, the address can be copied).
       const chip = document.createElement(link ? "a" : "span");
@@ -1959,6 +1985,7 @@ function renderColumn(columnEl, section, colorClass) {
       }
       if (seenAt) chip.title = `Visto pelo AwardTool em ${formatDateTime(seenAt * 1000)}`;
       if (hint) chip.title = link ? `${hint}. Clique para abrir no site.` : hint;
+      if (routes) chip.title = `${routesLabel(routes)}. ${chip.title || ""}`.trim();
       if (seats > 0) {
         const seatsEl = document.createElement("small");
         seatsEl.className = "date-chip-seats";
@@ -3134,11 +3161,12 @@ function cheapestDayWithLink(section) {
 }
 
 // One cabin per search, one job per direction; no Upgrade tab (a single cabin never crosses another).
-async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roundTrip, passengers = 1, countSeats = false, session) {
-  session = session || newSession("aa", [origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]);
+async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roundTrip, passengers = 1, countSeats = false, findRoutes = false, session) {
+  session = session || newSession("aa", [origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats, findRoutes]);
   const cabinLabel = AA_CABIN_LABELS[cabin] || cabin;
   // One passenger is the common case; the title only mentions it when there are more.
-  const passengersLabel = (passengers > 1 ? `, ${passengers} passageiros` : "") + (countSeats ? ", contando assentos" : "");
+  const passengersLabel =
+    (passengers > 1 ? `, ${passengers} passageiros` : "") + (countSeats ? ", contando assentos" : "") + (findRoutes ? ", com conexões" : "");
   const card = createJobCard(aaQueue, {
     program: "American Airlines",
     detail: `${cabinLabel}${passengersLabel}`,
@@ -3147,7 +3175,7 @@ async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roun
     roundTrip,
   });
   const partialNotices = [];
-  const legBodies = LEG_BODIES_BY_SOURCE.aa([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]);
+  const legBodies = LEG_BODIES_BY_SOURCE.aa([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats, findRoutes]);
 
   try {
     const outbound = await runOnServer(
@@ -3866,6 +3894,7 @@ function aaArgs() {
     aaRoundTripCheckbox.checked,
     Number(aaPassengersSelect.value) || 1,
     aaCountSeatsCheckbox.checked,
+    aaFindRoutesCheckbox.checked,
   ];
 }
 
