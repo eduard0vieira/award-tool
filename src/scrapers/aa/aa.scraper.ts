@@ -448,6 +448,125 @@ async function fetchMonthRetryingBlock(page: Page, params: AaSearchParams, depar
   }
 }
 
+// What a day's results page calls each cabin; the calendar's "BUSINESS,FIRST"
+// quotes the cheaper of the two.
+const AA_PAGE_PRODUCTS: Record<AaCabin, string[]> = {
+  economy: ["COACH"],
+  premium: ["PREMIUM_ECONOMY"],
+  business: ["BUSINESS", "FIRST"],
+  first: ["FIRST"],
+};
+const DAY_PAGE_TIMEOUT_MS = 40_000;
+
+type RawDayPrice = { productType?: unknown; perPassengerAwardPoints?: unknown; productAvailable?: unknown };
+type RawDaySlice = { stops?: unknown; connectingCities?: unknown; pricingDetail?: unknown };
+
+function dayField(condition: boolean, field: string, date: string): void {
+  if (!condition) throw new Error(`A página de voos da AA de ${date} veio sem o campo ${field}.`);
+}
+
+// The calendar only says the day's lowest miles. The results page of that day
+// (its ng-state, read on 2026-11-25, `fixtures/aa-day-GRU-BOS.json`) lists every
+// itinerary with its connecting cities and the miles of each cabin. The routes
+// returned are the ones that cost the day's miles or less in the cabin asked:
+// "MIA", "MIA–DFW" for two stops, "direto" for a nonstop.
+export function readAaDayRoutes(ngState: string, cabin: AaCabin, maxStops: number | null, miles: number, date: string): string[] {
+  const state = JSON.parse(ngState) as { SearchData?: { itineraryResult?: { error?: unknown; slices?: unknown } } };
+  const result = state.SearchData?.itineraryResult;
+  dayField(result != null, "SearchData.itineraryResult", date);
+  if (result!.error === "309") return [];
+  dayField(Array.isArray(result!.slices), "itineraryResult.slices", date);
+
+  const routes = new Set<string>();
+  for (const slice of result!.slices as RawDaySlice[]) {
+    dayField(typeof slice.stops === "number", "slices[].stops", date);
+    dayField(Array.isArray(slice.connectingCities), "slices[].connectingCities", date);
+    dayField(Array.isArray(slice.pricingDetail), "slices[].pricingDetail", date);
+    if (maxStops != null && (slice.stops as number) > maxStops) continue;
+    const fits = (slice.pricingDetail as RawDayPrice[]).some((price) => {
+      dayField(typeof price.productType === "string", "pricingDetail[].productType", date);
+      if (!AA_PAGE_PRODUCTS[cabin].includes(price.productType as string) || price.productAvailable !== true) return false;
+      dayField(typeof price.perPassengerAwardPoints === "number", "pricingDetail[].perPassengerAwardPoints", date);
+      return (price.perPassengerAwardPoints as number) <= miles;
+    });
+    if (!fits) continue;
+    const codes = (slice.connectingCities as { code?: unknown }[][]).flat().map((city) => {
+      dayField(typeof city.code === "string", "connectingCities[].code", date);
+      return city.code as string;
+    });
+    routes.add(codes.length > 0 ? codes.join("–") : "direto");
+  }
+  return [...routes];
+}
+
+// Opening one results page after another gets Akamai's "Challenge Validation"
+// page instead of the results (seen on 2026-11-25 after a dozen pages from the
+// same profile). Insisting only makes it worse, so the reading stops there.
+export class AaChallengeError extends Error {}
+
+async function readDayState(page: Page, date: string): Promise<string> {
+  const deadline = Date.now() + DAY_PAGE_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    try {
+      const text = await page.evaluate(() => document.getElementById("ng-state")?.textContent ?? null);
+      if (text?.includes('"itineraryResult"')) return text;
+    } catch (err) {
+      // The deep link posts the search and lands on choose-flights: reading
+      // while it navigates destroys the page's context, and that is expected.
+      if (!(err instanceof Error) || !/context was destroyed|navigat/i.test(err.message)) throw err;
+    }
+    await page.waitForTimeout(1000);
+  }
+  const title = await page.title();
+  if (/access denied/i.test(title)) throw new Error("status 403 (Access Denied) na página do dia");
+  if (/challenge/i.test(title)) {
+    throw new AaChallengeError("a AA pediu a verificação antibot (Challenge Validation) em vez de mostrar os voos");
+  }
+  throw new Error(`A página de voos de ${date} não carregou em ${DAY_PAGE_TIMEOUT_MS / 1000} s (${page.url().slice(0, 80)}).`);
+}
+
+export type FailedDay = { date: string; error: string };
+export type AaRoutes = { routes: Map<string, string[]>; failedDays: FailedDay[]; stopped: boolean };
+
+// One page per day, so it only runs over the days the ceiling keeps.
+export async function findAaRoutes(
+  page: Page,
+  params: AaSearchParams,
+  days: AaDay[],
+  onLog: OnLog = () => {},
+  shouldStop: ShouldStop = () => false,
+): Promise<AaRoutes> {
+  const normalized = { ...params, origin: params.origin.toUpperCase(), destination: params.destination.toUpperCase() };
+  const routes = new Map<string, string[]>();
+  const failedDays: FailedDay[] = [];
+
+  for (const [index, day] of days.entries()) {
+    if (shouldStop()) return { routes, failedDays, stopped: true };
+    await aaRateLimiter.waitTurn();
+    try {
+      await page.goto(aaSearchUrl(normalized, day.date), { waitUntil: "domcontentloaded", timeout: 60_000 });
+      const found = readAaDayRoutes(await readDayState(page, day.date), normalized.cabin, normalized.maxStops, day.miles, day.date);
+      if (found.length === 0) throw new Error(`a página do dia não tem voo por ${day.miles} milhas ou menos`);
+      routes.set(day.date, found);
+    } catch (err) {
+      const error = err instanceof Error ? err.message.split("\n")[0]! : String(err);
+      if (err instanceof AaChallengeError) {
+        for (const skipped of days.slice(index)) failedDays.push({ date: skipped.date, error });
+        onLog(`Conexões: ${error}. Parando a leitura; ${days.length - index} dia(s) ficaram sem conexão.`);
+        return { routes, failedDays, stopped: false };
+      }
+      failedDays.push({ date: day.date, error });
+      onLog(`Conexões de ${day.date}: falhou (${error}).`);
+      if (/status 403/.test(error)) {
+        onLog(`Bloqueio 403 da AA; esperando ${BLOCK_COOLDOWN_MS / 60000} min.`);
+        await page.waitForTimeout(BLOCK_COOLDOWN_MS);
+      }
+    }
+    if ((index + 1) % 10 === 0) onLog(`Conexões: ${index + 1} de ${days.length} dia(s) lidos.`);
+  }
+  return { routes, failedDays, stopped: false };
+}
+
 // One cabin per report (AA searches per cabin). The ceiling is in absolute
 // miles (e.g. 60000); pricier days are left out.
 export function buildAaReport(
@@ -455,6 +574,7 @@ export function buildAaReport(
   ceilingMiles: number | null,
   linkParams?: Required<LinkParams>,
   seats?: Map<string, number>,
+  routes?: Map<string, string[]>,
 ): ReportSection {
   const accepted = days.filter((day) => ceilingMiles == null || day.miles <= ceilingMiles);
 
@@ -467,6 +587,7 @@ export function buildAaReport(
     valueK: Math.round(day.miles / 10) / 100, // 171500 -> 171.5
     ...(linkParams ? { link: aaBookingLink(linkParams, day.date) } : {}),
     ...(seats?.has(day.date) ? { seats: seats.get(day.date)! } : {}),
+    ...(routes?.has(day.date) ? { routes: routes.get(day.date)! } : {}),
   }));
   const values = formattedDays.map((day) => day.valueK);
 

@@ -20,4 +20,7 @@ export class AaSearchDto extends RouteRequestDto {
 
   @OptionalBooleanField("countSeats")
   countSeats?: boolean;
+
+  @OptionalBooleanField("findRoutes")
+  findRoutes?: boolean;
 }

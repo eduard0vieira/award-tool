@@ -1,0 +1,810 @@
+{
+ "source": "aa.com choose-flights ng-state, GRU-BOS 2027-03-03, cabin=business, read on 2026-11-25; trimmed to the fields the bot reads",
+ "SearchData": {
+  "itineraryResult": {
+   "error": "",
+   "slices": [
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 79000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 233500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 450000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "DFW"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 290000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 406500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 96000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "DFW"
+       }
+      ],
+      [
+       {
+        "code": "STL"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 267000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 77500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 226500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 450000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "ORD"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 88000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 79000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "GIG"
+       }
+      ],
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 57500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "DFW"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 288500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 405500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 95000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 102000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 77000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "MCO"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "MCO"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 229500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 82000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "ORD"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 88000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "DCA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 101000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "LGA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 90000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 81500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "GIG"
+       }
+      ],
+      [
+       {
+        "code": "JFK"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 57500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "IND"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 93500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 91000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 98000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "ORD"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 81000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 78000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 90000,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 87500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 2,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ],
+      [
+       {
+        "code": "CLT"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 94500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 80500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    },
+    {
+     "stops": 1,
+     "connectingCities": [
+      [
+       {
+        "code": "MIA"
+       }
+      ]
+     ],
+     "pricingDetail": [
+      {
+       "productType": "BUSINESS",
+       "perPassengerAwardPoints": 71500,
+       "productAvailable": true
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
