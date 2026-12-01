@@ -393,6 +393,46 @@ What bit while building it:
   can be empty. Programs are shown and filtered, never ranked by miles: the
   units differ (milhas, pontos, Avios).
 
+## Seats Aero: recon (2026-12-01)
+
+Planned as the source for the airlines no tab searches (221 of 693 active portal
+routes: Azul, JAL, Air Canada, Emirates, Lufthansa, United, Turkish…). It is an
+official API (`https://seats.aero/partnerapi/`, header `Partner-Authorization`,
+key `SEATS_AERO_API_KEY`), so no browser. The portal already calls it from a
+Supabase Edge Function (`vcc-alertas-portal/supabase/functions/seats-aero-search`)
+with the same key, so **both share one quota**. Responses in
+`fixtures/seatsaero-*`.
+
+- **Quota: 1,000 calls a day**, `x-ratelimit-limit` / `-remaining` / `-reset`
+  (seconds) on every response; it resets at 00:00 UTC (21:00 in São Paulo).
+- **`/search` is cached availability, one row per day per program**, with the
+  four cabins side by side (`Y`/`W`/`J`/`F` + `Available`, `RemainingSeats`,
+  `MileageCost`, `TotalTaxes`, `Airlines`, `Direct`, each also as `Direct*` and
+  `*Raw`). `UpdatedAt` says how old the row is. `cabin=business` returns only
+  the days with business available.
+- **The operating carrier comes per cabin** (`JDirectAirlines: "LH"`): a
+  "Lufthansa" alert can be held to LH flights. The portal does not check it.
+- **Pagination is `cursor` + `skip`.** The cursor stays the same across pages;
+  sending only the cursor returns the first page again. The portal's function
+  sends only the cursor, so a search over 1,000 rows would repeat page one.
+- **An unknown source is not an error on `/search`**: 200 with 0 rows, the same
+  as no availability (`sources=united,notaprogram` silently keeps United only).
+  `/availability` does answer 400 `invalid or missing source parameter`. The bot
+  must check sources against the known list before searching.
+- **An unknown airport is 200 with 0 rows too.**
+- **Sources that exist** (probed one by one on `/availability`): aeromexico,
+  aeroplan, alaska, american, azul, british, delta, emirates, ethiopian,
+  etihad, eurobonus, finnair, flyingblue, iberia, jal, jetblue, latam,
+  lifemiles, lufthansa, qantas, qatar, saudia, singapore, smiles, turkish,
+  united, velocity, virginatlantic. **Not served:** tap, aegean, ana, cathay,
+  korean, connectmiles. The portal's list misses azul, latam, iberia, turkish,
+  singapore, eurobonus, saudia and jal, which is why its recipes with `azul` or
+  `latam` were refused there.
+- **What not to carry over from the portal's function**: unknown cabin becomes
+  business, missing seats become 0, a row without `UpdatedAt` passes as fresh,
+  and the freshness limit widens on its own from 12 h to 72 h when few dates
+  come back.
+
 ## AA: calendar code 309
 
 `POST /booking/api/search/calendar` answers **HTTP 200 with `error: "309"` and
