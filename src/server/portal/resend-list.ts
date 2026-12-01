@@ -1,0 +1,111 @@
+import { routeKey, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+
+export type BotSearch = { origin: string; destination: string; createdAt: Date };
+
+export type ResendEntry = {
+  origin: string;
+  destination: string;
+  airline: string;
+  cabin: string;
+  routeIds: string[];
+  lastSentAt: string | null;
+  lastPortalSearchAt: string | null;
+  lastBotSearchAt: string | null;
+  hasDates: boolean;
+  roundTrip: boolean;
+};
+
+export type ResendList = {
+  days: number;
+  sentRecently: number;
+  stale: ResendEntry[];
+  neverSent: ResendEntry[];
+  logStartsAt: string | null;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function latest(a: string | null, b: string | null): string | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return Date.parse(b) > Date.parse(a) ? b : a;
+}
+
+function latestBotSearches(searches: BotSearch[]): Map<string, Date> {
+  const byPair = new Map<string, Date>();
+  for (const search of searches) {
+    const pair = `${search.origin}-${search.destination}`;
+    const current = byPair.get(pair);
+    if (!current || search.createdAt > current) byPair.set(pair, search.createdAt);
+  }
+  return byPair;
+}
+
+// Duplicate portal routes (same airports, airline and cabin) are one entry:
+// sending either copy covers both, or the other would look forgotten.
+export function buildResendList(
+  routes: PortalRoute[],
+  log: SentLogRow[],
+  botSearches: BotSearch[],
+  now: Date,
+  days: number,
+): ResendList {
+  const routeById = new Map(routes.map((route) => [route.id, route]));
+  const entries = new Map<string, ResendEntry>();
+  for (const route of routes.filter((route) => route.active)) {
+    const key = routeKey(route);
+    const entry = entries.get(key);
+    if (entry) {
+      entry.routeIds.push(route.id);
+      entry.lastSentAt = latest(entry.lastSentAt, route.lastSentAt);
+      entry.lastPortalSearchAt = latest(entry.lastPortalSearchAt, route.lastSearchAt);
+      entry.hasDates ||= route.hasDates;
+      entry.roundTrip ||= route.roundTrip;
+      continue;
+    }
+    entries.set(key, {
+      origin: route.origin,
+      destination: route.destination,
+      airline: route.airline,
+      cabin: route.cabin,
+      routeIds: [route.id],
+      lastSentAt: route.lastSentAt,
+      lastPortalSearchAt: route.lastSearchAt,
+      lastBotSearchAt: null,
+      hasDates: route.hasDates,
+      roundTrip: route.roundTrip,
+    });
+  }
+
+  // A send logged against a route counts under the route as it is today; only a
+  // send with no route (or a deleted one) falls back to what it looked like then.
+  let logStartsAt: string | null = null;
+  for (const row of log) {
+    if (logStartsAt === null || Date.parse(row.sentAt) < Date.parse(logStartsAt)) logStartsAt = row.sentAt;
+    const route = row.routeId ? routeById.get(row.routeId) : undefined;
+    const entry = entries.get(routeKey(route ?? row.snapshot));
+    if (entry) entry.lastSentAt = latest(entry.lastSentAt, row.sentAt);
+  }
+
+  const botByPair = latestBotSearches(botSearches);
+  for (const entry of entries.values()) {
+    const searches = [botByPair.get(`${entry.origin}-${entry.destination}`), botByPair.get(`${entry.destination}-${entry.origin}`)];
+    const newest = searches.filter((date) => date !== undefined).sort((a, b) => b.getTime() - a.getTime())[0];
+    entry.lastBotSearchAt = newest ? newest.toISOString() : null;
+  }
+
+  const cutoff = now.getTime() - days * DAY_MS;
+  const all = [...entries.values()];
+  const sent = all.filter((entry) => entry.lastSentAt !== null);
+  return {
+    days,
+    sentRecently: sent.filter((entry) => Date.parse(entry.lastSentAt!) >= cutoff).length,
+    stale: sent
+      .filter((entry) => Date.parse(entry.lastSentAt!) < cutoff)
+      .sort((a, b) => Date.parse(a.lastSentAt!) - Date.parse(b.lastSentAt!)),
+    neverSent: all
+      .filter((entry) => entry.lastSentAt === null)
+      .sort((a, b) => (b.lastPortalSearchAt ? Date.parse(b.lastPortalSearchAt) : 0) - (a.lastPortalSearchAt ? Date.parse(a.lastPortalSearchAt) : 0)),
+    logStartsAt,
+  };
+}

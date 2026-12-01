@@ -1,0 +1,87 @@
+import "reflect-metadata";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { after, before, describe, test } from "node:test";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { Test } from "@nestjs/testing";
+import { FIXTURES_DIR } from "../../core/paths.ts";
+import { AppModule } from "../app.module.ts";
+import { hashPassword } from "../auth/passwords.ts";
+import { configureApp } from "../configure-app.ts";
+import { PrismaService } from "../db/prisma.service.ts";
+import { createTestDatabase } from "../db/test-database.ts";
+import { readPortalRoute, readSentLogRow } from "./portal-rows.ts";
+import { PORTAL_STORE, UnconfiguredPortalStore, type PortalStore } from "./portal-store.ts";
+
+class MemoryPortalStore implements PortalStore {
+  routes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8")).map(readPortalRoute);
+  log = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8")).map(readSentLogRow);
+  readRoutes = async () => this.routes;
+  readSentLog = async () => this.log;
+}
+
+async function boot(store: PortalStore) {
+  const database = createTestDatabase();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(PrismaService)
+    .useValue(database.prisma)
+    .overrideProvider(PORTAL_STORE)
+    .useValue(store)
+    .compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
+  configureApp(app, { machineCredentials: null }, crypto.randomBytes(32));
+  await app.listen(0);
+  const url = await app.getUrl();
+  await database.prisma.user.create({ data: { username: "thiago", passwordHash: await hashPassword("vamoscomclasse") } });
+  const login = await fetch(`${url}/api/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user: "thiago", pass: "vamoscomclasse" }),
+  });
+  const cookie = login.headers.get("set-cookie")!.split(";")[0]!;
+  const call = (route: string, init: RequestInit = {}) =>
+    fetch(`${url}${route}`, { ...init, headers: { "Content-Type": "application/json", cookie, ...init.headers } });
+  return {
+    call,
+    close: async () => {
+      await app.close();
+      await database.cleanup();
+    },
+  };
+}
+
+describe("portal endpoints", () => {
+  const store = new MemoryPortalStore();
+  let server: Awaited<ReturnType<typeof boot>>;
+  before(async () => (server = await boot(store)));
+  after(() => server.close());
+
+  test("lists the routes not sent in the asked number of days", async () => {
+    const response = await server.call("/api/portal/resend?days=7");
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.days, 7);
+    assert.ok(body.stale.some((entry: { origin: string }) => entry.origin === "FCO"));
+    assert.equal(body.neverSent.length, 1);
+  });
+
+  test("refuses a number of days out of range", async () => {
+    const response = await server.call("/api/portal/resend?days=0");
+    assert.equal(response.status, 400);
+  });
+
+});
+
+describe("portal endpoints without the portal keys", () => {
+  let server: Awaited<ReturnType<typeof boot>>;
+  before(async () => (server = await boot(new UnconfiguredPortalStore(["PORTAL_PASSWORD"]))));
+  after(() => server.close());
+
+  test("answers 503 naming the missing key instead of an empty list", async () => {
+    const response = await server.call("/api/portal/resend");
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /PORTAL_PASSWORD/);
+  });
+});

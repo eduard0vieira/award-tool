@@ -1,0 +1,643 @@
+[
+  {
+    "id": "19af6658-2f60-42a2-a74b-128e1639839c",
+    "route_id": "0ac561d6-f195-4c3c-be66-d30c7f367313",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Primeira Classe",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "103000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "MIA",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Miami"
+    },
+    "datas_ida_text": "Out 2026: 19 (3), 21 (1)",
+    "datas_volta_text": "Out 2026: 27 (1)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-17T13:26:41.414956+00:00",
+    "notas": null
+  },
+  {
+    "id": "2ce4d8ee-5baf-44bc-ae3d-ce80921609c9",
+    "route_id": "0ac561d6-f195-4c3c-be66-d30c7f367313",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Primeira Classe",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "103000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "MIA",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Miami"
+    },
+    "datas_ida_text": "Out 2026: 19 (3), 21 (1)",
+    "datas_volta_text": "Out 2026: 27 (1)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-17T13:26:17.814202+00:00",
+    "notas": null
+  },
+  {
+    "id": "2d67755e-9a2b-4406-bdf8-71a456cb9e1f",
+    "route_id": "27d331e9-6942-4982-b027-c0fc87778b98",
+    "rota_snapshot": {
+      "flag": "🇨🇱",
+      "classe": "Executiva",
+      "companhia": "LATAM",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "20000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "22000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "34000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "SCL",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Santiago"
+    },
+    "datas_ida_text": "Nov 2026: 05 (4), 18 (5), 27 (2), 28 (1), 30 (7)\nDez 2026: 01 (4), 04 (6), 05 (7), 08 (5), 09 (7), 11 (7), 13 (7), 14 (7), 15 (5), 16 (7), 31 (5)\nJan 2027: 12 (4), 19 (4), 20 (1), 24 (7), 25 (7), 26 (7), 27 (7), 28 (7), 29 (7), 31 (6)\nFev 2027: 01 (2), 02 (7), 14 (5), 23 (6)\nMar 2027: 12 (5), 13 (2), 14 (2), 15 (3), 16 (3), 17 (7), 18 (5), 20 (4), 21 (3), 22 (3), 23 (7), 24 (7), 27 (2), 29 (7), 30 (7), 31 (7)\nAbr 2027: 02 (7), 03 (7), 07 (1), 08 (6), 09 (2), 10 (4), 11 (6), 12 (7), 13 (4), 14 (6), 16 (3), 18 (5), 19 (7), 20 (3), 22 (4), 23 (7), 24 (3), 25 (5), 26 (6), 27 (5), 28 (7), 29 (4), 30 (5)\nMai 2027: 01 (7), 02 (4), 03 (5), 04 (5), 05 (4), 06 (4), 07 (7), 08 (7), 09 (5), 10 (7), 11 (3), 12 (4), 13 (6), 14 (6), 15 (7), 16 (5), 17 (7), 18 (5), 19 (7), 20 (4), 21 (7), 22 (7), 23 (5), 24 (7), 25 (4), 26 (4), 28 (4), 29 (7), 30 (6), 31 (7)\nJun 2027: 01 (7), 02 (7), 03 (7), 04 (1), 05 (3), 06 (6), 07 (7), 08 (6), 09 (7), 10 (1), 11 (6), 12 (7), 13 (7), 14 (7), 16 (6), 17 (6), 18 (6), 19 (7), 21 (3), 22 (6), 23 (6), 24 (6), 25 (6), 26 (2), 27 (3), 28 (2), 29 (3), 30 (6)\nJul 2027: 01 (3), 02 (2), 04 (6), 05 (3), 06 (6), 07 (6), 09 (6), 10 (6), 11 (2), 12 (5), 13 (4), 14 (6), 15 (5), 16 (6), 18 (6), 19 (6), 20 (2), 21 (3), 22 (1), 23 (2), 24 (6), 25 (6), 26 (4), 27 (5), 28 (5), 29 (5), 30 (1), 31 (4)\nAgo 2027: 02 (4), 03 (5), 04 (5), 05 (3), 06 (5), 07 (4), 08 (5), 09 (5), 10 (3), 11 (4), 13 (2), 14 (4), 15 (5), 16 (2), 17 (5), 18 (5), 19 (5), 20 (3), 21 (5), 22 (5), 23 (3), 24 (5), 25 (5), 26 (5), 27 (4), 28 (4), 29 (5), 30 (3), 31 (4)\nSet 2027: 01 (4), 02 (3), 03 (2), 04 (5), 05 (5), 06 (5), 07 (4), 08 (5), 09 (4), 10 (4), 11 (4), 12 (5), 13 (5), 14 (4), 15 (5), 16 (3), 17 (4), 18 (4), 19 (4), 20 (4), 21 (4), 22 (4)",
+    "datas_volta_text": "Nov 2026: 19 (7)\nDez 2026: 06 (1), 11 (7), 14 (6), 15 (7), 17 (2), 20 (7), 21 (7), 22 (7), 23 (7), 24 (7), 25 (7), 28 (4), 29 (7), 30 (7)\nMar 2027: 19 (1), 21 (1), 25 (7)\nAbr 2027: 21 (3), 22 (2), 24 (1), 25 (4), 26 (4), 27 (1), 28 (3), 29 (4), 30 (3)\nMai 2027: 01 (4), 03 (7), 04 (7), 05 (6), 06 (5), 07 (2), 08 (1), 09 (4), 10 (2), 11 (5), 12 (6), 13 (1), 14 (4), 15 (4), 16 (2), 17 (7), 18 (4), 19 (1), 20 (3), 21 (1), 22 (7), 24 (7), 25 (7), 26 (7), 27 (6), 28 (3), 29 (4), 31 (4)\nJun 2027: 14 (3), 28 (6)\nAgo 2027: 06 (4), 07 (5), 29 (4)\nSet 2027: 11 (5)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-04T14:27:19.608004+00:00",
+    "notas": null
+  },
+  {
+    "id": "3bcec75c-05d4-43a2-923d-3d72efc51302",
+    "route_id": "69a1f243-3a0c-4b98-bb95-332970bdbb22",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "55000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "77250",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "DFW",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Dallas"
+    },
+    "datas_ida_text": "",
+    "datas_volta_text": "Dez 2026: 31 (4)\nJan 2027: 04 (1)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-13T12:30:54.674574+00:00",
+    "notas": null
+  },
+  {
+    "id": "4ad356d2-af80-4079-a0c6-f8d2bfb93993",
+    "route_id": "0ac561d6-f195-4c3c-be66-d30c7f367313",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Primeira Classe",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "103000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "MIA",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Miami"
+    },
+    "datas_ida_text": "Out 2026: 16 (1)",
+    "datas_volta_text": "",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-10T21:09:33.583438+00:00",
+    "notas": null
+  },
+  {
+    "id": "66496811-2ebb-46c4-99de-266d101444be",
+    "route_id": "a6c13216-c813-48a1-8896-ec90cbf19602",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Smiles",
+          "unit": "milhas",
+          "miles": "192600",
+          "taxas": "",
+          "milesMax": "200300"
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "JFK",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Nova York"
+    },
+    "datas_ida_text": "",
+    "datas_volta_text": "📅 Out 2026: 27 (4), 28 (2), 29 (4)\n\n",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-26T13:10:49.243684+00:00",
+    "notas": null
+  },
+  {
+    "id": "7bcd8c62-332d-46c2-b544-4a298afda024",
+    "route_id": "27d331e9-6942-4982-b027-c0fc87778b98",
+    "rota_snapshot": {
+      "flag": "🇨🇱",
+      "classe": "Executiva",
+      "companhia": "LATAM",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "20000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "22000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "34000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "SCL",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Santiago"
+    },
+    "datas_ida_text": "Dez 2026: 01 (7)\nMar 2027: 08 (3), 12 (3), 17 (5), 18 (3), 20 (1), 22 (4), 23 (7), 24 (7)\nAbr 2027: 14 (3), 16 (2), 18 (3), 19 (6), 22 (2), 23 (4), 25 (2), 26 (4), 27 (3), 28 (6), 29 (2), 30 (4)\nMai 2027: 01 (5), 02 (1), 03 (2), 04 (2), 05 (2), 06 (1), 07 (5), 08 (5), 09 (3), 10 (4), 11 (1), 12 (2), 13 (5), 14 (4), 15 (5), 16 (2), 17 (5), 18 (3), 19 (5), 20 (3), 21 (5), 22 (5), 23 (2), 24 (5), 25 (2), 28 (2), 29 (5), 30 (4), 31 (5)\nJun 2027: 01 (4), 02 (4), 03 (4), 05 (3), 06 (3), 07 (4), 08 (4), 09 (4)\nSet 2027: 05 (3), 06 (3), 07 (3), 08 (3), 09 (3), 10 (3), 11 (3)",
+    "datas_volta_text": "Nov 2026: 24 (7)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-27T14:30:54.006649+00:00",
+    "notas": null
+  },
+  {
+    "id": "7cb352b1-c57f-48dd-b247-0677800e1755",
+    "route_id": "27d331e9-6942-4982-b027-c0fc87778b98",
+    "rota_snapshot": {
+      "flag": "🇨🇱",
+      "classe": "Executiva",
+      "companhia": "LATAM",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "20000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "22000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "34000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "SCL",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Santiago"
+    },
+    "datas_ida_text": "📅 Nov 2026: 22 (7), 27 (2), 30 (7)\n📅 Dez 2026: 01 (7), 04 (7), 05 (7), 06 (7), 07 (7), 08 (2), 09 (7), 10 (7), 11 (7), 13 (7), 14 (7), 15 (7), 16 (7), 24 (7), 29 (1)\n📅 Jan 2027: 01 (7), 12 (7), 25 (7), 26 (7), 27 (7), 29 (7)\n📅 Fev 2027: 02 (7), 14 (7), 23 (5)\n📅 Mar 2027: 12 (6), 13 (2), 17 (7), 20 (4), 21 (3), 23 (7), 29 (7)\n📅 Abr 2027: 02 (7), 03 (4), 04 (1), 05 (3), 06 (2), 07 (1), 08 (6), 11 (6), 12 (7), 13 (4), 14 (6), 16 (3), 22 (4), 23 (7), 25 (5), 26 (6), 28 (7)\n📅 Mai 2027: 06 (4), 11 (2), 14 (6), 16 (5), 21 (7), 22 (7), 26 (4), 30 (6)\n📅 Jun 2027: 03 (7), 06 (6), 07 (7), 08 (6), 09 (7), 11 (6), 12 (7), 16 (6), 21 (3), 26 (2), 28 (2), 29 (3)\n📅 Jul 2027: 02 (2), 07 (6), 12 (5), 14 (6), 20 (2), 24 (6), 25 (6), 26 (4), 28 (5), 29 (5), 30 (1)\n📅 Ago 2027: 03 (5), 06 (5), 08 (5), 09 (5), 20 (3), 23 (3), 28 (3)\n📅 Set 2027: 01 (6), 03 (2), 17 (4), 21 (4), 25 (4), 27 (4), 29 (4), 30 (4)\n📅 Out 2027: 06 (3), 07 (3)",
+    "datas_volta_text": "📅 Nov 2026: 24 (7), 29 (7)\n📅 Dez 2026: 05 (3), 06 (3), 14 (7), 21 (7), 24 (7), 28 (7), 29 (2), 30 (7), 31 (7)\n📅 Fev 2027: 04 (7), 06 (7), 07 (1), 18 (7)\n📅 Mar 2027: 06 (7), 16 (2), 20 (7), 25 (7), 26 (5), 29 (5), 31 (7)\n📅 Abr 2027: 01 (4), 07 (6), 12 (7), 15 (7), 25 (4), 29 (4), 30 (3)\n📅 Mai 2027: 01 (4), 05 (6), 07 (2), 12 (6), 14 (4), 16 (2), 17 (7), 19 (1), 20 (3), 22 (7), 25 (5), 27 (6)\n📅 Jun 2027: 04 (3), 14 (3), 16 (7), 18 (3), 19 (5), 20 (6), 21 (6), 22 (7), 25 (5), 27 (5), 29 (6), 30 (6)\n📅 Jul 2027: 07 (6), 11 (2), 14 (3), 16 (4), 17 (6), 19 (5), 22 (2), 31 (1)\n📅 Ago 2027: 02 (5), 03 (5), 04 (3), 12 (5), 16 (2), 17 (3), 22 (5), 23 (5), 24 (3), 26 (5), 28 (4), 29 (4), 31 (5)\n📅 Set 2027: 04 (4), 07 (5), 08 (5), 09 (4), 11 (4), 14 (5), 15 (5), 16 (4), 18 (4), 21 (3), 22 (4), 28 (4)\n📅 Out 2027: 01 (3), 03 (3)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-12T17:26:28.995289+00:00",
+    "notas": null
+  },
+  {
+    "id": "888248fb-eaea-443b-bd8d-c04379ba6d53",
+    "route_id": null,
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "120500",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "60000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "American Airlines AAdvantage",
+          "unit": "milhas",
+          "miles": "71500",
+          "taxas": "",
+          "milesMax": "108500"
+        },
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "55000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "DFW",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Dallas"
+    },
+    "datas_ida_text": "Nov 2026: 30 (2)\nDez 2026: 02 (1), 03 (3), 04 (4), 06 (2), 07 (2), 08 (7), 10 (1), 11 (3), 14 (2), 15 (4), 17 (4), 23 (5), 24 (5)\nJan 2027: 21 (5), 27 (3), 28 (4), 31 (2)\nFev 2027: 01 (2), 02 (3), 18 (6), 23 (2)\nMar 2027: 01 (1), 02 (6), 03 (3), 04 (2), 10 (1), 11 (2), 23 (1)\nJun 2027: 14 (1)\nJul 2027: 19 (1), 20 (1)",
+    "datas_volta_text": "Nov 2026: 30 (2)\nDez 2026: 01 (2), 02 (3), 03 (1), 04 (1), 06 (3), 07 (3), 08 (2), 09 (5), 11 (2), 13 (1), 14 (7), 23 (4), 24 (1), 29 (3), 30 (5), 31 (7)\nJan 2027: 01 (2), 03 (3), 05 (2), 08 (1), 12 (1), 25 (2), 26 (1)\nFev 2027: 23 (1)\nMar 2027: 02 (1)\nAgo 2027: 05 (2)",
+    "grupo": "economicas",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-30T20:05:15.558415+00:00",
+    "notas": null
+  },
+  {
+    "id": "9645463d-9195-4842-96ae-a331d39db508",
+    "route_id": "a6c13216-c813-48a1-8896-ec90cbf19602",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Smiles",
+          "unit": "milhas",
+          "miles": "192700",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "JFK",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Nova York"
+    },
+    "datas_ida_text": "Dez 2026: 02 (1), 03 (4), 07 (2), 13 (1), 23 (5), 24 (9)",
+    "datas_volta_text": "Dez 2026: 31 (3)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-30T19:16:53.764689+00:00",
+    "notas": null
+  },
+  {
+    "id": "9bc9701d-bc5a-426a-9a66-54aa7d864a37",
+    "route_id": "27d331e9-6942-4982-b027-c0fc87778b98",
+    "rota_snapshot": {
+      "flag": "🇨🇱",
+      "classe": "Executiva",
+      "companhia": "LATAM",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "20000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "22000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "34000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "SCL",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Santiago"
+    },
+    "datas_ida_text": "Dez 2026: 07 (7), 09 (5), 10 (3), 11 (5), 12 (5), 13 (7), 14 (7), 15 (7), 16 (7), 24 (5), 25 (6), 29 (7), 30 (7), 31 (7)\nJan 2027: 01 (7), 04 (7), 07 (7), 09 (6), 10 (7), 12 (7), 13 (3), 17 (5), 24 (7), 26 (7), 27 (7), 29 (7), 30 (7), 31 (7)\nFev 2027: 01 (7), 02 (7), 10 (7), 14 (7), 19 (7), 23 (7)\nMar 2027: 12 (6), 14 (3), 16 (4), 17 (7), 18 (4), 20 (4), 23 (7), 24 (7), 26 (1), 27 (4), 29 (7), 30 (7), 31 (5)\nAbr 2027: 02 (5), 11 (5), 12 (4), 13 (5), 14 (6), 19 (6), 20 (2), 23 (7), 25 (4), 26 (7), 27 (6), 28 (7), 29 (4)\nMai 2027: 01 (7), 02 (4), 06 (4), 07 (5), 08 (7), 09 (5), 10 (5), 13 (6), 15 (7), 16 (6), 17 (7), 19 (7), 20 (5), 21 (6), 22 (7), 24 (5), 26 (3), 29 (7), 30 (7), 31 (7)\nJun 2027: 01 (6), 02 (7), 03 (5), 04 (1), 06 (6), 07 (7), 08 (6), 09 (7), 11 (6), 12 (7), 13 (7), 14 (7), 16 (6), 17 (6), 18 (6), 22 (6), 23 (7), 25 (6), 26 (5), 29 (3), 30 (7)\nJul 2027: 01 (2), 04 (7), 07 (5), 12 (5), 13 (4), 14 (4), 16 (4), 21 (3), 24 (6), 25 (6), 26 (4), 27 (5), 28 (5), 29 (3), 30 (1)\nAgo 2027: 02 (4), 03 (5), 04 (5), 05 (3), 06 (4), 08 (5), 09 (5), 11 (3), 28 (2), 30 (3)\nSet 2027: 01 (6), 06 (5), 09 (4), 10 (2), 11 (4), 12 (5), 13 (4), 15 (5), 17 (4), 18 (4), 20 (4), 21 (4), 22 (4), 23 (4), 24 (4), 25 (4), 26 (2), 27 (4), 29 (4), 30 (4)\nOut 2027: 01 (1), 02 (3), 03 (3), 04 (3), 05 (3), 06 (3), 08 (3), 09 (2), 11 (3), 12 (3), 13 (3)",
+    "datas_volta_text": "Dez 2026: 11 (7), 23 (5), 24 (7), 25 (7), 28 (7), 29 (7), 30 (7), 31 (7)\nJan 2027: 20 (3)\nFev 2027: 04 (7), 05 (4), 06 (6), 07 (6), 18 (7), 19 (4)\nMar 2027: 06 (7), 08 (1), 10 (7), 16 (1), 20 (7), 25 (7), 29 (2), 30 (7), 31 (3)\nAbr 2027: 13 (6)\nMai 2027: 03 (7)\nJun 2027: 05 (7), 06 (7), 07 (7), 09 (6), 30 (7)\nJul 2027: 01 (3), 04 (1), 05 (4), 08 (3), 16 (4), 20 (1), 28 (5)\nAgo 2027: 02 (5), 03 (3), 04 (3), 08 (5), 10 (5), 12 (5), 13 (5), 14 (5), 16 (1)\nSet 2027: 08 (5), 09 (4), 10 (4), 12 (4), 14 (5), 15 (5), 16 (4), 18 (4), 19 (4), 20 (4), 22 (4), 23 (4), 24 (3), 25 (3)\nOut 2027: 03 (3), 04 (3), 06 (3), 07 (3), 10 (3)",
+    "grupo": "economicas",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-27T15:14:20.835924+00:00",
+    "notas": null
+  },
+  {
+    "id": "a0137344-4ddb-469b-8f5c-2c94367b488f",
+    "route_id": null,
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "120500",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "60000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "American Airlines AAdvantage",
+          "unit": "milhas",
+          "miles": "71500",
+          "taxas": "",
+          "milesMax": "141000"
+        },
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "55000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "JFK",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Nova York"
+    },
+    "datas_ida_text": "Nov 2026: 30 (1)\nDez 2026: 02 (2), 03 (3), 04 (4), 06 (2), 07 (2), 08 (8), 09 (2), 10 (1), 11 (3), 14 (1), 15 (4), 17 (7), 23 (5), 24 (5)\nJan 2027: 21 (6), 27 (4), 28 (9), 31 (1)\nFev 2027: 01 (2), 22 (1)\nMar 2027: 02 (1), 03 (1), 04 (2), 09 (1), 10 (1), 11 (2), 17 (2), 24 (1), 26 (2)\nJun 2027: 14 (1), 18 (1)\nJul 2027: 19 (1), 20 (1)",
+    "datas_volta_text": "Dez 2026: 01 (3), 02 (3), 03 (1), 04 (1), 05 (3), 06 (3), 07 (3), 08 (5), 09 (5), 11 (2), 23 (1), 30 (5), 31 (7)\nJan 2027: 01 (3), 04 (8), 11 (4), 12 (4)\nJun 2027: 25 (3)\nJul 2027: 15 (2), 20 (1)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-30T19:43:23.797674+00:00",
+    "notas": null
+  },
+  {
+    "id": "b83004a6-6d39-4901-b99f-1178215367c9",
+    "route_id": "69a1f243-3a0c-4b98-bb95-332970bdbb22",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Executiva",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "55000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "77250",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Iberia Club",
+          "unit": "Avios",
+          "miles": "85000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "British Airways Club",
+          "unit": "Avios",
+          "miles": "85000",
+          "taxas": "",
+          "milesMax": ""
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "50000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GIG",
+      "destinoSigla": "DFW",
+      "origemCidade": "Rio de Janeiro",
+      "destinoCidade": "Dallas"
+    },
+    "datas_ida_text": "",
+    "datas_volta_text": "Dez 2026: 31 (7)\nJan 2027: 12 (1)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-11-14T14:29:38.878101+00:00",
+    "notas": null
+  },
+  {
+    "id": "bb202a8e-4f47-4fa5-a407-19d0035551be",
+    "route_id": "0ac561d6-f195-4c3c-be66-d30c7f367313",
+    "rota_snapshot": {
+      "flag": "🇺🇸",
+      "classe": "Primeira Classe",
+      "companhia": "American Airlines",
+      "programas": [
+        {
+          "name": "Finnair Plus",
+          "unit": "Avios",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Alaska Atmos Rewards",
+          "unit": "milhas",
+          "miles": "75000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Qatar Privilege Club",
+          "unit": "Avios",
+          "miles": "103000",
+          "taxas": "",
+          "milesMax": "",
+          "recomendado": false
+        },
+        {
+          "name": "Smiles",
+          "unit": "milhas",
+          "miles": "300000",
+          "taxas": "",
+          "milesMax": ""
+        }
+      ],
+      "origemSigla": "GRU",
+      "destinoSigla": "MIA",
+      "origemCidade": "São Paulo",
+      "destinoCidade": "Miami"
+    },
+    "datas_ida_text": "Out 2026: 21 (1)\nNov 2026: 01 (2)",
+    "datas_volta_text": "",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-20T11:57:54.226597+00:00",
+    "notas": null
+  },
+  {
+    "id": "d8b8989b-d7a4-40eb-836d-046f16c1e764",
+    "route_id": "3476f391-361d-47d0-afd9-c5dc8eb00eaf",
+    "rota_snapshot": {
+      "flag": "🇦🇪",
+      "classe": "Executiva",
+      "companhia": "ITA Airways",
+      "programas": [
+        {
+          "name": "Aegean Miles+Bonus",
+          "miles": 30000
+        },
+        {
+          "name": "Air Canada Aeroplan",
+          "miles": 40000
+        },
+        {
+          "name": "Avianca LifeMiles",
+          "miles": 42000
+        },
+        {
+          "name": "TAP Miles & Go",
+          "miles": 250000
+        },
+        {
+          "name": "United MileagePlus",
+          "miles": 90000
+        }
+      ],
+      "origemSigla": "FCO",
+      "destinoSigla": "DXB",
+      "origemCidade": "Roma",
+      "destinoCidade": "Dubai"
+    },
+    "datas_ida_text": "Dez 2026: 12 (2)\nJan 2027: 09 (1), 11 (2), 13 (1), 14 (2), 16 (1), 28 (2), 29 (2)\nFev 2027: 03 (2), 04 (1), 10 (2), 18 (2), 19 (2), 20 (2), 21 (2), 24 (2), 25 (2), 26 (1), 28 (2)\nMar 2027: 01 (2), 03 (2), 04 (2), 05 (2), 06 (2), 07 (2), 10 (1), 11 (2), 13 (1), 14 (2), 15 (2), 17 (2), 18 (2), 19 (2), 21 (2), 22 (1), 24 (2)\nAbr 2027: 01 (2), 02 (2), 05 (2), 08 (2), 09 (2), 10 (2), 11 (2), 12 (2), 15 (2), 16 (2), 17 (2), 18 (2), 19 (2), 22 (2), 24 (2), 25 (2), 26 (1), 30 (2)\nMai 2027: 01 (2), 02 (2), 03 (2), 06 (2), 07 (2), 08 (2), 09 (2), 13 (2), 14 (2), 15 (1), 16 (2), 17 (2), 20 (2), 21 (2), 23 (1), 24 (1), 28 (2), 29 (2), 30 (2), 31 (2)\nJun 2027: 03 (2), 05 (2), 06 (2), 07 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 17 (2), 18 (2), 19 (2), 20 (2), 21 (2), 24 (2), 25 (2), 26 (2), 27 (2), 28 (2)\nJul 2027: 01 (2), 02 (2), 03 (2), 04 (2), 05 (2), 08 (2), 09 (2), 10 (2), 11 (2), 12 (2), 15 (2), 16 (2), 17 (2), 18 (2), 19 (2), 22 (2), 23 (2), 24 (2)\nAgo 2027: 12, 13, 14, 15, 16, 19, 20, 22, 23, 26",
+    "datas_volta_text": "Dez 2026: 21 (2), 27 (1)\nMar 2027: 11 (2)\nAbr 2027: 02 (2), 10 (1)\nMai 2027: 31 (2)\nJun 2027: 01 (2), 12 (2), 13 (2), 14 (2), 18 (2), 19 (2), 20 (2), 21 (2), 22 (2), 26 (2), 27 (2), 28 (2), 29 (2)\nJul 2027: 02 (2), 03 (2), 04 (2), 30 (2), 31 (2)\nAgo 2027: 01 (2), 02 (2), 03 (2), 06 (2), 07 (2), 08 (2), 09 (2), 10 (2), 13 (2), 14 (2), 15 (2), 16 (2), 17 (2), 20 (2), 21 (2), 22 (2), 23 (2), 24 (2), 27 (2), 28 (2), 29 (2), 30 (2), 31 (2)\nSet 2027: 10 (2), 11 (2), 12 (2), 14 (2)",
+    "grupo": "especiais",
+    "enviado_por": "00000000-0000-4000-8000-000000000001",
+    "enviado_em": "2026-10-07T15:24:40.957545+00:00",
+    "notas": null
+  }
+]

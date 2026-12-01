@@ -27,6 +27,7 @@ the 406 in `docs/CONTEXT.md`).
 | `awardtool-panorama-BR_2-EUMAJOR_1.json` | AwardTool, the first 2-day `routes_data_v2` response of a Panorama search from Brazil to Europe, TAP only, still in its `ciphered_data` wrapper | `npx tsx scripts/recon-awardtool-panorama.ts BR_2 EUMAJOR_1 2026-12-01 fixtures` (logged-in session) |
 | `google-flights-calendar-GRU-JFK.txt` | Google Flights, `GetCalendarPicker` for GRU⇄JFK, business, LATAM only, 7-day round trips, Jan–Feb 2027, raw batch format | replay of the page's own call with a 2-month range (see `src/scrapers/google-flights/google-flights.scraper.ts`) |
 | `google-flights-calendar-refused.txt` | Google Flights, the same call refused for a 12-month range | same, with a 12-month range |
+| `portal-routes.json`, `portal-sent-alerts.json` | Alert portal's Supabase, `routes` and `alertas_enviados` read with a portal login: a subset of real rows (duplicates, inactive, never sent, log rows without a route), user UUIDs anonymized | saved by hand from a real read (`/rest/v1/<table>?select=*`) |
 
 ## Rule before committing a new fixture
 

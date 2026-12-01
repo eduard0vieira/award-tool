@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { after, before, beforeEach, describe, test } from "node:test";
+import { FIXTURES_DIR } from "../../core/paths.ts";
+import { SupabasePortalStore } from "./portal-store.ts";
+
+const realRoutes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8"));
+
+// A stand-in for the portal's Supabase: answers like PostgREST does, including
+// RLS hiding every row from a request without a valid user token.
+class FakeSupabase {
+  routes: unknown[] = realRoutes;
+  logins = 0;
+  rejectNextToken = false;
+  loginStatus = 200;
+  requests: { method: string; url: string; body: string }[] = [];
+  private token = "";
+  private server = http.createServer((req, res) => this.handle(req, res));
+
+  async start() {
+    await new Promise<void>((resolve) => this.server.listen(0, resolve));
+    return `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
+  }
+
+  stop() {
+    return new Promise<void>((resolve) => this.server.close(() => resolve()));
+  }
+
+  private handle(req: http.IncomingMessage, res: http.ServerResponse) {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      this.requests.push({ method: req.method!, url: req.url!, body });
+      const json = (status: number, value: unknown, headers: Record<string, string> = {}) => {
+        res.writeHead(status, { "content-type": "application/json", ...headers });
+        res.end(JSON.stringify(value));
+      };
+      if (req.url!.startsWith("/auth/v1/token")) {
+        this.logins++;
+        if (this.loginStatus !== 200) return json(this.loginStatus, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
+        this.token = `token-${this.logins}`;
+        return json(200, { access_token: this.token, expires_in: 3600, user: { id: "user-1" } });
+      }
+      const authorized = req.headers.authorization === `Bearer ${this.token}` && !this.rejectNextToken;
+      if (this.rejectNextToken) {
+        this.rejectNextToken = false;
+        return json(401, { code: "PGRST301", message: "JWT expired" });
+      }
+      if (req.url!.startsWith("/rest/v1/routes") && req.method === "GET") {
+        const rows = authorized ? this.routes : [];
+        const [from, to] = String(req.headers.range).split("-").map(Number);
+        const page = rows.slice(from, to! + 1);
+        return json(200, page, { "content-range": `${page.length ? `${from}-${from! + page.length - 1}` : "*"}/${rows.length}` });
+      }
+      json(404, { message: "not found" });
+    });
+  }
+}
+
+describe("portal store", () => {
+  const fake = new FakeSupabase();
+  let url: string;
+  const store = () => new SupabasePortalStore({ url, key: "sb_publishable_test", email: "bot@example.com", password: "test" });
+
+  before(async () => (url = await fake.start()));
+  after(() => fake.stop());
+  beforeEach(() => {
+    fake.routes = realRoutes;
+    fake.requests = [];
+    fake.loginStatus = 200;
+  });
+
+  test("reads every route across pages", async () => {
+    fake.routes = Array.from({ length: 1200 }, (_, i) => ({ ...realRoutes[1], id: `route-${i}` }));
+    const routes = await store().readRoutes();
+    assert.equal(routes.length, 1200);
+    assert.equal(fake.requests.filter((request) => request.url.startsWith("/rest/v1/routes")).length, 3);
+  });
+
+  test("zero routes is an error, never an empty portal", async () => {
+    fake.routes = [];
+    await assert.rejects(store().readRoutes(), /0 trechos/);
+  });
+
+  test("a refused login says so", async () => {
+    fake.loginStatus = 400;
+    await assert.rejects(store().readRoutes(), /login no portal falhou \(HTTP 400: Invalid login credentials\)/);
+  });
+
+  test("a token the portal stops accepting gets one fresh login", async () => {
+    const portal = store();
+    await portal.readRoutes();
+    const logins = fake.logins;
+    fake.rejectNextToken = true;
+    assert.equal((await portal.readRoutes()).length, realRoutes.length);
+    assert.equal(fake.logins, logins + 1);
+  });
+
+});

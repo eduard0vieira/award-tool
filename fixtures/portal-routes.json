@@ -1,0 +1,457 @@
+[
+  {
+    "id": "eaf9b5cb-14b5-4fe3-85fa-c2a2eec0cebd",
+    "origem_cidade": "São Paulo",
+    "origem_sigla": "GRU",
+    "destino_cidade": "Nova York",
+    "destino_sigla": "JFK",
+    "companhia": "American Airlines",
+    "classe": "Executiva",
+    "flag": "🇺🇸",
+    "programas": [
+      {
+        "name": "Smiles",
+        "unit": "milhas",
+        "miles": "238000",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "Jul 2026: 14 (7)",
+    "datas_volta_text": "Jul 2026: 14 (3)",
+    "created_at": "2026-05-20T20:59:49.361886+00:00",
+    "updated_at": "2026-10-07T13:44:21.857231+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": false,
+    "last_search_at": null,
+    "last_sent_at": null,
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "25b3751b-f913-49d9-bf1e-8f4735340dcc",
+    "origem_cidade": "Fortaleza",
+    "origem_sigla": "FOR",
+    "destino_cidade": "Lisboa",
+    "destino_sigla": "LIS",
+    "companhia": "Air France",
+    "classe": "Executiva",
+    "flag": "🇵🇹",
+    "programas": [
+      {
+        "name": "Smiles",
+        "unit": "milhas",
+        "miles": "568000",
+        "taxas": "",
+        "milesMax": "621500"
+      }
+    ],
+    "datas_ida_text": "Jul 2026: 21, 22, 23, 24, 28\nAgo 2026: 09, 11\nSet 2026: 12, 13, 14, 24, 25, 26, 27, 28, 29, 30\nOut 2026: 01, 02, 03, 04, 05, 06, 08, 11, 12, 13, 14, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28, 29, 30\nNov 2026: 02, 03, 04, 05, 06, 08, 09, 10, 11, 17, 20, 23, 25, 26, 29, 30\nDez 2026: 01, 02, 03, 04, 06, 07, 08, 09, 10, 11, 13, 15, 16, 18, 20, 24, 25, 28, 29, 30\nJan 2027: 13, 14, 16, 17, 18, 20\nFev 2027: 11, 12, 22, 23, 24, 25, 26, 27, 28\nMar 2027: 02, 03, 04, 05, 07, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 24, 26, 29, 30, 31\nAbr 2027: 01, 02, 03, 05, 06, 08, 09, 10, 11, 13, 14, 16, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30\nMai 2027: 01, 02, 03, 04, 05, 06, 07, 08, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31\nJun 2027: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30\nJul 2027: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17",
+    "datas_volta_text": "📆 Jul 2026: 02, 06, 13, 20, 23\n📆 Nov 2026: 30\n📆 Dez 2026: 01, 02, 05, 06, 08, 10, 13, 28, 30\n📆 Jan 2027: 05, 06, 19, 20, 21, 22, 23, 24, 26, 27, 29\n📆 Fev 2027: 10, 16, 23, 24, 25, 26, 27\n📆 Mar 2027: 02, 04, 05, 06, 09, 10, 11, 12, 13, 16, 17, 18, 20, 21, 23, 24, 25, 26, 27\n📆 Abr 2027: 01",
+    "created_at": "2026-05-20T20:59:49.361886+00:00",
+    "updated_at": "2026-10-28T15:33:25.47972+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": null,
+    "last_sent_at": null,
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "bdf9e732-308f-40ec-b906-bedb8ab077ca",
+    "origem_cidade": "Dallas",
+    "origem_sigla": "DFW",
+    "destino_cidade": "Sydney",
+    "destino_sigla": "SYD",
+    "companhia": "Qantas",
+    "classe": "Primeira Classe",
+    "flag": "🇦🇺",
+    "programas": [
+      {
+        "name": "LATAM Pass",
+        "unit": "milhas",
+        "miles": "216000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "American Airlines AAdvantage",
+        "unit": "milhas",
+        "miles": "110000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Finnair Plus",
+        "unit": "Avios",
+        "miles": "150000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Alaska Atmos Rewards",
+        "unit": "milhas",
+        "miles": "130000",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "",
+    "datas_volta_text": "",
+    "created_at": "2026-06-17T22:36:56.591405+00:00",
+    "updated_at": "2026-10-28T11:27:59.147658+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-10-28T11:04:55.713+00:00",
+    "last_sent_at": "2026-10-23T22:18:03.689+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "27d331e9-6942-4982-b027-c0fc87778b98",
+    "origem_cidade": "São Paulo",
+    "origem_sigla": "GRU",
+    "destino_cidade": "Santiago",
+    "destino_sigla": "SCL",
+    "companhia": "LATAM",
+    "classe": "Executiva",
+    "flag": "🇨🇱",
+    "programas": [
+      {
+        "name": "Finnair Plus",
+        "unit": "Avios",
+        "miles": "20000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Qatar Privilege Club",
+        "unit": "Avios",
+        "miles": "22000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Iberia Club",
+        "unit": "Avios",
+        "miles": "34000",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "Dez 2026: 07 (7), 09 (5), 10 (3), 11 (5), 12 (5), 13 (7), 14 (7), 15 (7), 16 (7), 24 (5), 25 (6), 29 (7), 30 (7), 31 (7)\nJan 2027: 01 (7), 04 (7), 07 (7), 09 (6), 10 (7), 12 (7), 13 (3), 17 (5), 24 (7), 26 (7), 27 (7), 29 (7), 30 (7), 31 (7)\nFev 2027: 01 (7), 02 (7), 10 (7), 14 (7), 19 (7), 23 (7)\nMar 2027: 12 (6), 14 (3), 16 (4), 17 (7), 18 (4), 20 (4), 23 (7), 24 (7), 26 (1), 27 (4), 29 (7), 30 (7), 31 (5)\nAbr 2027: 02 (5), 11 (5), 12 (4), 13 (5), 14 (6), 19 (6), 20 (2), 23 (7), 25 (4), 26 (7), 27 (6), 28 (7), 29 (4)\nMai 2027: 01 (7), 02 (4), 06 (4), 07 (5), 08 (7), 09 (5), 10 (5), 13 (6), 15 (7), 16 (6), 17 (7), 19 (7), 20 (5), 21 (6), 22 (7), 24 (5), 26 (3), 29 (7), 30 (7), 31 (7)\nJun 2027: 01 (6), 02 (7), 03 (5), 04 (1), 06 (6), 07 (7), 08 (6), 09 (7), 11 (6), 12 (7), 13 (7), 14 (7), 16 (6), 17 (6), 18 (6), 22 (6), 23 (7), 25 (6), 26 (5), 29 (3), 30 (7)\nJul 2027: 01 (2), 04 (7), 07 (5), 12 (5), 13 (4), 14 (4), 16 (4), 21 (3), 24 (6), 25 (6), 26 (4), 27 (5), 28 (5), 29 (3), 30 (1)\nAgo 2027: 02 (4), 03 (5), 04 (5), 05 (3), 06 (4), 08 (5), 09 (5), 11 (3), 28 (2), 30 (3)\nSet 2027: 01 (6), 06 (5), 09 (4), 10 (2), 11 (4), 12 (5), 13 (4), 15 (5), 17 (4), 18 (4), 20 (4), 21 (4), 22 (4), 23 (4), 24 (4), 25 (4), 26 (2), 27 (4), 29 (4), 30 (4)\nOut 2027: 01 (1), 02 (3), 03 (3), 04 (3), 05 (3), 06 (3), 08 (3), 09 (2), 11 (3), 12 (3), 13 (3)",
+    "datas_volta_text": "Dez 2026: 11 (7), 23 (5), 24 (7), 25 (7), 28 (7), 29 (7), 30 (7), 31 (7)\nJan 2027: 20 (3)\nFev 2027: 04 (7), 05 (4), 06 (6), 07 (6), 18 (7), 19 (4)\nMar 2027: 06 (7), 08 (1), 10 (7), 16 (1), 20 (7), 25 (7), 29 (2), 30 (7), 31 (3)\nAbr 2027: 13 (6)\nMai 2027: 03 (7)\nJun 2027: 05 (7), 06 (7), 07 (7), 09 (6), 30 (7)\nJul 2027: 01 (3), 04 (1), 05 (4), 08 (3), 16 (4), 20 (1), 28 (5)\nAgo 2027: 02 (5), 03 (3), 04 (3), 08 (5), 10 (5), 12 (5), 13 (5), 14 (5), 16 (1)\nSet 2027: 08 (5), 09 (4), 10 (4), 12 (4), 14 (5), 15 (5), 16 (4), 18 (4), 19 (4), 20 (4), 22 (4), 23 (4), 24 (3), 25 (3)\nOut 2027: 03 (3), 04 (3), 06 (3), 07 (3), 10 (3)",
+    "created_at": "2026-05-20T20:59:49.361886+00:00",
+    "updated_at": "2026-11-27T15:14:21.140711+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-11-27T14:55:40.029+00:00",
+    "last_sent_at": "2026-11-27T15:14:20.846+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "c4700b16-1016-4f8c-b93d-8cd4ff6ab2bd",
+    "origem_cidade": "São Paulo",
+    "origem_sigla": "GRU",
+    "destino_cidade": "Santiago",
+    "destino_sigla": "SCL",
+    "companhia": "LATAM",
+    "classe": "Executiva",
+    "flag": "🇨🇱",
+    "programas": [
+      {
+        "name": "LATAM Pass",
+        "unit": "milhas",
+        "miles": "35360",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "Jan 2027: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31\n",
+    "datas_volta_text": "Jan 2027: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31\n",
+    "created_at": "2026-06-18T19:29:59.415772+00:00",
+    "updated_at": "2026-09-14T23:38:00.260105+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": null,
+    "last_sent_at": null,
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "3a8fd8d5-707c-4e6f-b091-252623d3d3db",
+    "origem_cidade": "São Paulo",
+    "origem_sigla": "GRU",
+    "destino_cidade": "Santiago",
+    "destino_sigla": "SCL",
+    "companhia": "LATAM",
+    "classe": "Executiva",
+    "flag": "🇨🇱",
+    "programas": [
+      {
+        "name": "LATAM Pass",
+        "unit": "milhas",
+        "miles": "68805",
+        "taxas": "",
+        "milesMax": "91382"
+      }
+    ],
+    "datas_ida_text": "Out 2026: 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31\nDez 2026: 01, 02, 03, 04, 07",
+    "datas_volta_text": "\nOut 2026: 26, 27, 28, 29\nDez 2026: 01, 02, 03, 04, 05, 06, 07, 08, 09, 11, 24, 25",
+    "created_at": "2026-08-27T22:27:59.953639+00:00",
+    "updated_at": "2026-08-27T22:28:04.137535+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": null,
+    "last_sent_at": null,
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "a6c13216-c813-48a1-8896-ec90cbf19602",
+    "origem_cidade": "Rio de Janeiro",
+    "origem_sigla": "GIG",
+    "destino_cidade": "Nova York",
+    "destino_sigla": "JFK",
+    "companhia": "American Airlines",
+    "classe": "Executiva",
+    "flag": "🇺🇸",
+    "programas": [
+      {
+        "name": "Smiles",
+        "unit": "milhas",
+        "miles": "192700",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "Dez 2026: 01 (1), 02 (2), 03 (4)",
+    "datas_volta_text": "",
+    "created_at": "2026-10-01T14:37:35.792373+00:00",
+    "updated_at": "2026-11-30T21:01:43.482622+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-11-29T12:28:50.713+00:00",
+    "last_sent_at": "2026-10-26T13:10:49.375+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "69a1f243-3a0c-4b98-bb95-332970bdbb22",
+    "origem_cidade": "Rio de Janeiro",
+    "origem_sigla": "GIG",
+    "destino_cidade": "Dallas",
+    "destino_sigla": "DFW",
+    "companhia": "American Airlines",
+    "classe": "Executiva",
+    "flag": "🇺🇸",
+    "programas": [
+      {
+        "name": "Finnair Plus",
+        "unit": "Avios",
+        "miles": "55000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Qatar Privilege Club",
+        "unit": "Avios",
+        "miles": "77250",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Iberia Club",
+        "unit": "Avios",
+        "miles": "85000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "British Airways Club",
+        "unit": "Avios",
+        "miles": "85000",
+        "taxas": "",
+        "milesMax": ""
+      },
+      {
+        "name": "Alaska Atmos Rewards",
+        "unit": "milhas",
+        "miles": "50000",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "",
+    "datas_volta_text": "",
+    "created_at": "2026-06-11T14:38:49.37682+00:00",
+    "updated_at": "2026-11-30T21:01:41.012364+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-11-23T13:41:10.573+00:00",
+    "last_sent_at": "2026-11-14T14:29:38.764+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": "2026-11-05T15:34:27.473+00:00",
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "3476f391-361d-47d0-afd9-c5dc8eb00eaf",
+    "origem_cidade": "Roma",
+    "origem_sigla": "FCO",
+    "destino_cidade": "Dubai",
+    "destino_sigla": "DXB",
+    "companhia": "ITA Airways",
+    "classe": "Executiva",
+    "flag": "🇦🇪",
+    "programas": [
+      {
+        "name": "Aegean Miles+Bonus",
+        "unit": "milhas",
+        "miles": 30000
+      },
+      {
+        "name": "Air Canada Aeroplan",
+        "unit": "milhas",
+        "miles": 40000
+      },
+      {
+        "name": "Avianca LifeMiles",
+        "unit": "milhas",
+        "miles": 42000
+      },
+      {
+        "name": "TAP Miles & Go",
+        "unit": "milhas",
+        "miles": 250000
+      },
+      {
+        "name": "United MileagePlus",
+        "unit": "milhas",
+        "miles": 90000
+      }
+    ],
+    "datas_ida_text": "",
+    "datas_volta_text": "",
+    "created_at": "2026-10-07T12:32:18.449628+00:00",
+    "updated_at": "2026-11-19T21:05:10.197013+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-11-19T21:05:09.685+00:00",
+    "last_sent_at": "2026-10-07T15:24:40.845+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": null,
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  },
+  {
+    "id": "0ac561d6-f195-4c3c-be66-d30c7f367313",
+    "origem_cidade": "São Paulo",
+    "origem_sigla": "GRU",
+    "destino_cidade": "Miami",
+    "destino_sigla": "MIA",
+    "companhia": "American Airlines",
+    "classe": "Primeira Classe",
+    "flag": "🇺🇸",
+    "programas": [
+      {
+        "name": "Finnair Plus",
+        "unit": "Avios",
+        "miles": "75000",
+        "taxas": "",
+        "milesMax": "",
+        "recomendado": false
+      },
+      {
+        "name": "Alaska Atmos Rewards",
+        "unit": "milhas",
+        "miles": "75000",
+        "taxas": "",
+        "milesMax": "",
+        "recomendado": false
+      },
+      {
+        "name": "Qatar Privilege Club",
+        "unit": "Avios",
+        "miles": "103000",
+        "taxas": "",
+        "milesMax": "",
+        "recomendado": false
+      },
+      {
+        "name": "Smiles",
+        "unit": "milhas",
+        "miles": "300000",
+        "taxas": "",
+        "milesMax": ""
+      }
+    ],
+    "datas_ida_text": "",
+    "datas_volta_text": "",
+    "created_at": "2026-05-20T20:59:49.361886+00:00",
+    "updated_at": "2026-11-30T21:01:39.523738+00:00",
+    "created_by": null,
+    "mixed_first": false,
+    "active": true,
+    "last_search_at": "2026-11-26T01:52:01.345+00:00",
+    "last_sent_at": "2026-10-23T14:24:44.614+00:00",
+    "datas_ida_text_offpeak": "",
+    "datas_volta_text_offpeak": "",
+    "last_dismissed_at": "2026-11-05T15:34:27.89+00:00",
+    "conexao_via": "",
+    "conexao_parceira": "",
+    "datas_ida_text_parceira": "",
+    "datas_volta_text_parceira": ""
+  }
+]

@@ -18,7 +18,22 @@ function readCredentials(): Credentials | null {
   return user && pass ? { user, pass } : null;
 }
 
+export type PortalAccess = { url: string; key: string; email: string; password: string } | { missing: string[] };
+
+function readPortalAccess(): PortalAccess {
+  const values = {
+    PORTAL_SUPABASE_URL: process.env.PORTAL_SUPABASE_URL?.trim() ?? "",
+    PORTAL_SUPABASE_KEY: process.env.PORTAL_SUPABASE_KEY?.trim() ?? "",
+    PORTAL_EMAIL: process.env.PORTAL_EMAIL?.trim() ?? "",
+    PORTAL_PASSWORD: process.env.PORTAL_PASSWORD ?? "",
+  };
+  const missing = Object.entries(values).filter(([, value]) => value === "").map(([name]) => name);
+  if (missing.length > 0) return { missing };
+  return { url: values.PORTAL_SUPABASE_URL, key: values.PORTAL_SUPABASE_KEY, email: values.PORTAL_EMAIL, password: values.PORTAL_PASSWORD };
+}
+
 export const config = {
+  portal: readPortalAccess(),
   port: process.env.PORT ? parseInt(process.env.PORT, 10) : 5555,
   // Machine credentials (alert renderer, supervisor). People log in with the
   // users in the database.
