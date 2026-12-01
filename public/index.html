@@ -601,8 +601,34 @@
           </select>
         </div>
         <button type="submit">Atualizar</button>
-        <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. O que foi para o WhatsApp sem passar por um dos dois não conta. <strong>Buscar de novo</strong> abre a aba do programa com o trecho preenchido, para o alerta sair com as datas de hoje.</p>
+        <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. O que foi para o WhatsApp sem passar por um dos dois não conta. <strong>Buscar de novo</strong> abre a aba do programa com o trecho preenchido, para o alerta sair com as datas de hoje. <strong>Pronto</strong> é trecho com datas à frente e busca do Seats Aero dos últimos 7 dias; <strong>Conferir</strong> tem datas à frente, mas busca antiga ou uma perna já vencida.</p>
       </form>
+      <div id="resend-filters" class="resend-filters" hidden>
+        <div id="resend-status" class="resend-status-bar" role="group" aria-label="Situação das datas"></div>
+        <div class="resend-filter-fields">
+          <div class="field">
+            <label for="resend-airline">Companhia</label>
+            <select id="resend-airline"><option value="">Todas</option></select>
+          </div>
+          <div class="field">
+            <label for="resend-program">Programa</label>
+            <select id="resend-program"><option value="">Todos</option></select>
+          </div>
+          <div class="field">
+            <label for="resend-search">Aeroporto</label>
+            <input id="resend-search" type="search" placeholder="GRU, LIS…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="resend-sort">Ordenar por</label>
+            <select id="resend-sort">
+              <option value="best">Melhor para enviar</option>
+              <option value="oldest">Mais tempo sem envio</option>
+              <option value="most">Mais datas à frente</option>
+              <option value="soonest">Data mais próxima</option>
+            </select>
+          </div>
+        </div>
+      </div>
       <p id="resend-summary" class="history-summary" hidden></p>
       <p id="resend-notice" class="notice" hidden></p>
       <p id="resend-loading" class="history-empty" hidden>Lendo o portal de alertas…</p>

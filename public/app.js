@@ -4553,6 +4553,12 @@ const resendSummary = document.getElementById("resend-summary");
 const resendNotice = document.getElementById("resend-notice");
 const resendLoading = document.getElementById("resend-loading");
 const resendList = document.getElementById("resend-list");
+const resendFilters = document.getElementById("resend-filters");
+const resendStatusBar = document.getElementById("resend-status");
+const resendAirlineSelect = document.getElementById("resend-airline");
+const resendProgramSelect = document.getElementById("resend-program");
+const resendSearchInput = document.getElementById("resend-search");
+const resendSortSelect = document.getElementById("resend-sort");
 
 // The portal names the operating airline; the bot searches by program. Only the
 // airlines a tab here can search get the button.
@@ -4576,10 +4582,70 @@ const RESEND_GROUPS = [
   ["Especiais", (entry) => entry.cabin === "Executiva" || entry.cabin === "Primeira Classe"],
   ["Econômicas", (entry) => entry.cabin !== "Executiva" && entry.cabin !== "Primeira Classe"],
 ];
+const RESEND_STATUSES = [
+  { kind: "ready", label: "Pronto", title: "Datas à frente em todas as pernas, e o Seats Aero buscou nos últimos 7 dias" },
+  { kind: "check", label: "Conferir", title: "Tem datas à frente, mas a busca é antiga, nunca rodou, ou uma das pernas já passou: busque de novo antes de enviar" },
+  { kind: "expired", label: "Vencido", title: "Todas as datas cadastradas já passaram" },
+  { kind: "no_dates", label: "Sem datas", title: "Nenhuma data cadastrada no portal" },
+  { kind: "unreadable", label: "Ilegível", title: "Uma linha de datas no portal tem erro de digitação: corrija lá" },
+];
+const RESEND_STATUS_RANK = Object.fromEntries(RESEND_STATUSES.map((status, index) => [status.kind, index]));
+const RESEND_DATE_FIELDS = {
+  datas_ida_text: "ida",
+  datas_ida_text_offpeak: "ida off-peak",
+  datas_ida_text_parceira: "ida parceira",
+  datas_volta_text: "volta",
+  datas_volta_text_offpeak: "volta off-peak",
+  datas_volta_text_parceira: "volta parceira",
+};
+const resendShownStatuses = new Set(["ready", "check"]);
 let resendData = null;
 let resendRequest = 0;
 
 const calendarDate = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+
+function tripDate(date) {
+  const [year, month, day] = date.split("-");
+  return Number(year) === new Date().getFullYear() ? `${day}/${month}` : `${day}/${month}/${year.slice(2)}`;
+}
+
+function aheadText({ outbound, inbound }) {
+  if (outbound > 0 && inbound > 0) return `${plural(outbound, "data", "datas")} de ida e ${inbound} de volta à frente`;
+  return outbound > 0 ? `${plural(outbound, "data", "datas")} de ida à frente` : `${plural(inbound, "data", "datas")} de volta à frente`;
+}
+
+function resendDatesFacts(dates) {
+  switch (dates.kind) {
+    case "ready":
+      return [aheadText(dates.future), `próxima ${tripDate(dates.nextDate)}`, `Seats Aero buscou ${formatRelativeTime(Date.parse(dates.searchedAt))}`];
+    case "check": {
+      const why = dates.reasons.map((reason) => {
+        if (reason === "never_searched") return "Seats Aero nunca buscou";
+        if (reason === "stale_search") return `Seats Aero buscou em ${calendarDate(dates.searchedAt)}`;
+        return dates.future.outbound === 0 ? "a ida já passou" : "a volta já passou";
+      });
+      return [aheadText(dates.future), `próxima ${tripDate(dates.nextDate)}`, ...why.map((text) => ({ text, className: "resend-why" }))];
+    }
+    case "expired":
+      return [{ text: `a última data (${tripDate(dates.lastDate)}) já passou`, className: "resend-why" }];
+    case "no_dates":
+      return ["nenhuma data no portal"];
+    case "unreadable":
+      return [{ text: `não consegui ler a ${RESEND_DATE_FIELDS[dates.field] || dates.field}: "${dates.line}"`, className: "resend-why" }];
+  }
+  throw new Error(`Situação de datas desconhecida: ${dates.kind}`);
+}
+
+function programsText(programs) {
+  const shown = programs.filter((program) => program.name).slice(0, 3);
+  if (shown.length === 0) return null;
+  const parts = shown.map((program) => {
+    const miles = /^\d+$/.test(program.miles) ? Number(program.miles).toLocaleString("pt-BR") : program.miles;
+    return miles ? `${program.name} ${miles} ${program.unit}` : program.name;
+  });
+  const more = programs.filter((program) => program.name).length - shown.length;
+  return { text: parts.join(" · ") + (more > 0 ? ` +${more}` : ""), className: "resend-programs" };
+}
 
 function createResendItem(entry) {
   const row = document.createElement("div");
@@ -4590,6 +4656,7 @@ function createResendItem(entry) {
   const airline = document.createElement("span");
   airline.className = "resend-airline";
   airline.textContent = entry.airline;
+  airline.title = entry.airline;
   const route = document.createElement("span");
   route.className = "history-item-route";
   appendRoute(route, entry.origin, entry.destination, entry.roundTrip);
@@ -4600,7 +4667,12 @@ function createResendItem(entry) {
   const cabinTag = document.createElement("span");
   cabinTag.className = `history-item-cabin ${CABIN_CLASS_BY_PORTAL[entry.cabin] || ""}`;
   cabinTag.textContent = entry.cabin;
-  cabin.appendChild(cabinTag);
+  const status = RESEND_STATUSES[RESEND_STATUS_RANK[entry.dates.kind]];
+  const statusTag = document.createElement("span");
+  statusTag.className = `history-item-status resend-status-${entry.dates.kind}`;
+  statusTag.textContent = status.label;
+  statusTag.title = status.title;
+  cabin.append(cabinTag, statusTag);
 
   const facts = document.createElement("div");
   facts.className = "resend-facts";
@@ -4608,10 +4680,17 @@ function createResendItem(entry) {
     entry.lastSentAt
       ? { text: `enviado ${formatRelativeTime(Date.parse(entry.lastSentAt))} (${calendarDate(entry.lastSentAt)})`, className: "resend-last-sent" }
       : { text: "sem envio registrado", className: "resend-last-sent" },
-    entry.lastPortalSearchAt ? `portal buscou em ${calendarDate(entry.lastPortalSearchAt)}` : "portal nunca buscou",
-    entry.lastBotSearchAt && `bot buscou ${formatRelativeTime(Date.parse(entry.lastBotSearchAt))}`,
+    ...resendDatesFacts(entry.dates),
+    entry.lastBotSearchAt && `bot buscou o par ${formatRelativeTime(Date.parse(entry.lastBotSearchAt))}`,
     entry.routeIds.length > 1 && `${entry.routeIds.length} cadastros iguais no portal`,
   ]);
+  const programs = programsText(entry.programs);
+  if (programs) {
+    const line = document.createElement("span");
+    line.className = programs.className;
+    line.textContent = programs.text;
+    facts.appendChild(line);
+  }
 
   const actions = document.createElement("div");
   actions.className = "history-item-actions resend-actions";
@@ -4662,18 +4741,90 @@ function resendSection(title, entries, subtitle) {
   return section;
 }
 
+function resendSorter(order) {
+  const sentTime = (entry) => (entry.lastSentAt ? Date.parse(entry.lastSentAt) : -Infinity);
+  const ahead = (entry) => ("future" in entry.dates ? entry.dates.future.outbound + entry.dates.future.inbound : -1);
+  const next = (entry) => ("nextDate" in entry.dates ? entry.dates.nextDate : "9999");
+  if (order === "oldest") return (a, b) => sentTime(a) - sentTime(b);
+  if (order === "most") return (a, b) => ahead(b) - ahead(a) || sentTime(a) - sentTime(b);
+  if (order === "soonest") return (a, b) => next(a).localeCompare(next(b)) || sentTime(a) - sentTime(b);
+  return (a, b) => RESEND_STATUS_RANK[a.dates.kind] - RESEND_STATUS_RANK[b.dates.kind] || sentTime(a) - sentTime(b);
+}
+
+function fillResendSelect(select, values, allLabel) {
+  const current = select.value;
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+  const options = [...counts].sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([value, count]) => new Option(`${value} (${count})`, value));
+  select.replaceChildren(new Option(allLabel, ""), ...options);
+  select.value = counts.has(current) ? current : "";
+}
+
+function fillResendFilters() {
+  const entries = [...resendData.stale, ...resendData.neverSent];
+  fillResendSelect(resendAirlineSelect, entries.map((entry) => entry.airline), "Todas");
+  fillResendSelect(
+    resendProgramSelect,
+    entries.flatMap((entry) => [...new Set(entry.programs.map((program) => program.name).filter(Boolean))]),
+    "Todos",
+  );
+  resendFilters.hidden = false;
+}
+
+function drawResendStatusBar(countByKind) {
+  resendStatusBar.replaceChildren(
+    ...RESEND_STATUSES.filter((status) => status.kind !== "unreadable" || countByKind[status.kind] > 0).map((status) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `resend-status-toggle resend-status-${status.kind}`;
+      button.title = status.title;
+      button.setAttribute("aria-pressed", String(resendShownStatuses.has(status.kind)));
+      const label = document.createElement("span");
+      label.textContent = status.label;
+      const count = document.createElement("span");
+      count.className = "resend-status-count";
+      count.textContent = String(countByKind[status.kind] || 0);
+      button.append(label, count);
+      button.addEventListener("click", () => {
+        if (resendShownStatuses.has(status.kind)) resendShownStatuses.delete(status.kind);
+        else resendShownStatuses.add(status.kind);
+        drawResend();
+      });
+      return button;
+    }),
+  );
+}
+
 function drawResend() {
   resendList.replaceChildren();
   if (!resendData) return;
   const cabin = resendCabinSelect.value;
-  const byCabin = (entry) => !cabin || entry.cabin === cabin;
-  const stale = resendData.stale.filter(byCabin);
-  const never = resendData.neverSent.filter(byCabin);
+  const airline = resendAirlineSelect.value;
+  const program = resendProgramSelect.value;
+  const query = resendSearchInput.value.trim().toUpperCase();
+  const matches = (entry) =>
+    (!cabin || entry.cabin === cabin) &&
+    (!airline || entry.airline === airline) &&
+    (!program || entry.programs.some((item) => item.name === program)) &&
+    (!query || entry.origin.includes(query) || entry.destination.includes(query));
+  const staleMatching = resendData.stale.filter(matches);
+  const neverMatching = resendData.neverSent.filter(matches);
+
+  const countByKind = {};
+  for (const entry of [...staleMatching, ...neverMatching]) countByKind[entry.dates.kind] = (countByKind[entry.dates.kind] || 0) + 1;
+  drawResendStatusBar(countByKind);
+
+  const shown = (entry) => resendShownStatuses.has(entry.dates.kind);
+  const sorter = resendSorter(resendSortSelect.value);
+  const stale = staleMatching.filter(shown).sort(sorter);
+  const never = neverMatching.filter(shown).sort(sorter);
+  const hidden = staleMatching.length + neverMatching.length - stale.length - never.length;
 
   setFacts(resendSummary, [
     plural(stale.length, `trecho sem envio há mais de ${resendData.days} dias`, `trechos sem envio há mais de ${resendData.days} dias`),
-    !cabin && `${resendData.sentRecently} enviados nesse período`,
+    !cabin && !airline && !program && !query && `${resendData.sentRecently} enviados nesse período`,
     plural(never.length, "sem envio registrado", "sem envio registrado"),
+    hidden > 0 && plural(hidden, "escondido pela situação", "escondidos pela situação"),
     resendData.logStartsAt && `histórico de envios desde ${new Date(resendData.logStartsAt).toLocaleDateString("pt-BR")}`,
   ]);
   resendSummary.hidden = false;
@@ -4685,7 +4836,10 @@ function drawResend() {
   if (stale.length === 0) {
     const empty = document.createElement("p");
     empty.className = "history-empty";
-    empty.textContent = `Todo trecho com envio registrado saiu nos últimos ${resendData.days} dias.`;
+    empty.textContent =
+      staleMatching.length === 0
+        ? `Nenhum trecho com envio registrado está há mais de ${resendData.days} dias sem sair, com esses filtros.`
+        : "Nenhum trecho nas situações marcadas. Ligue outra situação acima.";
     resendList.appendChild(empty);
   }
   if (never.length > 0) {
@@ -4712,10 +4866,12 @@ async function renderResend() {
     if (request !== resendRequest) return;
     if (!response.ok || !body) throw new Error(body?.error || `O servidor respondeu ${response.status} ao ler o portal.`);
     resendData = body;
+    fillResendFilters();
     drawResend();
   } catch (err) {
     if (request !== resendRequest) return;
     resendData = null;
+    resendFilters.hidden = true;
     resendSummary.hidden = true;
     resendList.replaceChildren();
     showNotice(resendNotice, err.message);
@@ -4729,7 +4885,8 @@ resendForm.addEventListener("submit", (event) => {
   renderResend();
 });
 resendDaysSelect.addEventListener("change", renderResend);
-resendCabinSelect.addEventListener("change", drawResend);
+for (const control of [resendCabinSelect, resendAirlineSelect, resendProgramSelect, resendSortSelect]) control.addEventListener("change", drawResend);
+resendSearchInput.addEventListener("input", drawResend);
 
 // Runs last: every source's functions and form elements must already exist.
 const tabFromUrl = location.hash.slice(1);

@@ -1958,10 +1958,28 @@ input[type="number"] {
 }
 
 /* Reenvios: the history's rows, one per portal route, with how long since it went out. */
+.resend-item .history-item-cabins {
+  align-items: center;
+}
+
+/* Fixed left columns so every row's facts start on the same line; only where
+   they leave room for the facts and the button on the same line. */
+@media (min-width: 1100px) {
+  .resend-item .history-item-main {
+    flex: 0 0 250px;
+  }
+
+  .resend-item .history-item-cabins {
+    flex: 0 0 190px;
+  }
+}
+
 .resend-airline {
+  overflow: hidden;
   font-size: var(--text-sm);
   color: var(--ink-soft);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .resend-facts {
@@ -1989,6 +2007,116 @@ input[type="number"] {
 .resend-no-tab {
   font-size: var(--text-xs);
   color: var(--ink-soft);
+}
+
+.resend-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.resend-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+
+.resend-status-toggle {
+  --status: var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 32px;
+  padding: 0 var(--e3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.resend-status-toggle::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--status);
+}
+
+.resend-status-toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.resend-status-toggle[aria-pressed="true"] {
+  border-color: var(--status);
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.resend-status-toggle[aria-pressed="false"] {
+  opacity: 0.7;
+}
+
+.resend-status-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.resend-filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--e3) var(--e4);
+}
+
+.resend-filter-fields .field:has(input) {
+  flex: 0 1 160px;
+}
+
+.resend-status-ready {
+  --status: var(--ok);
+}
+
+.resend-status-check {
+  --status: var(--warning-line);
+}
+
+.history-item-status.resend-status-check {
+  color: var(--warning-ink);
+}
+
+.resend-status-expired,
+.resend-status-no_dates {
+  --status: var(--line-strong);
+}
+
+.history-item-status.resend-status-expired,
+.history-item-status.resend-status-no_dates {
+  color: var(--ink-soft);
+}
+
+.resend-status-unreadable {
+  --status: var(--error);
+}
+
+.history-item-status.resend-status-unreadable {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.resend-why {
+  color: var(--warning-ink);
+}
+
+.resend-programs {
+  flex-basis: 100%;
+  font-size: var(--text-xs);
 }
 
 .resend-never > summary {
