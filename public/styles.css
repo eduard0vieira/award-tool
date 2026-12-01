@@ -2001,6 +2001,19 @@ input[type="number"] {
   margin-top: var(--e2);
 }
 
+.mark-sent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+  margin-top: var(--e3);
+}
+
+.mark-sent-status {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
 /* Queue: the history's rows, with the item's own label in place of the route. */
 .queue-schedule {
   display: flex;

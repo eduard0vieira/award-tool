@@ -2965,7 +2965,7 @@ function showAlertButtons(card, source, origin, destination, options) {
         if (!hasDays(outbound) && !hasDays(inbound)) {
           throw new Error(`Todas as datas de ${buttonLabel} foram tiradas do alerta.`);
         }
-        const alert = await requestAlert({
+        const request = {
           source,
           origin,
           destination,
@@ -2975,8 +2975,8 @@ function showAlertButtons(card, source, origin, destination, options) {
           returnText: hasDays(inbound) ? inbound.text : "",
           ...operatorsOf([outbound, inbound]),
           ...(option.tip && { tip: option.tip }),
-        });
-        showGeneratedAlert(card, alert);
+        };
+        showGeneratedAlert(card, await requestAlert(request), request);
         setAlertButtonState(button, buttonLabel, "done");
       } catch (err) {
         setAlertButtonState(button, buttonLabel, "idle");
@@ -3061,12 +3061,51 @@ function alertBlock(title, images, caption, { returnCaption, returnCaptionError 
   return block;
 }
 
-function showGeneratedAlert(card, { images, caption, comboImage, comboCaption, returnCaption, returnCaptionError }) {
+function showGeneratedAlert(card, { images, caption, comboImage, comboCaption, returnCaption, returnCaptionError }, request) {
   // Combos only come when outbound and return dates cross: the alert sent after
   // the main one, with the combinations ready.
   const hasCombo = Boolean(comboImage);
-  insertAfterAlert(card, alertBlock(hasCombo ? "Alerta principal" : "", images, caption, { returnCaption, returnCaptionError }));
+  const main = alertBlock(hasCombo ? "Alerta principal" : "", images, caption, { returnCaption, returnCaptionError });
+  appendMarkSent(main, request);
+  insertAfterAlert(card, main);
   if (hasCombo) insertAfterAlert(card, alertBlock("Combinações ida + volta", [comboImage], comboCaption || ""));
+}
+
+// Generating is not sending: the alert only counts as sent, in the portal's log
+// and in Reenvios, once someone says it went to the group.
+function appendMarkSent(block, request) {
+  const bar = document.createElement("div");
+  bar.className = "mark-sent";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "action-button mark-sent-button";
+  setIconLabel(button, "check", "Marcar como enviado");
+  const status = document.createElement("span");
+  status.className = "mark-sent-status";
+  status.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.textContent = "Registrando no portal…";
+    try {
+      const response = await apiFetch("/api/portal/sent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body) throw new Error(body?.error || "O servidor não registrou o envio.");
+      setIconLabel(button, "check", "Enviado");
+      status.textContent =
+        body.matchedRoutes > 0
+          ? body.warning || "Registrado no portal de alertas."
+          : "Registrado no histórico do portal. Esse trecho, com essa companhia e cabine, não está cadastrado lá, então não aparece em Reenvios.";
+    } catch (err) {
+      button.disabled = false;
+      status.textContent = err.message;
+    }
+  });
+  bar.append(button, status);
+  block.appendChild(bar);
 }
 
 function markAlertsOutdated(card) {
@@ -3076,6 +3115,8 @@ function markAlertsOutdated(card) {
     warning.className = "alert-outdated-warning";
     warning.textContent = "Desatualizado: as datas mudaram depois deste alerta. Gere de novo.";
     block.prepend(warning);
+    const markSent = block.querySelector(".mark-sent-button");
+    if (markSent) markSent.disabled = true;
   }
 }
 
@@ -3314,7 +3355,7 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
       if (perLeg.length === 0) {
         throw new Error("As datas dos pares conferidos em pontos foram tiradas do alerta, então o card ficaria sem preço.");
       }
-      const alert = await requestAlert({
+      const request = {
         source: "LATAM",
         origin,
         destination,
@@ -3323,8 +3364,8 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
         maxK: Math.max(...perLeg) / 1000,
         outboundText: hasDays(outbound) ? outbound.text : "",
         returnText: hasDays(inbound) ? inbound.text : "",
-      });
-      showGeneratedAlert(card, alert);
+      };
+      showGeneratedAlert(card, await requestAlert(request), request);
       setAlertButtonState(button, cabinClass, "done");
     } catch (err) {
       setAlertButtonState(button, cabinClass, "idle");
