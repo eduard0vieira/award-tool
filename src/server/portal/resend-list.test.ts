@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
-import { readPortalRoute, readSentLogRow } from "./portal-rows.ts";
+import { readPortalRecipe, readPortalRoute, readSentLogRow, recipeCeiling } from "./portal-rows.ts";
 import { buildResendList } from "./resend-list.ts";
 
 const routes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8")).map(readPortalRoute);
@@ -13,7 +13,7 @@ const label = (entry: { origin: string; destination: string; airline: string; ca
   `${entry.origin}-${entry.destination} ${entry.airline} ${entry.cabin}`;
 
 describe("resend list", () => {
-  const list = buildResendList(routes, log, [{ origin: "SCL", destination: "GRU", createdAt: new Date("2026-11-28T10:00:00Z") }], now, 7);
+  const list = buildResendList(routes, log, [{ origin: "SCL", destination: "GRU", createdAt: new Date("2026-11-28T10:00:00Z") }], now, 7, []);
 
   test("lists routes last sent more than a week ago, oldest first", () => {
     assert.deepEqual(list.stale.map(label), [
@@ -41,13 +41,13 @@ describe("resend list", () => {
   });
 
   test("counts a send logged without a route by its snapshot", () => {
-    const day = buildResendList(routes, log, [], now, 1);
+    const day = buildResendList(routes, log, [], now, 1, []);
     assert.deepEqual(day.stale.map(label).filter((name) => name.startsWith("GIG")), []);
     assert.equal(day.sentRecently, 2);
   });
 
   test("merges duplicate portal routes into one entry", () => {
-    const all = buildResendList(routes, log, [], now, 3);
+    const all = buildResendList(routes, log, [], now, 3, []);
     const scl = all.stale.find((entry) => entry.destination === "SCL")!;
     assert.equal(scl.routeIds.length, 3);
     assert.equal(scl.lastSentAt, "2026-11-27T15:14:20.846+00:00");
@@ -55,14 +55,14 @@ describe("resend list", () => {
 
   test("a merged entry shows the dates and programs of its most usable copy", () => {
     for (const order of [routes, [...routes].reverse()]) {
-      const scl = buildResendList(order, log, [], now, 3).stale.find((entry) => entry.destination === "SCL")!;
+      const scl = buildResendList(order, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!;
       assert.equal(scl.dates.kind, "ready");
       assert.equal(scl.programs[0]!.name, "Finnair Plus");
     }
   });
 
   test("shows the bot's latest search of the pair in either direction", () => {
-    const scl = buildResendList(routes, log, [{ origin: "SCL", destination: "GRU", createdAt: new Date("2026-11-28T10:00:00Z") }], now, 3).stale.find(
+    const scl = buildResendList(routes, log, [{ origin: "SCL", destination: "GRU", createdAt: new Date("2026-11-28T10:00:00Z") }], now, 3, []).stale.find(
       (entry) => entry.destination === "SCL",
     )!;
     assert.equal(scl.lastBotSearchAt, "2026-11-28T10:00:00.000Z");
@@ -71,6 +71,49 @@ describe("resend list", () => {
 
   test("says when the send log starts", () => {
     assert.equal(list.logStartsAt, "2026-10-07T15:24:40.957545+00:00");
+  });
+});
+
+describe("portal recipes", () => {
+  const recipes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-recipes.json"), "utf8")).map(readPortalRecipe);
+  const byName = (name: string) => recipes.find((recipe: { name: string }) => recipe.name === name)!;
+
+  test("reads the programs and the ceiling the portal would search with", () => {
+    assert.deepEqual(byName("LHR-HND · Qatar Airways").programs, ["qatar"]);
+    assert.deepEqual(byName("LHR-HND · Qatar Airways").ceiling, { kind: "miles", miles: 80000 });
+    assert.deepEqual(byName("GIG-YYZ · Air Canada").ceiling, { kind: "none" });
+    assert.deepEqual(byName("GRU FRA").ceiling, { kind: "none" });
+  });
+
+  test("a ceiling under a thousand miles is unclear, never applied as typed", () => {
+    assert.deepEqual(byName("FOR-CDG · Air France").ceiling, { kind: "unclear", text: "108" });
+    assert.deepEqual(recipeCeiling("65k"), { kind: "unclear", text: "65k" });
+  });
+
+  test("only maxMiles counts, as in the portal, even with per-leg values", () => {
+    assert.deepEqual(byName("BOG-DOH · Qatar Airways").ceiling, { kind: "miles", miles: 94500 });
+  });
+
+  test("a recipe without its programs is an error", () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-recipes.json"), "utf8"))[0];
+    delete raw.config.sources;
+    assert.throws(() => readPortalRecipe(raw), /config: o campo "sources" não veio do portal/);
+  });
+
+  test("an entry takes the newest recipe of its routes and counts the others", () => {
+    const scl = buildResendList(routes, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!;
+    const [newer, older] = [byName("GRU-CMN · Royal Air Maroc"), recipes.filter((r: { name: string }) => r.name === "GRU-CMN · Royal Air Maroc")[1]!];
+    const onScl = [
+      { ...older, routeId: scl.routeIds[0]! },
+      { ...newer, routeId: scl.routeIds[1]!, programs: [...newer.programs, "tap"] },
+    ];
+    const recipe = buildResendList(routes, log, [], now, 3, onScl).stale.find((entry) => entry.destination === "SCL")!.recipe!;
+    assert.equal(recipe.updatedAt, "2026-11-23T16:16:26.904989+00:00");
+    assert.deepEqual(recipe.programs, ["qatar"]);
+    assert.deepEqual(recipe.unknownPrograms, ["tap"]);
+    assert.deepEqual(recipe.ceiling, { kind: "miles", miles: 77250 });
+    assert.equal(recipe.others, 1);
+    assert.equal(buildResendList(routes, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!.recipe, null);
   });
 });
 

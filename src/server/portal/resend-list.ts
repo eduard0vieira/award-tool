@@ -1,7 +1,19 @@
-import { routeKey, type PortalProgram, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+import { SEATS_AERO_PROGRAM_IDS } from "../../scrapers/seatsaero/seatsaero-programs.ts";
+import { routeKey, type PortalProgram, type PortalRecipe, type PortalRoute, type RecipeCeiling, type SentLogRow } from "./portal-rows.ts";
 import { assessDates, type DateAssessment } from "./route-dates.ts";
 
 export type BotSearch = { origin: string; destination: string; createdAt: Date };
+
+// The Seats Aero search the team saved for the route in the portal. `others`
+// counts the older recipes on the same route, which the entry does not use.
+export type ResendRecipe = {
+  name: string;
+  programs: string[];
+  unknownPrograms: string[];
+  ceiling: RecipeCeiling;
+  updatedAt: string;
+  others: number;
+};
 
 export type ResendEntry = {
   origin: string;
@@ -16,6 +28,7 @@ export type ResendEntry = {
   roundTrip: boolean;
   dates: DateAssessment;
   programs: PortalProgram[];
+  recipe: ResendRecipe | null;
 };
 
 export type ResendList = {
@@ -36,6 +49,22 @@ function latest(a: string | null, b: string | null): string | null {
 
 const DATES_RANK: Record<DateAssessment["kind"], number> = { ready: 0, check: 1, unreadable: 2, expired: 3, no_dates: 4 };
 
+function recipeFor(routeIds: string[], recipes: PortalRecipe[]): ResendRecipe | null {
+  const matching = recipes
+    .filter((recipe) => routeIds.includes(recipe.routeId))
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const newest = matching[0];
+  if (!newest) return null;
+  return {
+    name: newest.name,
+    programs: newest.programs.filter((program) => SEATS_AERO_PROGRAM_IDS.includes(program)),
+    unknownPrograms: newest.programs.filter((program) => !SEATS_AERO_PROGRAM_IDS.includes(program)),
+    ceiling: newest.ceiling,
+    updatedAt: newest.updatedAt,
+    others: matching.length - 1,
+  };
+}
+
 function latestBotSearches(searches: BotSearch[]): Map<string, Date> {
   const byPair = new Map<string, Date>();
   for (const search of searches) {
@@ -55,6 +84,7 @@ export function buildResendList(
   botSearches: BotSearch[],
   now: Date,
   days: number,
+  recipes: PortalRecipe[],
 ): ResendList {
   const routeById = new Map(routes.map((route) => [route.id, route]));
   const entries = new Map<string, ResendEntry>();
@@ -87,6 +117,7 @@ export function buildResendList(
       roundTrip: route.roundTrip,
       dates,
       programs: route.programs,
+      recipe: null,
     });
   }
 
@@ -102,6 +133,7 @@ export function buildResendList(
 
   const botByPair = latestBotSearches(botSearches);
   for (const entry of entries.values()) {
+    entry.recipe = recipeFor(entry.routeIds, recipes);
     const searches = [botByPair.get(`${entry.origin}-${entry.destination}`), botByPair.get(`${entry.destination}-${entry.origin}`)];
     const newest = searches.filter((date) => date !== undefined).sort((a, b) => b.getTime() - a.getTime())[0];
     entry.lastBotSearchAt = newest ? newest.toISOString() : null;

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "0098c2ed-3fdd-4e16-961d-11142fab7d38",
+    "name": "LHR-HND · Qatar Airways",
+    "config": {
+      "routeId": "c7d1c4cd-b069-47c3-a88a-d2f7bf90d902",
+      "sources": [
+        "qatar"
+      ],
+      "maxMiles": "80000",
+      "promptText": "LHR - HND, Voos com 1 conexão em DOH, todos os trechos com a Qatar Airways, no programa de milhas Qatar Privilege Club, pesquise o ano inteiro na classe executiva, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "promptCustomizado": false
+    },
+    "created_at": "2026-11-24T14:14:35.842456+00:00",
+    "updated_at": "2026-11-24T14:14:35.842456+00:00",
+    "created_by": null
+  },
+  {
+    "id": "018645cd-8b9c-4e45-ab45-a717b9eab431",
+    "name": "GIG-YYZ · Air Canada",
+    "config": {
+      "routeId": "449ccb8c-2d5a-4ff4-bbfd-1412acd3a078",
+      "sources": [
+        "smiles",
+        "united"
+      ],
+      "maxMiles": "",
+      "promptText": "GIG - YYZ, Voos diretos com a Air Canada nos programas Smiles (GOL) ou United MileagePlus, pesquise o ano inteiro na classe executiva, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "promptCustomizado": false
+    },
+    "created_at": "2026-10-23T13:03:40.637579+00:00",
+    "updated_at": "2026-10-23T13:03:40.637579+00:00",
+    "created_by": null
+  },
+  {
+    "id": "0cf0fe4c-f73a-48ff-b931-64e3e9ceae5c",
+    "name": "GRU FRA",
+    "config": {
+      "routeId": "387793e2-aef3-42a7-ad14-bc513a4c4174",
+      "sources": [
+        "aeroplan"
+      ],
+      "promptText": "- Companhia: Lufthansa\n- Tipo de Voo: Apenas voos diretos\n- Classe: Executiva\n- Período: Pesquisar disponibilidade para o ano inteiro\n\nRotas\n1. GRU -> FRA (Ida)\n2. FRA -> GRU (Volta)\n\nRegras de Processamento\n1. Filtro de Qualidade: Remova/ignore quaisquer datas marcadas como \"stale\" (obsoletas).\n2. Filtro de Vazios: Não liste meses que não possuam datas disponíveis.\n\nFormatação de Saída (Estrita)\nApresente os resultados separando a Ida da Volta. Utilize o seguinte padrão exato:\n- Quebra de linha: quero as datas entre os meses com a linha quebrada\n- Idioma: Português (abreviações de mês com a primeira letra maiúscula).\n- Estrutura: MMM YYYY: DD (vagas), DD (vagas), ...\n- Zero à Esquerda: Dias menores que 10 DEVEM ter o zero à esquerda (ex: use \"05\" e não \"5\").\n- Regra dos Parênteses: Dentro dos () deve constar o número de assentos disponíveis no respectivo dia.\n- Coloque ACIMA da lista de datas e coloque informacoes sobre os voos, menor valor e maior valor etc..\n\nExemplo de Saída Esperada:\n📅 Mai 2026: 01 (2), 05 (4), 10 (1), 22 (9)\n📅 Jun 2026: 02 (2), 15 (3)",
+      "promptCustomizado": true
+    },
+    "created_at": "2026-10-08T13:14:47.57916+00:00",
+    "updated_at": "2026-10-08T13:14:47.57916+00:00",
+    "created_by": null
+  },
+  {
+    "id": "65e7c241-907c-4f28-b5f2-8ba9ed3de7af",
+    "name": "FOR-CDG · Air France",
+    "config": {
+      "routeId": "ec617d38-0ae4-42a6-86d7-14046082ee75",
+      "sources": [
+        "smiles"
+      ],
+      "maxMiles": "108",
+      "promptText": "FOR - CDG, Voos diretos com a Air France no programa de milhas Smiles (GOL), pesquise o ano inteiro na classe econômica, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "promptCustomizado": false
+    },
+    "created_at": "2026-10-13T16:51:06.761775+00:00",
+    "updated_at": "2026-10-13T16:51:06.761775+00:00",
+    "created_by": null
+  },
+  {
+    "id": "070de905-5894-4f01-b810-4cb15be779da",
+    "name": "BOG-DOH · Qatar Airways",
+    "config": {
+      "routeId": "d408f6b5-20b1-4314-ad1b-4eb38bd4dd9b",
+      "sources": [
+        "qatar",
+        "american",
+        "alaska"
+      ],
+      "maxMiles": "94500",
+      "promptText": "BOG - DOH, Voos diretos com a Qatar Airways nos programas Qatar Privilege Club, pesquise o ano inteiro na classe executiva, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "maxMilesIda": "94500",
+      "maxMilesVolta": "94500",
+      "promptCustomizado": true
+    },
+    "created_at": "2026-10-19T16:12:06.118137+00:00",
+    "updated_at": "2026-11-28T11:56:10.15267+00:00",
+    "created_by": null
+  },
+  {
+    "id": "0b891747-de50-4e20-9c77-bfd104474cb6",
+    "name": "GRU-CMN · Royal Air Maroc",
+    "config": {
+      "routeId": "4c0b6e11-c2bc-44b0-9c40-009041afd9aa",
+      "sources": [
+        "qatar"
+      ],
+      "maxMiles": "77250",
+      "promptText": "GRU - CMN, Voos diretos com a Royal Air Maroc no programa de milhas Qatar Privilege Club, pesquise o ano inteiro na classe executiva, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "promptCustomizado": false
+    },
+    "created_at": "2026-11-23T15:44:53.237666+00:00",
+    "updated_at": "2026-11-23T16:16:26.904989+00:00",
+    "created_by": null
+  },
+  {
+    "id": "ca009a20-d85f-4cba-86db-82601719a818",
+    "name": "GRU-CMN · Royal Air Maroc",
+    "config": {
+      "routeId": "4c0b6e11-c2bc-44b0-9c40-009041afd9aa",
+      "sources": [
+        "alaska"
+      ],
+      "maxMiles": "",
+      "promptText": "GRU - CMN, Voos diretos com a Royal Air Maroc no programa de milhas Alaska Mileage Plan (Atmos), pesquise o ano inteiro na classe executiva, retire as datas \"stale\" formate no formato MMM YYYY: DD (), DD (), DD (), DD (), DD () os () vazios são as vagas do respectivo dia, ida e volta",
+      "promptCustomizado": false
+    },
+    "created_at": "2026-10-09T16:56:49.592889+00:00",
+    "updated_at": "2026-10-09T16:56:49.592889+00:00",
+    "created_by": null
+  }
+]

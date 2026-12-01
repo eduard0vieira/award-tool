@@ -1,4 +1,4 @@
-import { readPortalRoute, readSentLogRow, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+import { readPortalRecipe, readPortalRoute, readSentLogRow, type PortalRecipe, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
 
 export const PORTAL_STORE = Symbol("PORTAL_STORE");
 
@@ -16,6 +16,7 @@ export type NewSentAlert = {
 export interface PortalStore {
   readRoutes(): Promise<PortalRoute[]>;
   readSentLog(): Promise<SentLogRow[]>;
+  readRecipes(): Promise<PortalRecipe[]>;
   recordSent(alert: NewSentAlert): Promise<{ id: string }>;
   touchLastSent(routeIds: string[], sentAt: string): Promise<void>;
 }
@@ -44,6 +45,7 @@ export class UnconfiguredPortalStore implements PortalStore {
   }
   readRoutes = async () => this.fail();
   readSentLog = async () => this.fail();
+  readRecipes = async () => this.fail();
   recordSent = async () => this.fail();
   touchLastSent = async () => this.fail();
 }
@@ -137,6 +139,10 @@ export class SupabasePortalStore implements PortalStore {
 
   async readSentLog(): Promise<SentLogRow[]> {
     return (await this.readAll("alertas_enviados", "enviado_em.asc")).map(readSentLogRow);
+  }
+
+  async readRecipes(): Promise<PortalRecipe[]> {
+    return (await this.readAll("prompts", "updated_at.asc")).map(readPortalRecipe);
   }
 
   async recordSent(alert: NewSentAlert): Promise<{ id: string }> {

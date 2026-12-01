@@ -142,3 +142,49 @@ export function readSentLogRow(row: Row): SentLogRow {
 export function routeKey(route: PortalRouteKey): string {
   return [route.origin, route.destination, route.airline, route.cabin].join("|");
 }
+
+export type RecipeCeiling = { kind: "none" } | { kind: "miles"; miles: number } | { kind: "unclear"; text: string };
+
+export type PortalRecipe = {
+  id: string;
+  name: string;
+  routeId: string;
+  programs: string[];
+  ceiling: RecipeCeiling;
+  updatedAt: string;
+};
+
+// The portal reads only `maxMiles`, for both directions (handleRunReceita in its
+// App.jsx); `maxMilesIda`/`maxMilesVolta` are left from an older editor and
+// nothing reads them. A value under 1,000 ("90", "108") is most likely thousands
+// typed short, but which it is cannot be told, so it is not applied.
+export function recipeCeiling(text: string | null): RecipeCeiling {
+  if (text === null || text.trim() === "") return { kind: "none" };
+  const trimmed = text.trim();
+  if (!/^\d+$/.test(trimmed) || Number(trimmed) < 1000) return { kind: "unclear", text: trimmed };
+  return { kind: "miles", miles: Number(trimmed) };
+}
+
+export function readPortalRecipe(row: Row): PortalRecipe {
+  const id = text(row, "id", "Receita do portal");
+  const context = `Receita ${id} do portal`;
+  const config = field(row, "config", context);
+  if (typeof config !== "object" || config === null) throw new Error(`${context}: o campo "config" não é um objeto.`);
+  const configContext = `${context}, config`;
+  const programs = field(config as Row, "sources", configContext);
+  if (!Array.isArray(programs) || programs.some((program) => typeof program !== "string")) {
+    throw new Error(`${configContext}: o campo "sources" não é uma lista de textos (${JSON.stringify(programs)}).`);
+  }
+  // Absent and empty both mean no ceiling in the portal; only a present value is read.
+  const maxMiles = "maxMiles" in (config as Row) ? optionalText(config as Row, "maxMiles", configContext) : null;
+  const updatedAt = timestamp(row, "updated_at", context);
+  if (updatedAt === null) throw new Error(`${context}: o campo "updated_at" veio vazio.`);
+  return {
+    id,
+    name: text(row, "name", context),
+    routeId: text(config as Row, "routeId", configContext),
+    programs: programs as string[],
+    ceiling: recipeCeiling(maxMiles),
+    updatedAt,
+  };
+}

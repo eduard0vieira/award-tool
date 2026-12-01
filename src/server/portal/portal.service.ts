@@ -49,15 +49,16 @@ export class PortalService {
 
   resendList(days: number): Promise<PortalResult<ResendList>> {
     return this.attempt(async () => {
-      const [routes, log, botSearches] = await Promise.all([
+      const [routes, log, recipes, botSearches] = await Promise.all([
         this.store.readRoutes(),
         this.store.readSentLog(),
+        this.store.readRecipes(),
         this.prisma.search.findMany({
           where: { status: { in: ["done", "partial"] } },
           select: { origin: true, destination: true, createdAt: true },
         }),
       ]);
-      return buildResendList(routes, log, botSearches, new Date(), days);
+      return buildResendList(routes, log, botSearches, new Date(), days, recipes);
     });
   }
 

@@ -12,16 +12,18 @@ import { hashPassword } from "../auth/passwords.ts";
 import { configureApp } from "../configure-app.ts";
 import { PrismaService } from "../db/prisma.service.ts";
 import { createTestDatabase } from "../db/test-database.ts";
-import { readPortalRoute, readSentLogRow } from "./portal-rows.ts";
+import { readPortalRecipe, readPortalRoute, readSentLogRow } from "./portal-rows.ts";
 import { PORTAL_STORE, UnconfiguredPortalStore, type NewSentAlert, type PortalStore } from "./portal-store.ts";
 
 class MemoryPortalStore implements PortalStore {
   routes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8")).map(readPortalRoute);
   log = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8")).map(readSentLogRow);
+  recipes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-recipes.json"), "utf8")).map(readPortalRecipe);
   recorded: NewSentAlert[] = [];
   touched: string[][] = [];
   readRoutes = async () => this.routes;
   readSentLog = async () => this.log;
+  readRecipes = async () => this.recipes;
   recordSent = async (alert: NewSentAlert) => {
     this.recorded.push(alert);
     return { id: `sent-${this.recorded.length}` };
