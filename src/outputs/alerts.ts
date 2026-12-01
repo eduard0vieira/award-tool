@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { ALERTS_DIR, PORTAL_DIST_DIR } from "../core/paths.ts";
+import { SEATS_AERO_PROGRAMS } from "../scrapers/seatsaero/seatsaero-programs.ts";
 
 // Bridge to the alert generator (projetos/vcc-alertas-portal): turns a search
 // result into an alert ready to forward to the group, the V2 card image(s) plus
@@ -30,6 +31,8 @@ const SOURCE_INFO: Record<string, { airline: string; program: string; unit: stri
   QF: { airline: "Qantas", program: "Qantas Frequent Flyer", unit: "pontos" },
   B6: { airline: "Outra", program: "JetBlue TrueBlue", unit: "pontos" },
   VIR: { airline: "Outra", program: "Virgin Atlantic Flying Club", unit: "pontos" },
+  // The airline comes from each date's operating carrier (`operators`).
+  ...Object.fromEntries(SEATS_AERO_PROGRAMS.map(({ id, name, unit }) => [`seatsaero:${id}`, { airline: "Outra", program: name, unit }])),
 };
 
 export type Operator = { code: string; name: string };
