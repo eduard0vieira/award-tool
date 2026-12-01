@@ -156,9 +156,10 @@ three, and `core/` imports nothing.
 - **Alert images on disk**, in `./alerts/<timestamp>-<class>/`.
 - **Search log** in `./spreadsheets/buscas.csv`, one row per day found, and in
   Google Sheets when configured.
-- No record of what was sent, when, at what price. **"Is this route cheaper
-  than last month?" cannot be answered**: the data is gone once I close the tab.
-  The `Search` table now keeps the results; nothing reads them for that yet.
+- What went to the group is recorded in the alert portal's Supabase, not here:
+  see "Alert portal: Reenvios" below. **"Is this route cheaper than last
+  month?" still cannot be answered**: the `Search` table keeps the results, but
+  nothing reads them for that yet.
 
 ---
 
@@ -183,8 +184,11 @@ End to end, today:
 6. **Session maintenance:** when AA or LATAM start blocking, I run
    `scripts/import-cookies.sh <domain>`, which copies that domain's cookies from
    my everyday Chrome into the bot's profile.
-7. **Nothing deduplicates against what was already sent.** If I search and
-   alert the same route twice in a week, the group gets it twice.
+7. **What was sent only counts if someone marked it.** The Reenvios tab lists the
+   portal routes with no recorded send in the last N days, but it only knows the
+   sends marked in the portal ("Baixar PNG + marcar enviado") or in the bot
+   ("Marcar como enviado" under a generated alert). An alert forwarded without
+   either does not exist for it.
 
 **Where the biggest gain is, as I read it:** steps 1, 2 and 4. A route list +
 scheduled sweep + comparison with the previous round would turn this into "in
@@ -320,7 +324,41 @@ IDLE_MINUTES                                      # closes an idle session (0 tu
 SMILES_PARALLEL                                   # Smiles calls in flight in a sweep (1)
 SMILES_MAX_INTERVAL_MS                            # slowest Smiles pace after repeated blocks (60 s)
 AA_CHROME_PROFILE, AA_CDP_PORT                    # the bot Chrome's profile/port
+PORTAL_SUPABASE_URL, PORTAL_SUPABASE_KEY          # the alert portal's Supabase (Reenvios)
+PORTAL_EMAIL, PORTAL_PASSWORD                     # a person's portal login, typed by that person
 ```
+
+## Alert portal: Reenvios
+
+The team mostly sends alerts from the portal, not the bot, so what was sent
+lives in the portal's Supabase: `routes` (every route the team watches, with
+`last_sent_at`) and `alertas_enviados` (one row per send, from 2026-10-07). The
+Reenvios tab (`GET /api/portal/resend?days=7`) reads both live and lists the
+active routes whose last send is older than N days, with the routes that have
+no send at all kept apart. "Marcar como enviado" under a bot alert
+(`POST /api/portal/sent`) writes a row to `alertas_enviados` and moves
+`last_sent_at` forward on the matching routes, so the portal's own Pendentes
+tab agrees.
+
+What bit while building it:
+
+- **The publishable key alone reads nothing, without failing.** RLS answers
+  `routes` with 200 and 0 rows and `alertas_enviados` with 401. The bot logs in
+  with a person's portal user (`PORTAL_EMAIL`/`PORTAL_PASSWORD`); nobody here
+  has admin access to create a dedicated one. Zero routes is treated as an
+  error, never as an empty portal.
+- **Last send is the later of two places.** "Marcar como enviado" in the portal
+  only sets `last_sent_at`; the download logs a row and sets the column, and the
+  two sometimes disagree in both directions.
+- **The portal has duplicate routes** (same airports, airline and cabin: 77
+  keys on 2026-12-01). They count as one entry, or sending one copy would leave
+  the other looking forgotten.
+- **A bot send is matched by the portal's own naming** (`portalRoute` in
+  `src/outputs/alerts.ts`): airline and cabin as the alert card shows them. A
+  bot alert with no such portal route is logged with `route_id` null.
+- **"Buscar de novo" opens the program's tab prefilled; it does not queue.**
+  Queueing would mean picking ceilings and periods for the person. Airlines no
+  tab searches (Azul, JAL, Lufthansa…) get "Sem aba no bot".
 
 ## AA: calendar code 309
 
