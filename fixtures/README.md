@@ -28,6 +28,7 @@ the 406 in `docs/CONTEXT.md`).
 | `google-flights-calendar-GRU-JFK.txt` | Google Flights, `GetCalendarPicker` for GRU⇄JFK, business, LATAM only, 7-day round trips, Jan–Feb 2027, raw batch format | replay of the page's own call with a 2-month range (see `src/scrapers/google-flights/google-flights.scraper.ts`) |
 | `google-flights-calendar-refused.txt` | Google Flights, the same call refused for a 12-month range | same, with a 12-month range |
 | `portal-routes.json`, `portal-sent-alerts.json` | Alert portal's Supabase, `routes` and `alertas_enviados` read with a portal login: a subset of real rows (duplicates, inactive, never sent, log rows without a route), user UUIDs anonymized | saved by hand from a real read (`/rest/v1/<table>?select=*`) |
+| `portal-route-dates.json` | Alert portal's `routes`, one real row per date-text variant the bot must read: ready, emoji lines, `MON/YY`, `(4+)`, bare days, inbound only, off-peak, a leg expired, all expired, no dates, and a typo the portal itself cannot read (`26 (2,2,2)`); `created_by` anonymized | saved by hand from a real read on 2026-12-01 (`/rest/v1/routes?select=*`) |
 
 ## Rule before committing a new fixture
 

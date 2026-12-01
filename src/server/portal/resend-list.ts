@@ -1,4 +1,5 @@
-import { routeKey, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+import { routeKey, type PortalProgram, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+import { assessDates, type DateAssessment } from "./route-dates.ts";
 
 export type BotSearch = { origin: string; destination: string; createdAt: Date };
 
@@ -13,6 +14,8 @@ export type ResendEntry = {
   lastBotSearchAt: string | null;
   hasDates: boolean;
   roundTrip: boolean;
+  dates: DateAssessment;
+  programs: PortalProgram[];
 };
 
 export type ResendList = {
@@ -31,6 +34,8 @@ function latest(a: string | null, b: string | null): string | null {
   return Date.parse(b) > Date.parse(a) ? b : a;
 }
 
+const DATES_RANK: Record<DateAssessment["kind"], number> = { ready: 0, check: 1, unreadable: 2, expired: 3, no_dates: 4 };
+
 function latestBotSearches(searches: BotSearch[]): Map<string, Date> {
   const byPair = new Map<string, Date>();
   for (const search of searches) {
@@ -42,7 +47,8 @@ function latestBotSearches(searches: BotSearch[]): Map<string, Date> {
 }
 
 // Duplicate portal routes (same airports, airline and cabin) are one entry:
-// sending either copy covers both, or the other would look forgotten.
+// sending either copy covers both, or the other would look forgotten. The entry
+// shows the dates of its most usable copy.
 export function buildResendList(
   routes: PortalRoute[],
   log: SentLogRow[],
@@ -55,12 +61,17 @@ export function buildResendList(
   for (const route of routes.filter((route) => route.active)) {
     const key = routeKey(route);
     const entry = entries.get(key);
+    const dates = assessDates(route.dateTexts, route.lastSearchAt, now);
     if (entry) {
       entry.routeIds.push(route.id);
       entry.lastSentAt = latest(entry.lastSentAt, route.lastSentAt);
       entry.lastPortalSearchAt = latest(entry.lastPortalSearchAt, route.lastSearchAt);
       entry.hasDates ||= route.hasDates;
       entry.roundTrip ||= route.roundTrip;
+      if (DATES_RANK[dates.kind] < DATES_RANK[entry.dates.kind]) {
+        entry.dates = dates;
+        entry.programs = route.programs;
+      }
       continue;
     }
     entries.set(key, {
@@ -74,6 +85,8 @@ export function buildResendList(
       lastBotSearchAt: null,
       hasDates: route.hasDates,
       roundTrip: route.roundTrip,
+      dates,
+      programs: route.programs,
     });
   }
 

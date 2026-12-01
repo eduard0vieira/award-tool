@@ -53,6 +53,14 @@ describe("resend list", () => {
     assert.equal(scl.lastSentAt, "2026-11-27T15:14:20.846+00:00");
   });
 
+  test("a merged entry shows the dates and programs of its most usable copy", () => {
+    for (const order of [routes, [...routes].reverse()]) {
+      const scl = buildResendList(order, log, [], now, 3).stale.find((entry) => entry.destination === "SCL")!;
+      assert.equal(scl.dates.kind, "ready");
+      assert.equal(scl.programs[0]!.name, "Finnair Plus");
+    }
+  });
+
   test("shows the bot's latest search of the pair in either direction", () => {
     const scl = buildResendList(routes, log, [{ origin: "SCL", destination: "GRU", createdAt: new Date("2026-11-28T10:00:00Z") }], now, 3).stale.find(
       (entry) => entry.destination === "SCL",

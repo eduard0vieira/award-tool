@@ -1,3 +1,7 @@
+import type { DateText } from "./route-dates.ts";
+
+export type PortalProgram = { name: string; unit: string; miles: string };
+
 export type PortalRoute = {
   id: string;
   origin: string;
@@ -9,6 +13,8 @@ export type PortalRoute = {
   lastSearchAt: string | null;
   hasDates: boolean;
   roundTrip: boolean;
+  dateTexts: DateText[];
+  programs: PortalProgram[];
 };
 
 export type PortalRouteKey = Pick<PortalRoute, "origin" | "destination" | "airline" | "cabin">;
@@ -54,6 +60,32 @@ function hasText(value: string | null): boolean {
   return value !== null && value.trim() !== "";
 }
 
+const DATE_FIELDS = [
+  ["datas_ida_text", "outbound"],
+  ["datas_ida_text_offpeak", "outbound"],
+  ["datas_ida_text_parceira", "outbound"],
+  ["datas_volta_text", "inbound"],
+  ["datas_volta_text_offpeak", "inbound"],
+  ["datas_volta_text_parceira", "inbound"],
+] as const;
+
+function readPrograms(row: Row, context: string): PortalProgram[] {
+  const value = field(row, "programas", context);
+  if (!Array.isArray(value)) throw new Error(`${context}: o campo "programas" não é uma lista (${JSON.stringify(value)}).`);
+  return value.map((item, index) => {
+    const itemContext = `${context}, programa ${index + 1}`;
+    if (typeof item !== "object" || item === null) throw new Error(`${itemContext}: não é um objeto.`);
+    const read = (name: string, numberAllowed = false) => {
+      const value = field(item as Row, name, itemContext);
+      if (numberAllowed && typeof value === "number") return String(value);
+      if (typeof value !== "string") throw new Error(`${itemContext}: o campo "${name}" não é texto (${JSON.stringify(value)}).`);
+      return value.trim();
+    };
+    // Older rows keep "miles" as a number, newer ones as text.
+    return { name: read("name"), unit: read("unit"), miles: read("miles", true) };
+  });
+}
+
 export function readPortalRoute(row: Row): PortalRoute {
   const id = text(row, "id", "Trecho do portal");
   const context = `Trecho ${id} do portal`;
@@ -64,6 +96,10 @@ export function readPortalRoute(row: Row): PortalRoute {
   }
   const outbound = optionalText(row, "datas_ida_text", context);
   const inbound = optionalText(row, "datas_volta_text", context);
+  const dateTexts = DATE_FIELDS.flatMap(([name, leg]) => {
+    const text = optionalText(row, name, context);
+    return hasText(text) ? [{ field: name, leg, text: text! }] : [];
+  });
   return {
     id,
     origin: text(row, "origem_sigla", context).toUpperCase(),
@@ -75,6 +111,8 @@ export function readPortalRoute(row: Row): PortalRoute {
     lastSearchAt: timestamp(row, "last_search_at", context),
     hasDates: hasText(outbound) || hasText(inbound),
     roundTrip: hasText(inbound),
+    dateTexts,
+    programs: readPrograms(row, context),
   };
 }
 
