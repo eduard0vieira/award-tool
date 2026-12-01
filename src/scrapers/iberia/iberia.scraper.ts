@@ -51,6 +51,7 @@ const IBERIA_MIN_INTERVAL_MS = Number(process.env.IBERIA_SEARCH_INTERVAL_MS) || 
 const DETAIL_BATCH_SIZE = Number(process.env.IBERIA_DETAIL_BATCH) || 1;
 const PAUSE_AFTER_FAILURE_MS = 30_000;
 const iberiaRateLimiter = new RateLimiter(IBERIA_MIN_INTERVAL_MS);
+const ERROR_SCREEN_PAUSE_MS = Number(process.env.IBERIA_ERROR_PAUSE_MS) || 3 * 60_000;
 
 // The observed grid returned 191 days for `maxSearchTime: 359` and started
 // TODAY, not at the requested date. The window's behavior is unconfirmed, so the
@@ -376,10 +377,24 @@ export async function openResultsPage(
     }
   }
 
-  if (/ibbkerror/.test(finalUrl)) {
+  // The error screen is Iberia's quota running out (section 16 of the recon:
+  // ~40–60 queries in a row), and a round trip's return starts right after the
+  // outbound used it up (2026-12-01, GRU⇄MAD). One pause and a second try
+  // before giving up.
+  if (/ibbkerror/.test(page.url())) {
+    const minutes = Math.round(ERROR_SCREEN_PAUSE_MS / 60_000);
+    const message = `A Iberia mostrou a tela de erro ('não podemos mostrar os voos'), que é o limite de consultas dela. Esperando ${minutes} min para tentar de novo.`;
+    onNotice(message);
+    onLog(message);
+    await page.waitForTimeout(ERROR_SCREEN_PAUSE_MS);
+    onNotice("");
+    await gotoIgnoringHashAbort(page, url);
+    await waitForScreenToSettle(page);
+  }
+  if (/ibbkerror/.test(page.url())) {
     throw new Error(
-      "A Iberia respondeu com a tela de erro ('não podemos mostrar os voos'). " +
-        "Costuma ser corte por frequência: espere alguns minutos ou aumente IBERIA_SEARCH_INTERVAL_MS.",
+      `A Iberia continuou na tela de erro ('não podemos mostrar os voos') depois de ${Math.round(ERROR_SCREEN_PAUSE_MS / 60_000)} min de espera. ` +
+        "É o limite de consultas dela: espere uns 15 min e busque de novo.",
     );
   }
 }
