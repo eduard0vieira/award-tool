@@ -421,6 +421,28 @@ call in flight.
   number, never as 0.
 - **Reenvios** gives "Buscar no Seats Aero" to every route whose airline has no
   tab but is in the airline map; it fills the tab, it does not search.
+- **Portal recipes** (`prompts` table: route, programs, `maxMiles`) are read
+  live with the resend list. A route with a recipe gets "Receita no Seats
+  Aero", even when it has a tab of its own, and the tab is filled with the
+  recipe's programs and ceiling, saying which recipe it used. When a route has
+  several, the newest wins and the notice says how many others there are.
+
+What bit with the recipes:
+
+- **Only `maxMiles` counts**, for both directions, as in the portal's
+  `handleRunReceita`. `maxMilesIda`/`maxMilesVolta` are left from an older
+  editor and nothing reads them.
+- **The ceiling is free text.** `""` or absent means none; values under 1,000
+  (`"90"`, `"108"`) are most likely thousands typed short, so they are not
+  applied and the tab says so. The portal applies them as typed, which filters
+  every date out.
+- **Some recipes describe connecting flights** ("LHR-HND, 1 conexão em DOH",
+  "GRU-FCO · Swiss" at 44K via Zurich), but both the portal's API search and
+  the bot ask for direct flights only. On 2026-12-01 GRU-FCO business direct
+  was all ITA (62 days) and LATAM (4), none Swiss: the portal's "Swiss" route
+  holds ITA dates, and the bot's airline filter is what keeps them out.
+- **Recipe names are free text, `routeId` is the truth**: one recipe named
+  "MAD-DOH" points at the LAX-PPT route. Three point at deleted routes.
 
 ## Seats Aero: recon (2026-12-01)
 
