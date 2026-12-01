@@ -421,28 +421,41 @@ call in flight.
   number, never as 0.
 - **Reenvios** gives "Buscar no Seats Aero" to every route whose airline has no
   tab but is in the airline map; it fills the tab, it does not search.
-- **Portal recipes** (`prompts` table: route, programs, `maxMiles`) are read
+- **Portal recipes** (`prompts` table: route, programs, ceilings) are read
   live with the resend list. A route with a recipe gets "Receita no Seats
   Aero", even when it has a tab of its own, and the tab is filled with the
-  recipe's programs and ceiling, saying which recipe it used. When a route has
-  several, the newest wins and the notice says how many others there are.
+  newest recipe's programs and `maxMiles`, saying which recipe it used. This
+  is narrower than the portal's own search, below.
 
 What bit with the recipes:
 
-- **Only `maxMiles` counts**, for both directions, as in the portal's
-  `handleRunReceita`. `maxMilesIda`/`maxMilesVolta` are left from an older
-  editor and nothing reads them.
-- **The ceiling is free text.** `""` or absent means none; values under 1,000
-  (`"90"`, `"108"`) are most likely thousands typed short, so they are not
-  applied and the tab says so. The portal applies them as typed, which filters
-  every date out.
-- **Some recipes describe connecting flights** ("LHR-HND, 1 conexão em DOH",
-  "GRU-FCO · Swiss" at 44K via Zurich), but both the portal's API search and
-  the bot ask for direct flights only. On 2026-12-01 GRU-FCO business direct
-  was all ITA (62 days) and LATAM (4), none Swiss: the portal's "Swiss" route
-  holds ITA dates, and the bot's airline filter is what keeps them out.
+- **Read the portal from `origin/main`, not the local checkout.** The local
+  `vcc-alertas-portal` sits on another branch weeks behind; it said the Seats
+  Aero search was direct only and ignored `maxMilesIda`/`maxMilesVolta`. The
+  deployed function (`supabase/functions/seats-aero-search`, read on
+  2026-12-01) does more, and the bot's recipe button does not match it yet:
+  - it searches with **every** recipe of the route, the union of their
+    programs, not only the newest;
+  - each program gets a **ceiling per direction**: `max_miles_ida` /
+    `max_miles_volta`, falling back to `max_miles` (the highest across
+    recipes, none if any recipe has none);
+  - a route with `conexao_via` searches connecting flights
+    (`only_direct_flights=false`, `include_trips=true`, `carriers=<IATA>`) and
+    keeps a trip only when all its flights are the route's airline (or the
+    route's `conexao_parceira`), with exactly one connection at one of the
+    listed airports; partner flights sold under the airline's number (QR4000+)
+    go to `datas_*_text_parceira` and get ◆ on the alert;
+  - stale cut at 48 h, widened to 72 h when fewer than 5 dates come back;
+  - `dry_run: true` (with `route_id`, or `rota_teste` for no route) returns the
+    date texts and writes nothing.
+- **The ceiling is free text in the recipe.** `""` or absent means none; values
+  under 1,000 (`"90"`, `"108"`) are most likely thousands typed short, so the
+  bot does not apply them and says so.
 - **Recipe names are free text, `routeId` is the truth**: one recipe named
   "MAD-DOH" points at the LAX-PPT route. Three point at deleted routes.
+- **GRU-FCO "Swiss"** is a route via Zurich: direct business on 2026-12-01 was
+  all ITA (62 days) and LATAM (4). Searched direct, the bot's airline filter
+  drops them; searched with connections, Swiss via ZRH had 115 days.
 
 ## Seats Aero: recon (2026-12-01)
 
