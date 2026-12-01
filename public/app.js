@@ -4032,7 +4032,18 @@ function checkSeatsAeroPrograms(programs) {
   for (const input of seatsaeroProgramList.querySelectorAll("input")) input.checked = programs.includes(input.value);
 }
 
-async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier, programs }) {
+function recipeNotice(recipe) {
+  const parts = [`Preenchido pela receita "${recipe.name}" do portal, de ${calendarDate(recipe.updatedAt)}.`];
+  if (recipe.others > 0) parts.push(`O trecho tem mais ${plural(recipe.others, "receita", "receitas")}; usei a mais recente.`);
+  if (recipe.ceiling.kind === "unclear") parts.push(`O teto da receita ("${recipe.ceiling.text}") não parece um valor em milhas e ficou de fora: confira no portal.`);
+  if (recipe.unknownPrograms.length > 0) parts.push(`Programas da receita que o Seats Aero não atende: ${recipe.unknownPrograms.join(", ")}.`);
+  if (recipe.programs.length === 0) parts.push("Nenhum programa da receita é atendido; marquei os da companhia.");
+  return parts.join(" ");
+}
+
+// `recipe` is the portal's saved search for the route; without it the programs
+// come from the airline map and there is no ceiling.
+async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier, programs, ceiling, maxAgeHours, recipe }) {
   activateTab("seatsaero");
   try {
     await loadSeatsAeroOptions();
@@ -4040,12 +4051,20 @@ async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier
     showNotice(seatsaeroNotice, err.message);
     return;
   }
+  clearNotice(seatsaeroNotice);
   seatsaeroOriginInput.value = origin;
   seatsaeroDestinationInput.value = destination;
   seatsaeroRoundTripCheckbox.checked = Boolean(roundTrip);
   if (cabin) seatsaeroCabinSelect.value = cabin;
   seatsaeroCarrierSelect.value = seatsAeroCarrier(carrier) ? carrier : "";
-  checkSeatsAeroPrograms(programs ?? seatsAeroCarrier(carrier)?.programs ?? []);
+  const recipePrograms = recipe?.programs.length ? recipe.programs : null;
+  checkSeatsAeroPrograms(recipePrograms ?? programs ?? seatsAeroCarrier(carrier)?.programs ?? []);
+  const ceilingMiles = recipe ? (recipe.ceiling.kind === "miles" ? recipe.ceiling.miles : null) : (ceiling ?? null);
+  seatsaeroCeilingInput.value = ceilingMiles ? String(ceilingMiles / 1000) : "";
+  if (maxAgeHours && [...seatsaeroMaxAgeSelect.options].some((option) => option.value === String(maxAgeHours))) {
+    seatsaeroMaxAgeSelect.value = String(maxAgeHours);
+  }
+  if (recipe) showNotice(seatsaeroNotice, recipeNotice(recipe));
   seatsaeroOriginInput.focus();
 }
 
@@ -4852,6 +4871,7 @@ function createResendItem(entry) {
     ...resendDatesFacts(entry.dates),
     entry.lastBotSearchAt && `bot buscou o par ${formatRelativeTime(Date.parse(entry.lastBotSearchAt))}`,
     entry.routeIds.length > 1 && `${entry.routeIds.length} cadastros iguais no portal`,
+    entry.recipe && `receita: ${entry.recipe.name}`,
   ]);
   const programs = programsText(entry.programs);
   if (programs) {
@@ -4881,7 +4901,26 @@ function createResendItem(entry) {
       }),
     );
     actions.appendChild(button);
-  } else if (seatsAeroCarrier(entry.airline)) {
+  }
+  if (entry.recipe) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    setIconLabel(button, "repeat", "Receita no Seats Aero");
+    button.title = `Abre a aba Seats Aero com os programas e o teto da receita "${entry.recipe.name}" do portal.`;
+    button.setAttribute("aria-label", `Receita no Seats Aero para ${entry.origin} para ${entry.destination}, ${entry.airline}, ${entry.cabin}`);
+    button.addEventListener("click", () =>
+      prefillSeatsAero({
+        origin: entry.origin,
+        destination: entry.destination,
+        roundTrip: entry.roundTrip,
+        cabin: AA_CABIN_BY_PORTAL[entry.cabin],
+        carrier: entry.airline,
+        recipe: entry.recipe,
+      }),
+    );
+    actions.appendChild(button);
+  } else if (!program && seatsAeroCarrier(entry.airline)) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "action-button";
@@ -4897,7 +4936,7 @@ function createResendItem(entry) {
       }),
     );
     actions.appendChild(button);
-  } else {
+  } else if (!program) {
     const none = document.createElement("span");
     none.className = "resend-no-tab";
     none.textContent = "Sem aba no bot";
