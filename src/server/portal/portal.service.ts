@@ -1,12 +1,33 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { portalRoute } from "../../outputs/alerts.ts";
+import { alertRequestFrom } from "../alerts/alert-request.ts";
+import { CreateAlertDto } from "../alerts/create-alert.dto.ts";
+import type { Actor } from "../auth/actor.ts";
 import { PrismaService } from "../db/prisma.service.ts";
-import { PORTAL_STORE, PortalError, PortalNotConfiguredError, type PortalStore } from "./portal-store.ts";
+import { routeKey } from "./portal-rows.ts";
+import { PORTAL_STORE, PortalError, PortalNotConfiguredError, type PortalGroup, type PortalStore } from "./portal-store.ts";
 import { buildResendList, type ResendList } from "./resend-list.ts";
+
+export type SentRecord = {
+  matchedRoutes: number;
+  lastSentUpdated: boolean;
+  warning?: string;
+};
 
 export type PortalResult<T> =
   | { kind: "ok"; value: T }
   | { kind: "not_configured"; reason: string }
   | { kind: "error"; reason: string; http?: number };
+
+// The portal's own split (routeGroup in its App.jsx): each group is a different WhatsApp group.
+function groupOf(cabin: string): PortalGroup {
+  return cabin === "Executiva" || cabin === "Primeira Classe" ? "especiais" : "economicas";
+}
+
+function who(actor: Actor | undefined): string {
+  if (actor?.kind === "user") return actor.username;
+  return actor?.kind === "machine" ? "credencial do bot" : "login desligado";
+}
 
 @Injectable()
 export class PortalService {
@@ -37,6 +58,47 @@ export class PortalService {
         }),
       ]);
       return buildResendList(routes, log, botSearches, new Date(), days);
+    });
+  }
+
+  markSent(request: CreateAlertDto, actor: Actor | undefined): Promise<PortalResult<SentRecord>> {
+    return this.attempt(async () => {
+      const route = portalRoute(alertRequestFrom(request));
+      const key = routeKey({ origin: route.origemSigla, destination: route.destinoSigla, airline: route.companhia, cabin: route.classe });
+      const matches = (await this.store.readRoutes()).filter((candidate) => routeKey(candidate) === key);
+      const sentAt = new Date().toISOString();
+      await this.store.recordSent({
+        routeId: matches[0]?.id ?? null,
+        snapshot: {
+          origemSigla: route.origemSigla,
+          destinoSigla: route.destinoSigla,
+          companhia: route.companhia,
+          classe: route.classe,
+          programas: route.programas,
+        },
+        outboundText: route.datasIdaText,
+        returnText: route.datasVoltaText,
+        group: groupOf(route.classe),
+        note: `Marcado como enviado no bot por ${who(actor)}`,
+      });
+      if (matches.length === 0) return { matchedRoutes: 0, lastSentUpdated: false };
+      // The send is already in the log, which is what the resend list reads; only
+      // the portal's own Pendentes tab depends on this column.
+      try {
+        await this.store.touchLastSent(
+          matches.map((match) => match.id),
+          sentAt,
+        );
+        return { matchedRoutes: matches.length, lastSentUpdated: true };
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        console.error(`[portal] envio gravado, mas last_sent_at não foi atualizado: ${reason}`);
+        return {
+          matchedRoutes: matches.length,
+          lastSentUpdated: false,
+          warning: `O envio foi registrado, mas a data de último envio do trecho no portal não foi atualizada: ${reason}`,
+        };
+      }
     });
   }
 }

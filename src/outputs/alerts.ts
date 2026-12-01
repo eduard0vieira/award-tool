@@ -137,7 +137,7 @@ export function operatorsAirline(operators: Operator[]): string {
   return names.join(" + ");
 }
 
-function portalRoute(request: AlertRequest) {
+export function portalRoute(request: AlertRequest) {
   const info = SOURCE_INFO[request.source] ?? { airline: "Outra", program: request.source, unit: "milhas" };
   const miles = request.minK != null ? String(Math.round(request.minK * 1000)) : "";
   const highest = request.maxK != null ? Math.round(request.maxK * 1000) : null;

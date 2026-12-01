@@ -13,13 +13,22 @@ import { configureApp } from "../configure-app.ts";
 import { PrismaService } from "../db/prisma.service.ts";
 import { createTestDatabase } from "../db/test-database.ts";
 import { readPortalRoute, readSentLogRow } from "./portal-rows.ts";
-import { PORTAL_STORE, UnconfiguredPortalStore, type PortalStore } from "./portal-store.ts";
+import { PORTAL_STORE, UnconfiguredPortalStore, type NewSentAlert, type PortalStore } from "./portal-store.ts";
 
 class MemoryPortalStore implements PortalStore {
   routes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8")).map(readPortalRoute);
   log = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8")).map(readSentLogRow);
+  recorded: NewSentAlert[] = [];
+  touched: string[][] = [];
   readRoutes = async () => this.routes;
   readSentLog = async () => this.log;
+  recordSent = async (alert: NewSentAlert) => {
+    this.recorded.push(alert);
+    return { id: `sent-${this.recorded.length}` };
+  };
+  touchLastSent = async (routeIds: string[]) => {
+    this.touched.push(routeIds);
+  };
 }
 
 async function boot(store: PortalStore) {
@@ -72,6 +81,29 @@ describe("portal endpoints", () => {
     assert.equal(response.status, 400);
   });
 
+  test("logs a bot alert against the portal route with the same airline and cabin", async () => {
+    const response = await server.call("/api/portal/sent", {
+      method: "POST",
+      body: JSON.stringify({ source: "LATAM", origin: "GRU", destination: "SCL", cabinClass: "Executiva", outboundText: "Dez 2026: 07 (7)" }),
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { matchedRoutes: 3, lastSentUpdated: true });
+    const sent = store.recorded.at(-1)!;
+    assert.equal(sent.routeId, "27d331e9-6942-4982-b027-c0fc87778b98");
+    assert.equal(sent.group, "especiais");
+    assert.equal(sent.note, "Marcado como enviado no bot por thiago");
+    assert.equal(store.touched.at(-1)!.length, 3);
+  });
+
+  test("logs an alert with no portal route without a route id", async () => {
+    const response = await server.call("/api/portal/sent", {
+      method: "POST",
+      body: JSON.stringify({ source: "aa", origin: "REC", destination: "MIA", cabinClass: "Econômica", outboundText: "Jan 2027: 10 (2)" }),
+    });
+    assert.deepEqual(await response.json(), { matchedRoutes: 0, lastSentUpdated: false });
+    assert.equal(store.recorded.at(-1)!.routeId, null);
+    assert.equal(store.recorded.at(-1)!.group, "economicas");
+  });
 });
 
 describe("portal endpoints without the portal keys", () => {

@@ -55,6 +55,8 @@ class FakeSupabase {
         const page = rows.slice(from, to! + 1);
         return json(200, page, { "content-range": `${page.length ? `${from}-${from! + page.length - 1}` : "*"}/${rows.length}` });
       }
+      if (req.url!.startsWith("/rest/v1/alertas_enviados") && req.method === "POST") return json(201, [{ id: "sent-1" }]);
+      if (req.url!.startsWith("/rest/v1/routes") && req.method === "PATCH") return json(204, null);
       json(404, { message: "not found" });
     });
   }
@@ -99,4 +101,26 @@ describe("portal store", () => {
     assert.equal(fake.logins, logins + 1);
   });
 
+  test("records a send as the logged-in user and only moves last_sent_at forward", async () => {
+    const portal = store();
+    const { id } = await portal.recordSent({
+      routeId: "route-1",
+      snapshot: { origemSigla: "GRU" },
+      outboundText: "Dez 2026: 07 (7)",
+      returnText: "",
+      group: "especiais",
+      note: "Marcado como enviado no bot por thiago",
+    });
+    assert.equal(id, "sent-1");
+    const insert = fake.requests.find((request) => request.method === "POST" && request.url.startsWith("/rest/v1/alertas_enviados"))!;
+    assert.equal(JSON.parse(insert.body).enviado_por, "user-1");
+
+    await portal.touchLastSent(["route-1", "route-2"], "2026-12-01T12:00:00.000Z");
+    const patch = fake.requests.find((request) => request.method === "PATCH")!;
+    assert.equal(
+      decodeURIComponent(patch.url),
+      '/rest/v1/routes?id=in.(route-1,route-2)&or=(last_sent_at.is.null,last_sent_at.lt."2026-12-01T12:00:00.000Z")',
+    );
+    assert.deepEqual(JSON.parse(patch.body), { last_sent_at: "2026-12-01T12:00:00.000Z" });
+  });
 });

@@ -1,4 +1,7 @@
-import { Controller, Get, HttpException, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpException, Post, Query, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { CreateAlertDto } from "../alerts/create-alert.dto.ts";
+import { actorOf } from "../auth/actor.ts";
 import { PortalService, type PortalResult } from "./portal.service.ts";
 import { ResendQueryDto } from "./resend-query.dto.ts";
 
@@ -17,5 +20,11 @@ export class PortalController {
   @Get("resend")
   async resend(@Query() query: ResendQueryDto) {
     return unwrap(await this.portal.resendList(query.days ?? DEFAULT_DAYS));
+  }
+
+  @Post("sent")
+  @HttpCode(200)
+  async sent(@Body() body: CreateAlertDto, @Req() req: Request) {
+    return unwrap(await this.portal.markSent(body, actorOf(req)));
   }
 }

@@ -2,9 +2,22 @@ import { readPortalRoute, readSentLogRow, type PortalRoute, type SentLogRow } fr
 
 export const PORTAL_STORE = Symbol("PORTAL_STORE");
 
+export type PortalGroup = "especiais" | "economicas";
+
+export type NewSentAlert = {
+  routeId: string | null;
+  snapshot: Record<string, unknown>;
+  outboundText: string;
+  returnText: string;
+  group: PortalGroup;
+  note: string;
+};
+
 export interface PortalStore {
   readRoutes(): Promise<PortalRoute[]>;
   readSentLog(): Promise<SentLogRow[]>;
+  recordSent(alert: NewSentAlert): Promise<{ id: string }>;
+  touchLastSent(routeIds: string[], sentAt: string): Promise<void>;
 }
 
 export class PortalError extends Error {
@@ -31,6 +44,8 @@ export class UnconfiguredPortalStore implements PortalStore {
   }
   readRoutes = async () => this.fail();
   readSentLog = async () => this.fail();
+  recordSent = async () => this.fail();
+  touchLastSent = async () => this.fail();
 }
 
 type Session = { accessToken: string; userId: string; expiresAt: number };
@@ -122,5 +137,37 @@ export class SupabasePortalStore implements PortalStore {
 
   async readSentLog(): Promise<SentLogRow[]> {
     return (await this.readAll("alertas_enviados", "enviado_em.asc")).map(readSentLogRow);
+  }
+
+  async recordSent(alert: NewSentAlert): Promise<{ id: string }> {
+    const session = await this.currentSession();
+    const response = await this.request("alertas_enviados?select=id", {
+      method: "POST",
+      headers: { "content-type": "application/json", prefer: "return=representation" },
+      body: JSON.stringify({
+        route_id: alert.routeId,
+        rota_snapshot: alert.snapshot,
+        datas_ida_text: alert.outboundText,
+        datas_volta_text: alert.returnText,
+        grupo: alert.group,
+        enviado_por: session.userId,
+        notas: alert.note,
+      }),
+    });
+    const body = (await response.json()) as unknown;
+    const id = Array.isArray(body) ? (body[0] as Record<string, unknown> | undefined)?.id : undefined;
+    if (typeof id !== "string") throw new PortalError("O portal aceitou o envio mas não devolveu o id da linha gravada.");
+    return { id };
+  }
+
+  async touchLastSent(routeIds: string[], sentAt: string): Promise<void> {
+    if (routeIds.length === 0) return;
+    const ids = routeIds.map(encodeURIComponent).join(",");
+    const newer = encodeURIComponent(`(last_sent_at.is.null,last_sent_at.lt."${sentAt}")`);
+    await this.request(`routes?id=in.(${ids})&or=${newer}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", prefer: "return=minimal" },
+      body: JSON.stringify({ last_sent_at: sentAt }),
+    });
   }
 }
