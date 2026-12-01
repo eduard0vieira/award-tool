@@ -23,6 +23,7 @@ const LANES: Record<string, string> = {
   "latam-pairs": "latam",
   "google-latam": "latam",
   qatar: "qatar",
+  seatsaero: "seatsaero",
 };
 
 const TICK_MS = 15_000;

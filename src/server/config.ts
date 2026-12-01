@@ -60,5 +60,7 @@ export const config = {
     // One member session: two sweeps at once would double the calls on the same account.
     qatar: Number(process.env.QATAR_CONCURRENCY) || 1,
     google: Number(process.env.GOOGLE_FLIGHTS_CONCURRENCY) || 1,
+    seatsaero: Number(process.env.SEATSAERO_CONCURRENCY) || 2,
   },
+  seatsAeroKey: process.env.SEATS_AERO_API_KEY?.trim() || null,
 };
