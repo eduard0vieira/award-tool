@@ -133,9 +133,12 @@ three, and `core/` imports nothing.
   repeats the search with `reuseRecent: false`. A card that joined someone
   else's job hides its stop button, so nobody stops another person's search.
 - **Queue** (`QueueItem`, the Fila tab, `/api/queue`): a card queued from a
-  form's "Adicionar à fila", to run now or from a set hour. The server runs one
-  item at a time per browser lane (the AwardTool searches in one, SeatSpy in
-  another, Smiles, AA and LATAM, which share the real Chrome, in a third), each leg as an ordinary
+  form's "Adicionar à fila", to run now or from a set hour. The server keeps one
+  queue per program (AwardTool, SeatSpy, Smiles, AA, LATAM with its three modes,
+  Qatar), all side by side, each running one item at a time in order and
+  waiting while a search from that program's tab runs. Until 2026-12-01 AA,
+  LATAM and Smiles shared one lane because they share the real Chrome; the tabs
+  already ran them at once, so the queue now does too. Each leg runs as an ordinary
   search of whoever queued it under the item's id as `groupId`, always with
   `reuseRecent: false`. So the card shows up live for everyone, the Histórico
   opens it, and the supervisor sees it as a running search. `nextLeg` lets a
