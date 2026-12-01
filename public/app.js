@@ -215,6 +215,17 @@ const qatarCeilingInput = document.getElementById("qatar-ceiling");
 const qatarRoundTripCheckbox = document.getElementById("qatar-round-trip");
 const qatarNotice = document.getElementById("qatar-notice");
 const qatarQueue = document.getElementById("qatar-queue");
+const seatsaeroForm = document.getElementById("seatsaero-search-form");
+const seatsaeroOriginInput = document.getElementById("seatsaero-origin");
+const seatsaeroDestinationInput = document.getElementById("seatsaero-destination");
+const seatsaeroCabinSelect = document.getElementById("seatsaero-cabin");
+const seatsaeroRoundTripCheckbox = document.getElementById("seatsaero-round-trip");
+const seatsaeroCarrierSelect = document.getElementById("seatsaero-carrier");
+const seatsaeroCeilingInput = document.getElementById("seatsaero-ceiling");
+const seatsaeroMaxAgeSelect = document.getElementById("seatsaero-max-age");
+const seatsaeroProgramList = document.getElementById("seatsaero-program-list");
+const seatsaeroNotice = document.getElementById("seatsaero-notice");
+const seatsaeroQueue = document.getElementById("seatsaero-queue");
 
 const latamForm = document.getElementById("latam-search-form");
 const latamOriginInput = document.getElementById("latam-origin");
@@ -249,6 +260,7 @@ const panels = {
   iberia: document.getElementById("panel-iberia"),
   smiles: document.getElementById("panel-smiles"),
   qatar: document.getElementById("panel-qatar"),
+  seatsaero: document.getElementById("panel-seatsaero"),
   latam: document.getElementById("panel-latam"),
   queue: document.getElementById("panel-queue"),
   history: document.getElementById("panel-history"),
@@ -277,6 +289,7 @@ const PROGRAM_LABELS = {
   // site. They are different sources and the history must tell them apart.
   IBERIA: "Iberia (Avios)",
   QATAR: "Qatar (Avios)",
+  SEATSAERO: "Seats Aero",
   AF: "Air France",
   B6: "JetBlue",
   BA: "British Airways",
@@ -338,7 +351,7 @@ function activateTab(tab) {
 // The history used to live under another key with Portuguese fields. It is
 // moved once, then the old key goes away so clearing the history cannot bring it back.
 // The history is the server's: every search anyone ran, kept in its database.
-const PROGRAM_BY_SOURCE = { tap: "tap", "tap-calendar": "tap-calendar", "tap-showcase": "tap-showcase", "latam-pairs": "latam-pairs", "google-latam": "google-latam", aa: "AA", latam: "LATAM", smiles: "SMILES", iberia: "IBERIA", qatar: "QATAR" };
+const PROGRAM_BY_SOURCE = { tap: "tap", "tap-calendar": "tap-calendar", "tap-showcase": "tap-showcase", "latam-pairs": "latam-pairs", "google-latam": "google-latam", aa: "AA", latam: "LATAM", smiles: "SMILES", iberia: "IBERIA", qatar: "QATAR", seatsaero: "SEATSAERO" };
 // Failed and cancelled searches stay on the server, but nobody has dates from them.
 const LISTED_STATUSES = new Set(["queued", "running", "done", "partial"]);
 let currentUser = null;
@@ -352,6 +365,7 @@ function historyItemFrom(row) {
     roundTrip: row.source === "latam" || row.source === "latam-pairs" || row.source === "google-latam" || (row.source === "seatspy" && row.request.roundTrip === true),
     cabin: row.request.cabin,
     passengers: row.request.passengers,
+    request: row.request,
     user: row.user,
     status: row.status,
     timestamp: Date.parse(row.createdAt),
@@ -514,6 +528,8 @@ function repeatSearch(item) {
     iberiaRoundTripCheckbox.checked = Boolean(item.roundTrip);
     activateTab("iberia");
     iberiaOriginInput.focus();
+  } else if (item.program === "SEATSAERO") {
+    prefillSeatsAero({ ...item.request, roundTrip: item.roundTrip });
   } else if ([...seatspyProgramSelect.options].some((option) => option.value === item.program)) {
     seatspyProgramSelect.value = item.program;
     seatspyOriginInput.value = item.origin;
@@ -650,6 +666,11 @@ function historyCabins(item) {
     return item.cabin === "Economy" ? [["Econômica", "cabin-economy"]] : [["Executiva", "cabin-business"]];
   }
   if (item.program === "SMILES") return [["Econômica", "cabin-economy"], ["Conforto", "cabin-premium"], ["Executiva", "cabin-business"]];
+  if (item.program === "SEATSAERO") {
+    const programs = item.request?.programs?.length ?? 0;
+    const label = (SEATSAERO_CABIN_LABELS[item.cabin] || "Cabine n/d") + (item.request?.carrier ? `, ${item.request.carrier}` : "");
+    return [[label + (programs ? `, ${programs} ${programs === 1 ? "programa" : "programas"}` : ""), AA_CABIN_CLASSES[item.cabin] || "cabin-economy"]];
+  }
   if (item.program === "AA") {
     // Passengers only show when more than one, to tell it apart from the regular entry of the same route.
     const label = (AA_CABIN_LABELS[item.cabin] || "Cabine n/d") + (item.passengers > 1 ? `, ${item.passengers} pax` : "");
@@ -737,7 +758,7 @@ function createHistoryItem(item) {
   return row;
 }
 
-const TAB_BY_SOURCE = { tap: "tap", "tap-calendar": "tap", "tap-showcase": "tap", "latam-pairs": "latam", "google-latam": "latam", seatspy: "seatspy", aa: "aa", latam: "latam", smiles: "smiles", iberia: "iberia", qatar: "qatar" };
+const TAB_BY_SOURCE = { tap: "tap", "tap-calendar": "tap", "tap-showcase": "tap", "latam-pairs": "latam", "google-latam": "latam", seatspy: "seatspy", aa: "aa", latam: "latam", smiles: "smiles", iberia: "iberia", qatar: "qatar", seatsaero: "seatsaero" };
 
 // Rebuilds the whole card from what the server saved: same dates, copy and alert
 // buttons, no new search and no credit spent.
@@ -1226,6 +1247,7 @@ const LEG_BODIES_BY_SOURCE = {
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
   smiles: ([origin, destination, ceilings, roundTrip, period]) => withReturn({ origin, destination, ceilings, period }, roundTrip),
   qatar: ([origin, destination, ceiling, roundTrip]) => withReturn({ origin, destination, ceiling }, roundTrip),
+  seatsaero: ([origin, destination, options, roundTrip]) => withReturn({ ...options, origin, destination }, roundTrip),
   aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]) =>
     withReturn({ origin, destination, cabin, maxStops, ceiling, passengers, countSeats }, roundTrip),
   // SeatSpy's ceilings are not among the card's arguments: they are read off the
@@ -1277,6 +1299,7 @@ const RESUME_BY_SOURCE = {
   latam: (...args) => startLatamSearch(...args),
   iberia: (...args) => startIberiaSearch(...args),
   qatar: (...args) => startQatarSearch(...args),
+  seatsaero: (...args) => startSeatsAeroSearch(...args),
 };
 
 async function restoreSearches() {
@@ -1426,7 +1449,7 @@ function upgradedArgs(source, args) {
   return source === "aa" && args.length === 7 ? [...args, false] : args;
 }
 
-const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 8, latam: 4, iberia: 7, qatar: 4 };
+const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 8, latam: 4, iberia: 7, qatar: 4, seatsaero: 4 };
 
 function followSharedGroup(group, fromSnapshot) {
   if (ownGroupIds.has(group.id)) return;
@@ -2966,7 +2989,7 @@ function showAlertButtons(card, source, origin, destination, options) {
           throw new Error(`Todas as datas de ${buttonLabel} foram tiradas do alerta.`);
         }
         const request = {
-          source,
+          source: option.source ?? source,
           origin,
           destination,
           cabinClass: option.cabinClass,
@@ -3967,6 +3990,146 @@ qatarForm.addEventListener("submit", (event) => {
   if (args) startQatarSearch(...args);
 });
 
+const SEATSAERO_CABIN_LABELS = { economy: "Econômica", premium: "Premium Economy", business: "Executiva", first: "Primeira Classe" };
+let seatsAeroOptions = null;
+
+function fillSeatsAeroOptions(options) {
+  seatsaeroProgramList.replaceChildren(
+    ...options.programs.map((program) => {
+      const label = document.createElement("label");
+      label.className = "checkbox";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = program.id;
+      label.append(input, program.name);
+      return label;
+    }),
+  );
+  seatsaeroCarrierSelect.replaceChildren(
+    new Option("Qualquer", ""),
+    ...[...options.carriers].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map((carrier) => new Option(carrier.name, carrier.name)),
+  );
+  if (!options.configured) {
+    showNotice(seatsaeroNotice, "A chave do Seats Aero não está configurada neste servidor. Falta SEATS_AERO_API_KEY no .env.");
+  }
+}
+
+async function loadSeatsAeroOptions() {
+  if (seatsAeroOptions) return seatsAeroOptions;
+  const response = await apiFetch("/api/seatsaero/options");
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) throw new Error(body?.error || `O servidor respondeu ${response.status} ao ler os programas do Seats Aero.`);
+  seatsAeroOptions = body;
+  fillSeatsAeroOptions(body);
+  return body;
+}
+
+function seatsAeroCarrier(name) {
+  return seatsAeroOptions?.carriers.find((carrier) => carrier.name === name) ?? null;
+}
+
+function checkSeatsAeroPrograms(programs) {
+  for (const input of seatsaeroProgramList.querySelectorAll("input")) input.checked = programs.includes(input.value);
+}
+
+async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier, programs }) {
+  activateTab("seatsaero");
+  try {
+    await loadSeatsAeroOptions();
+  } catch (err) {
+    showNotice(seatsaeroNotice, err.message);
+    return;
+  }
+  seatsaeroOriginInput.value = origin;
+  seatsaeroDestinationInput.value = destination;
+  seatsaeroRoundTripCheckbox.checked = Boolean(roundTrip);
+  if (cabin) seatsaeroCabinSelect.value = cabin;
+  seatsaeroCarrierSelect.value = seatsAeroCarrier(carrier) ? carrier : "";
+  checkSeatsAeroPrograms(programs ?? seatsAeroCarrier(carrier)?.programs ?? []);
+  seatsaeroOriginInput.focus();
+}
+
+async function startSeatsAeroSearch(origin, destination, options, roundTrip, session) {
+  session = session || newSession("seatsaero", [origin, destination, options, roundTrip]);
+  const cabinLabel = SEATSAERO_CABIN_LABELS[options.cabin] || options.cabin;
+  const card = createJobCard(seatsaeroQueue, {
+    program: "Seats Aero",
+    detail: [cabinLabel, options.carrier].filter(Boolean).join(", "),
+    origin,
+    destination,
+    roundTrip,
+  });
+  const notices = [];
+  const legs = [];
+
+  try {
+    for (const [index, body] of LEG_BODIES_BY_SOURCE.seatsaero([origin, destination, options, roundTrip]).entries()) {
+      const label = !roundTrip ? `${origin} → ${destination}` : index === 0 ? `Ida: ${origin} → ${destination}` : `Volta: ${destination} → ${origin}`;
+      const leg = await runOnServer(card, { source: "seatsaero", ...body }, !roundTrip ? "Buscando…" : index === 0 ? "Buscando ida…" : "Buscando volta…", session);
+      for (const notice of leg.notices || []) notices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${notice}` : notice);
+      renderLegSections(card.resultEl, label, leg.result.sections);
+      recordLegForCopy(card, leg.result.sections);
+      legs.push(leg.result.sections);
+    }
+
+    card.setStatus("Pronto", "status-done");
+    card.resultEl.hidden = card.minimized;
+    showPartialNotices(card, notices);
+    updateCardActions(card);
+    const [outbound, inbound] = legs;
+    // One alert per program: each has its own price, and the alert names the program.
+    showAlertButtons(
+      card,
+      "seatsaero",
+      origin,
+      destination,
+      outbound.map((section) => ({
+        cabinClass: cabinLabel,
+        buttonLabel: section.label,
+        source: `seatsaero:${section.program}`,
+        outbound: section,
+        inbound: inbound?.find((other) => other.program === section.program) ?? null,
+      })),
+    );
+    addSeatsToggle(card, legs.flat());
+  } catch (err) {
+    showFailure(card, err);
+  } finally {
+    card.progressEl.hidden = true;
+  }
+}
+
+function seatsaeroArgs() {
+  clearNotice(seatsaeroNotice);
+  const origin = seatsaeroOriginInput.value.trim().toUpperCase();
+  const destination = seatsaeroDestinationInput.value.trim().toUpperCase();
+  if (!origin || !destination) {
+    showNotice(seatsaeroNotice, "Preencha origem e destino.");
+    return null;
+  }
+  const programs = [...seatsaeroProgramList.querySelectorAll("input:checked")].map((input) => input.value);
+  if (programs.length === 0) {
+    showNotice(seatsaeroNotice, "Marque pelo menos um programa, ou escolha a companhia para marcar os dela.");
+    return null;
+  }
+  const options = { cabin: seatsaeroCabinSelect.value, programs, maxAgeHours: Number(seatsaeroMaxAgeSelect.value) };
+  if (seatsaeroCarrierSelect.value) options.carrier = seatsaeroCarrierSelect.value;
+  const ceilingK = parseFloat(seatsaeroCeilingInput.value);
+  if (Number.isFinite(ceilingK) && ceilingK > 0) options.ceiling = ceilingK * 1000;
+  return [origin, destination, options, seatsaeroRoundTripCheckbox.checked];
+}
+
+seatsaeroForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const args = seatsaeroArgs();
+  if (args) startSeatsAeroSearch(...args);
+});
+seatsaeroCarrierSelect.addEventListener("change", () => {
+  const carrier = seatsAeroCarrier(seatsaeroCarrierSelect.value);
+  if (carrier) checkSeatsAeroPrograms(carrier.programs);
+});
+loadSeatsAeroOptions().catch((err) => showNotice(seatsaeroNotice, err.message));
+
 // "31/12/2026" → "2026-12-31". A date that does not exist (31/02) is null, never
 // rolled over into the next month.
 function parseTypedDate(text) {
@@ -4277,6 +4440,7 @@ const QUEUE_ARGS_BY_SOURCE = {
   "tap-showcase": [tapShowcaseArgs, tapNotice],
   aa: [aaArgs, aaNotice],
   qatar: [qatarArgs, qatarNotice],
+  seatsaero: [seatsaeroArgs, seatsaeroNotice],
   latam: [latamArgs, latamNotice],
   "latam-pairs": [latamPairsArgs, latamNotice],
   "google-latam": [latamGoogleArgs, latamNotice],
@@ -4302,6 +4466,11 @@ function queueLabel(source, args) {
   if (source === "latam-pairs") {
     const [origin, destination, cabin] = args;
     return `LATAM ${origin} → ${destination}, datas testadas na ${LATAM_CABIN_LABELS[cabin] || cabin}`;
+  }
+  if (source === "seatsaero") {
+    const [origin, destination, options, roundTrip] = args;
+    const detail = [SEATSAERO_CABIN_LABELS[options.cabin] || options.cabin, options.carrier].filter(Boolean).join(", ");
+    return `Seats Aero ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}, ${detail}`;
   }
   if (source === "seatspy") {
     const [program, origin, destination, roundTrip] = args;
@@ -4712,6 +4881,22 @@ function createResendItem(entry) {
       }),
     );
     actions.appendChild(button);
+  } else if (seatsAeroCarrier(entry.airline)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    setIconLabel(button, "repeat", "Buscar no Seats Aero");
+    button.setAttribute("aria-label", `Buscar no Seats Aero ${entry.origin} para ${entry.destination}, ${entry.airline}, ${entry.cabin}`);
+    button.addEventListener("click", () =>
+      prefillSeatsAero({
+        origin: entry.origin,
+        destination: entry.destination,
+        roundTrip: entry.roundTrip,
+        cabin: AA_CABIN_BY_PORTAL[entry.cabin],
+        carrier: entry.airline,
+      }),
+    );
+    actions.appendChild(button);
   } else {
     const none = document.createElement("span");
     none.className = "resend-no-tab";
@@ -4861,6 +5046,8 @@ async function renderResend() {
   clearNotice(resendNotice);
   resendLoading.hidden = false;
   try {
+    // Routes no tab searches get "Buscar no Seats Aero" when its airline map is known.
+    await loadSeatsAeroOptions().catch((err) => console.warn("Programas do Seats Aero não carregaram:", err));
     const response = await apiFetch(`/api/portal/resend?days=${encodeURIComponent(resendDaysSelect.value)}`);
     const body = await response.json().catch(() => null);
     if (request !== resendRequest) return;

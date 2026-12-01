@@ -46,6 +46,7 @@
       <button type="button" role="tab" id="tab-latam" aria-controls="panel-latam" aria-selected="false" tabindex="-1" class="tab-button" data-tab="latam">LATAM</button>
       <button type="button" role="tab" id="tab-smiles" aria-controls="panel-smiles" aria-selected="false" tabindex="-1" class="tab-button" data-tab="smiles">Smiles</button>
       <button type="button" role="tab" id="tab-qatar" aria-controls="panel-qatar" aria-selected="false" tabindex="-1" class="tab-button" data-tab="qatar">Qatar</button>
+      <button type="button" role="tab" id="tab-seatsaero" aria-controls="panel-seatsaero" aria-selected="false" tabindex="-1" class="tab-button" data-tab="seatsaero">Seats Aero</button>
       <button type="button" role="tab" id="tab-iberia" aria-controls="panel-iberia" aria-selected="false" tabindex="-1" class="tab-button" data-tab="iberia" disabled title="Em breve">Iberia <span class="tab-soon">Em breve</span></button>
       <button type="button" role="tab" id="tab-queue" aria-controls="panel-queue" aria-selected="false" tabindex="-1" class="tab-button" data-tab="queue">Fila <span class="tab-count" id="queue-count" hidden></span></button>
       <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" class="tab-button" data-tab="history">Histórico</button>
@@ -313,6 +314,73 @@
       <p id="qatar-notice" class="notice" hidden></p>
 
       <div id="qatar-queue" class="search-queue"></div>
+    </section>
+
+    <section id="panel-seatsaero" class="panel" role="tabpanel" aria-labelledby="tab-seatsaero" tabindex="-1" hidden>
+      <form id="seatsaero-search-form">
+        <div class="field">
+          <label for="seatsaero-origin">Origem</label>
+          <input id="seatsaero-origin" name="origin" placeholder="ex.: GRU" maxlength="3" pattern="[A-Za-z]{3}" title="Código IATA de 3 letras" required autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="seatsaero-destination">Destino</label>
+          <input id="seatsaero-destination" name="destination" placeholder="ex.: FRA" maxlength="3" pattern="[A-Za-z]{3}" title="Código IATA de 3 letras" required autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="seatsaero-cabin">Cabine</label>
+          <select id="seatsaero-cabin" name="cabin">
+            <option value="economy">Econômica</option>
+            <option value="premium">Premium Economy</option>
+            <option value="business" selected>Executiva</option>
+            <option value="first">Primeira Classe</option>
+          </select>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" id="seatsaero-round-trip" name="round-trip" checked />
+          Ida e volta
+        </label>
+        <button type="button" class="action-button queue-button" data-queue-source="seatsaero">Adicionar à fila</button>
+        <button type="submit">Buscar</button>
+
+        <div class="ceilings-row">
+          <div class="field">
+            <label for="seatsaero-carrier">Companhia que opera</label>
+            <select id="seatsaero-carrier" name="carrier">
+              <option value="">Qualquer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="seatsaero-ceiling">Teto (K) por trecho</label>
+            <input id="seatsaero-ceiling" name="ceiling" type="number" min="1" step="0.5" placeholder="sem teto" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="seatsaero-max-age">Dado com no máximo</label>
+            <select id="seatsaero-max-age" name="max-age">
+              <option value="12">12 horas</option>
+              <option value="24">24 horas</option>
+              <option value="48" selected>48 horas</option>
+              <option value="72">72 horas</option>
+              <option value="168">7 dias</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="seatsaero-programs">
+          <legend>Programas</legend>
+          <div id="seatsaero-program-list" class="seatsaero-program-list"></div>
+        </fieldset>
+
+        <p class="hint">
+          Disponibilidade guardada pelo Seats Aero, só voos diretos, um ano à frente. Escolher a companhia marca os
+          programas que acham vaga nela (o mesmo mapa do portal) e deixa só as datas voadas por ela. Cada trecho gasta
+          uma busca da cota diária de 1.000, dividida com o portal. O dado não é ao vivo: datas com dado mais velho que
+          o limite saem do resultado, e o aviso conta quantas.
+        </p>
+      </form>
+
+      <p id="seatsaero-notice" class="notice" hidden></p>
+
+      <div id="seatsaero-queue" class="search-queue"></div>
     </section>
 
     <!-- The Avios calendar returns ONE value per day, the cheapest, without saying

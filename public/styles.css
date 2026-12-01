@@ -2782,3 +2782,26 @@ input[type="number"] {
     width: 100%;
   }
 }
+
+/* Seats Aero: every program the API serves, checked from the airline map or by hand. */
+.seatsaero-programs {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seatsaero-programs legend {
+  margin-bottom: var(--e2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.seatsaero-program-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--e1) var(--e4);
+}
