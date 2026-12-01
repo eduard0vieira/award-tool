@@ -252,6 +252,7 @@ const panels = {
   latam: document.getElementById("panel-latam"),
   queue: document.getElementById("panel-queue"),
   history: document.getElementById("panel-history"),
+  resend: document.getElementById("panel-resend"),
 };
 const historyList = document.getElementById("history-list");
 const historyEmpty = document.getElementById("history-empty");
@@ -321,6 +322,7 @@ function selectTab(button) {
   for (const [name, panel] of Object.entries(panels)) panel.hidden = name !== tab;
   if (tab === "history") renderHistory();
   if (tab === "queue") renderQueue();
+  if (tab === "resend") renderResend();
   window.history.replaceState(null, "", `#${tab}`);
 }
 
@@ -4501,6 +4503,192 @@ queueTimeInput.addEventListener("input", () => {
 });
 loadQueueSchedule();
 refreshQueue();
+
+// Reenvios: portal routes nobody sent lately, read live from the alert portal.
+const resendForm = document.getElementById("resend-form");
+const resendDaysSelect = document.getElementById("resend-days");
+const resendCabinSelect = document.getElementById("resend-cabin");
+const resendSummary = document.getElementById("resend-summary");
+const resendNotice = document.getElementById("resend-notice");
+const resendLoading = document.getElementById("resend-loading");
+const resendList = document.getElementById("resend-list");
+
+// The portal names the operating airline; the bot searches by program. Only the
+// airlines a tab here can search get the button.
+const RESEND_PROGRAM_BY_AIRLINE = {
+  "American Airlines": "AA",
+  LATAM: "LATAM",
+  GOL: "SMILES",
+  "Qatar Airways": "QATAR",
+  "TAP Air Portugal": "tap-calendar",
+  Iberia: "IB",
+  "Air France": "AF",
+  KLM: "KLM",
+  "Etihad Airways": "EY",
+  "British Airways": "BA",
+  "Cathay Pacific": "CX",
+  Qantas: "QF",
+};
+const AA_CABIN_BY_PORTAL = { "Econômica": "economy", "Premium Economy": "premium", Executiva: "business", "Primeira Classe": "first" };
+const CABIN_CLASS_BY_PORTAL = { "Econômica": "cabin-economy", "Premium Economy": "cabin-premium", Executiva: "cabin-business", "Primeira Classe": "cabin-first" };
+const RESEND_GROUPS = [
+  ["Especiais", (entry) => entry.cabin === "Executiva" || entry.cabin === "Primeira Classe"],
+  ["Econômicas", (entry) => entry.cabin !== "Executiva" && entry.cabin !== "Primeira Classe"],
+];
+let resendData = null;
+let resendRequest = 0;
+
+const calendarDate = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+
+function createResendItem(entry) {
+  const row = document.createElement("div");
+  row.className = "history-item resend-item";
+
+  const main = document.createElement("div");
+  main.className = "history-item-main";
+  const airline = document.createElement("span");
+  airline.className = "resend-airline";
+  airline.textContent = entry.airline;
+  const route = document.createElement("span");
+  route.className = "history-item-route";
+  appendRoute(route, entry.origin, entry.destination, entry.roundTrip);
+  main.append(route, airline);
+
+  const cabin = document.createElement("div");
+  cabin.className = "history-item-cabins";
+  const cabinTag = document.createElement("span");
+  cabinTag.className = `history-item-cabin ${CABIN_CLASS_BY_PORTAL[entry.cabin] || ""}`;
+  cabinTag.textContent = entry.cabin;
+  cabin.appendChild(cabinTag);
+
+  const facts = document.createElement("div");
+  facts.className = "resend-facts";
+  setFacts(facts, [
+    entry.lastSentAt
+      ? { text: `enviado ${formatRelativeTime(Date.parse(entry.lastSentAt))} (${calendarDate(entry.lastSentAt)})`, className: "resend-last-sent" }
+      : { text: "sem envio registrado", className: "resend-last-sent" },
+    entry.lastPortalSearchAt ? `portal buscou em ${calendarDate(entry.lastPortalSearchAt)}` : "portal nunca buscou",
+    entry.lastBotSearchAt && `bot buscou ${formatRelativeTime(Date.parse(entry.lastBotSearchAt))}`,
+    entry.routeIds.length > 1 && `${entry.routeIds.length} cadastros iguais no portal`,
+  ]);
+
+  const actions = document.createElement("div");
+  actions.className = "history-item-actions resend-actions";
+  const program = RESEND_PROGRAM_BY_AIRLINE[entry.airline];
+  if (program) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    setIconLabel(button, "repeat", "Buscar de novo");
+    button.setAttribute("aria-label", `Buscar de novo ${entry.origin} para ${entry.destination}, ${entry.airline}, ${entry.cabin}`);
+    button.addEventListener("click", () =>
+      repeatSearch({
+        program,
+        origin: entry.origin,
+        destination: entry.destination,
+        roundTrip: entry.roundTrip,
+        cabin: AA_CABIN_BY_PORTAL[entry.cabin],
+        passengers: 1,
+      }),
+    );
+    actions.appendChild(button);
+  } else {
+    const none = document.createElement("span");
+    none.className = "resend-no-tab";
+    none.textContent = "Sem aba no bot";
+    none.title = `O bot não tem busca para ${entry.airline}. Busque no portal ou no AwardTool.`;
+    actions.appendChild(none);
+  }
+
+  row.append(main, cabin, facts, actions);
+  return row;
+}
+
+function resendSection(title, entries, subtitle) {
+  const section = document.createElement("section");
+  section.className = "day-group";
+  const header = document.createElement("div");
+  header.className = "day-header";
+  const label = document.createElement("h2");
+  label.className = "day-label queue-group-title";
+  label.textContent = title;
+  const count = document.createElement("span");
+  count.className = "day-subtitle";
+  count.textContent = subtitle ?? plural(entries.length, "trecho", "trechos");
+  header.append(label, count);
+  section.appendChild(header);
+  for (const entry of entries) section.appendChild(createResendItem(entry));
+  return section;
+}
+
+function drawResend() {
+  resendList.replaceChildren();
+  if (!resendData) return;
+  const cabin = resendCabinSelect.value;
+  const byCabin = (entry) => !cabin || entry.cabin === cabin;
+  const stale = resendData.stale.filter(byCabin);
+  const never = resendData.neverSent.filter(byCabin);
+
+  setFacts(resendSummary, [
+    plural(stale.length, `trecho sem envio há mais de ${resendData.days} dias`, `trechos sem envio há mais de ${resendData.days} dias`),
+    !cabin && `${resendData.sentRecently} enviados nesse período`,
+    plural(never.length, "sem envio registrado", "sem envio registrado"),
+    resendData.logStartsAt && `histórico de envios desde ${new Date(resendData.logStartsAt).toLocaleDateString("pt-BR")}`,
+  ]);
+  resendSummary.hidden = false;
+
+  for (const [title, belongs] of RESEND_GROUPS) {
+    const entries = stale.filter(belongs);
+    if (entries.length > 0) resendList.appendChild(resendSection(title, entries));
+  }
+  if (stale.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "history-empty";
+    empty.textContent = `Todo trecho com envio registrado saiu nos últimos ${resendData.days} dias.`;
+    resendList.appendChild(empty);
+  }
+  if (never.length > 0) {
+    // Folded: hundreds of rows, and some may have gone out before the log began.
+    const details = document.createElement("details");
+    details.className = "resend-never";
+    const summary = document.createElement("summary");
+    summary.textContent = `Sem envio registrado (${never.length})`;
+    details.append(
+      summary,
+      resendSection("Sem envio registrado", never, "o histórico do portal pode não ter envios antigos"),
+    );
+    resendList.appendChild(details);
+  }
+}
+
+async function renderResend() {
+  const request = ++resendRequest;
+  clearNotice(resendNotice);
+  resendLoading.hidden = false;
+  try {
+    const response = await apiFetch(`/api/portal/resend?days=${encodeURIComponent(resendDaysSelect.value)}`);
+    const body = await response.json().catch(() => null);
+    if (request !== resendRequest) return;
+    if (!response.ok || !body) throw new Error(body?.error || `O servidor respondeu ${response.status} ao ler o portal.`);
+    resendData = body;
+    drawResend();
+  } catch (err) {
+    if (request !== resendRequest) return;
+    resendData = null;
+    resendSummary.hidden = true;
+    resendList.replaceChildren();
+    showNotice(resendNotice, err.message);
+  } finally {
+    if (request === resendRequest) resendLoading.hidden = true;
+  }
+}
+
+resendForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  renderResend();
+});
+resendDaysSelect.addEventListener("change", renderResend);
+resendCabinSelect.addEventListener("change", drawResend);
 
 // Runs last: every source's functions and form elements must already exist.
 const tabFromUrl = location.hash.slice(1);

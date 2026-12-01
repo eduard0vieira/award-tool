@@ -1957,6 +1957,50 @@ input[type="number"] {
   color: var(--ink-soft);
 }
 
+/* Reenvios: the history's rows, one per portal route, with how long since it went out. */
+.resend-airline {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.resend-facts {
+  flex: 1 1 280px;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.resend-last-sent {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.resend-actions {
+  min-width: 150px;
+}
+
+@media (max-width: 560px) {
+  .resend-actions {
+    justify-content: flex-start;
+  }
+}
+
+.resend-no-tab {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.resend-never > summary {
+  padding: var(--e2) 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resend-never > .day-group {
+  margin-top: var(--e2);
+}
+
 /* Queue: the history's rows, with the item's own label in place of the route. */
 .queue-schedule {
   display: flex;

@@ -49,6 +49,7 @@
       <button type="button" role="tab" id="tab-iberia" aria-controls="panel-iberia" aria-selected="false" tabindex="-1" class="tab-button" data-tab="iberia" disabled title="Em breve">Iberia <span class="tab-soon">Em breve</span></button>
       <button type="button" role="tab" id="tab-queue" aria-controls="panel-queue" aria-selected="false" tabindex="-1" class="tab-button" data-tab="queue">Fila <span class="tab-count" id="queue-count" hidden></span></button>
       <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" class="tab-button" data-tab="history">Histórico</button>
+      <button type="button" role="tab" id="tab-resend" aria-controls="panel-resend" aria-selected="false" tabindex="-1" class="tab-button" data-tab="resend">Reenvios</button>
     </div>
 
     <!-- Every source has its own form and queue; switching tabs only toggles
@@ -574,6 +575,38 @@
       <p id="history-notice" class="notice" hidden></p>
       <p id="history-empty" class="history-empty" hidden>Nenhum trecho pesquisado ainda. As buscas de todo mundo, feitas nas abas de cada programa, aparecem aqui.</p>
       <div id="history-list" class="history-list"></div>
+    </section>
+
+    <section id="panel-resend" class="panel" role="tabpanel" aria-labelledby="tab-resend" tabindex="-1" hidden>
+      <form id="resend-form">
+        <div class="field">
+          <label for="resend-days">Sem envio há mais de</label>
+          <select id="resend-days" name="days">
+            <option value="3">3 dias</option>
+            <option value="5">5 dias</option>
+            <option value="7" selected>7 dias</option>
+            <option value="10">10 dias</option>
+            <option value="14">14 dias</option>
+            <option value="30">30 dias</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="resend-cabin">Cabine</label>
+          <select id="resend-cabin" name="cabin">
+            <option value="">Todas</option>
+            <option>Executiva</option>
+            <option>Primeira Classe</option>
+            <option>Premium Economy</option>
+            <option>Econômica</option>
+          </select>
+        </div>
+        <button type="submit">Atualizar</button>
+        <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. O que foi para o WhatsApp sem passar por um dos dois não conta. <strong>Buscar de novo</strong> abre a aba do programa com o trecho preenchido, para o alerta sair com as datas de hoje.</p>
+      </form>
+      <p id="resend-summary" class="history-summary" hidden></p>
+      <p id="resend-notice" class="notice" hidden></p>
+      <p id="resend-loading" class="history-empty" hidden>Lendo o portal de alertas…</p>
+      <div id="resend-list" class="history-list"></div>
     </section>
   </main>
 
