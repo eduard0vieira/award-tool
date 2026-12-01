@@ -1080,6 +1080,32 @@ function appendRoute(target, origin, destination, roundTrip) {
   }
 }
 
+// One ⇄ button between Origem and Destino in every form that has the pair.
+// Events go out as if typed, so whatever listens to the fields (airport lists,
+// validation) sees the swap.
+function addRouteSwapButtons() {
+  for (const origin of document.querySelectorAll('input[id$="-origin"]')) {
+    const destination = document.getElementById(origin.id.replace(/-origin$/, "-destination"));
+    const originField = origin.closest(".field");
+    if (!destination || !originField) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button swap-route-button";
+    button.title = "Inverter origem e destino";
+    button.setAttribute("aria-label", "Inverter origem e destino");
+    button.innerHTML = ICONS.roundTrip;
+    button.addEventListener("click", () => {
+      [origin.value, destination.value] = [destination.value, origin.value];
+      for (const input of [origin, destination]) {
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    originField.after(button);
+  }
+}
+addRouteSwapButtons();
+
 function setIconLabel(element, iconName, text) {
   element.innerHTML = ICONS[iconName];
   element.append(text);

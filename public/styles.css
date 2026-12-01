@@ -183,6 +183,23 @@
     stroke 300ms ease-in-out !important;
 }
 
+/* Sits on the inputs' line: the fields beside it have a label above. */
+.action-button.swap-route-button {
+  align-self: flex-start;
+  width: var(--control-height);
+  margin-top: calc(var(--text-sm) * 1.5 + var(--e1));
+  margin-inline: calc(var(--e2) * -1);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.action-button.swap-route-button:hover:not(:disabled) {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
 .action-button.theme-button {
   width: 32px;
   padding: 0;
