@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { SessionPool } from "../../core/session-pool.ts";
-import { JobStore } from "./job-store.service.ts";
-
-// Reported as an error with its own text because the front already knows how
-// to close a card on error; the text makes clear nothing failed.
-export const CANCELLED = "Busca cancelada.";
+import { CANCELLED, JobStore } from "./job-store.service.ts";
 
 @Injectable()
 export class JobRunner {
@@ -18,6 +14,9 @@ export class JobRunner {
       const { session, index } = await pool.acquire();
       slot = index;
       if (job.cancelled) return this.jobs.fail(jobId, CANCELLED);
+      // Stop closes this search's window: the scrapers only check for a stop
+      // between months, and a LATAM confirmation would otherwise run to the end.
+      job.abort = () => void pool.discard(index);
       this.jobs.markRunning(jobId);
       await work(session);
     } catch (err) {
@@ -29,6 +28,7 @@ export class JobRunner {
         browserClosed ? "A janela do navegador foi fechada durante a busca. Tente buscar de novo." : message,
       );
     } finally {
+      job.abort = undefined;
       if (slot !== null) pool.release(slot);
       this.jobs.close(jobId);
     }

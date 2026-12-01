@@ -14,6 +14,8 @@ export type Job = {
   question?: Question | undefined;
   answer?: ((proceed: boolean) => void) | undefined;
   cancelled?: boolean;
+  // Closes the browser window this search is using, so stop is immediate.
+  abort?: (() => void) | undefined;
   error?: string;
   result?: JobEvent;
   events: Subject<JobEvent>;

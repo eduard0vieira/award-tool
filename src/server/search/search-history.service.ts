@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, type OnModuleInit } from "@nestjs/common";
 import { config } from "../config.ts";
 import { PrismaService } from "../db/prisma.service.ts";
-import { CANCELLED } from "../jobs/job-runner.service.ts";
+import { CANCELLED } from "../jobs/job-store.service.ts";
 import { JobStore } from "../jobs/job-store.service.ts";
 import type { JobEvent } from "../jobs/job.types.ts";
 import { SearchFeed } from "./search-feed.service.ts";

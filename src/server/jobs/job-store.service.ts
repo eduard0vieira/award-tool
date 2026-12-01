@@ -4,6 +4,14 @@ import { concat, defer, from, map, Subject, type Observable } from "rxjs";
 import { config } from "../config.ts";
 import type { Job, JobCallbacks, JobEvent } from "./job.types.ts";
 
+// Reported as an error with its own text because the front already knows how
+// to close a card on error; the text makes clear nothing failed.
+export const CANCELLED = "Busca cancelada.";
+
+function ended(job: Job): boolean {
+  return job.status === "done" || job.status === "error";
+}
+
 @Injectable()
 export class JobStore {
   private readonly jobs = new Map<string, Job>();
@@ -71,8 +79,11 @@ export class JobStore {
     this.get(jobId).flights = flights;
   }
 
+  // A search stopped by the person already ended as cancelled; whatever its
+  // work reports while winding down must not turn it into a result.
   complete(jobId: string, result: Record<string, unknown>) {
     const job = this.get(jobId);
+    if (ended(job)) return;
     job.status = "done";
     job.endedAt = Date.now();
     job.result = { type: "done", ...result };
@@ -81,6 +92,7 @@ export class JobStore {
 
   fail(jobId: string, message: string) {
     const job = this.get(jobId);
+    if (ended(job)) return;
     job.status = "error";
     job.endedAt = Date.now();
     job.error = message;
@@ -93,10 +105,12 @@ export class JobStore {
 
   cancel(jobId: string) {
     const job = this.get(jobId);
-    if (job.status === "done" || job.status === "error") throw new ConflictException("Essa busca já terminou.");
+    if (ended(job)) throw new ConflictException("Essa busca já terminou.");
     job.cancelled = true;
     // Waiting on an open question would hold a browser slot for nothing.
     job.answer?.(false);
+    this.fail(jobId, CANCELLED);
+    job.abort?.();
   }
 
   answer(jobId: string, questionId: string | undefined, proceed: boolean) {

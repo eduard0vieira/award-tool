@@ -33,9 +33,12 @@ class FakeSource implements SearchSource<FakeSearchDto> {
     size: 1,
     createSession: async () => ({}),
     isAlive: () => true,
-    closeSession: async () => {},
+    closeSession: async () => {
+      this.closedSessions++;
+    },
     idleMinutes: 0,
   });
+  closedSessions = 0;
   release: () => void = () => {};
   starts = 0;
 
@@ -201,14 +204,20 @@ describe("server without auth", () => {
     await nextEvent(events, "done");
   });
 
-  test("cancelling a running search ends it with the cancel message", async () => {
+  test("cancelling a running search ends it at once and closes its window", async () => {
     const { body } = await post(`${url}/api/searches`, { source: "fake", origin: "GRU", destination: "MIA" });
     const events = readEvents(`${url}/api/searches/${body.jobId}/events`);
     await nextEvent(events, "progress");
+    const closedBefore = fake.closedSessions;
     assert.equal((await post(`${url}/api/searches/${body.jobId}/cancel`)).status, 200);
-    fake.release();
     const error = await nextEvent(events, "error");
     assert.equal(error.message, "Busca cancelada.");
+    assert.equal(fake.closedSessions, closedBefore + 1);
+
+    fake.release();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const state = await fetch(`${url}/api/searches/${body.jobId}/state`).then((response) => response.json());
+    assert.equal(state.status, "error");
   });
 
   test("rejects invalid requests with a Portuguese message in `error`", async () => {

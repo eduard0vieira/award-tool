@@ -57,6 +57,22 @@ export class SessionPool<S> {
     this.waiting.shift()?.();
   }
 
+  // Closes a busy slot's session while its search is still using it, and leaves
+  // the slot to open a fresh one on its next search. The slot stays busy until
+  // the search that held it releases it.
+  async discard(index: number) {
+    const slot = this.slots[index]!;
+    const closing = slot.session;
+    slot.session = null;
+    const session = await closing?.catch(() => null);
+    if (!session) return;
+    try {
+      await this.options.closeSession(session);
+    } catch (err) {
+      console.error(`[${this.options.label}] falha ao fechar a sessão do slot ${index} ao parar a busca:`, err);
+    }
+  }
+
   private async sessionOf(index: number): Promise<S> {
     const slot = this.slots[index]!;
     if (slot.session) {

@@ -949,8 +949,8 @@ function createJobCard(queueEl, { program, detail, origin, destination, roundTri
   };
   card.minimizeButton.addEventListener("click", () => card.setMinimized(!card.minimized));
 
-  // Stop exists for the wrong click: the search leaves the queue before spending
-  // a query, or ends at the next safe point if already running.
+  // Stop ends the search at once: the server closes the card and the browser
+  // window that search was using, and only that one.
   card.stopButton.addEventListener("click", async () => {
     const jobId = root.dataset.jobId;
     card.stopButton.disabled = true;
