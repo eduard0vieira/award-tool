@@ -21,6 +21,7 @@ Each source has its own tab in the front:
 | **LATAM** | latamairlines.com | browser session | calendar endpoint (cash) + real search (miles) |
 | **Smiles** | smiles.com.br (GOL) | browser session | the site's own search API, one day per request |
 | **Iberia** | iberia.com, Avios | yes | monthly calendar + optional flight detail |
+| **Seats Aero** | aggregator, 28 programs, official Partner API | API key | `/partnerapi/search`, direct flights, a year per leg; no browser. See "Seats Aero" below |
 
 Every source has the same output: `min`, `max` and the list of dates grouped by
 month, `Ago 2026: 07 (9), 25 (3)` (on SeatSpy the number in parentheses is the
@@ -76,6 +77,7 @@ src/
     latam/latam.scraper.ts     LATAM (calendar in R$ + confirmation in miles)
     smiles/smiles.scraper.ts   Smiles/GOL
     iberia/iberia.scraper.ts   Iberia (Avios)
+    seatsaero/                 Seats Aero Partner API: reader, report, programs and airline map
   core/                      what every source uses
     common.ts                  rate limiter, date formatting, types
     chrome-session.ts          one Chrome per process (CDP or its own profile)
@@ -329,6 +331,7 @@ SMILES_MAX_INTERVAL_MS                            # slowest Smiles pace after re
 AA_CHROME_PROFILE, AA_CDP_PORT                    # the bot Chrome's profile/port
 PORTAL_SUPABASE_URL, PORTAL_SUPABASE_KEY          # the alert portal's Supabase (Reenvios)
 PORTAL_EMAIL, PORTAL_PASSWORD                     # a person's portal login, typed by that person
+SEATS_AERO_API_KEY                                # Seats Aero Partner API (shared quota with the portal)
 ```
 
 ## Alert portal: Reenvios
@@ -392,6 +395,32 @@ What bit while building it:
 - **`programas[].miles` is text in most rows and a number in old ones**, and
   can be empty. Programs are shown and filtered, never ranked by miles: the
   units differ (milhas, pontos, Avios).
+
+## Seats Aero
+
+The tab for the airlines no other tab searches. One job per direction, like
+Qatar, so the queue (its own `seatsaero` lane), the history pairs and the live
+feed treat it like the rest. Each leg is one `/search` call: origin,
+destination, cabin, the checked programs, direct flights only, a year ahead.
+The "session" in its pool is just an `AbortController`, so stopping cancels the
+call in flight.
+
+- **Programs and airlines** live in `src/scrapers/seatsaero/seatsaero-programs.ts`
+  and reach the front through `GET /api/seatsaero/options`. Choosing the
+  operating airline checks its programs (the portal's `CARRIER_TO_SOURCES`, plus
+  the airline's own program where the API serves it: azul, iberia, jal, latam,
+  saudia, singapore, turkish) and keeps only the dates that airline flies
+  (`JDirectAirlines` and its siblings).
+- **Results are one section per program**, each with its own price, and one
+  alert button per program; the alert names the program and takes the airline
+  from the dates' operating carrier, as with Smiles.
+- **What a result leaves out is said, not hidden**: days whose data is older
+  than the age limit (48 h by default), days of another airline, days over the
+  ceiling. Each count shows as a notice on the card.
+- **Zero seats or zero miles on an available day are unknown**, shown without a
+  number, never as 0.
+- **Reenvios** gives "Buscar no Seats Aero" to every route whose airline has no
+  tab but is in the airline map; it fills the tab, it does not search.
 
 ## Seats Aero: recon (2026-12-01)
 
