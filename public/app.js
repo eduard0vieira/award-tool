@@ -2212,6 +2212,8 @@ function ceilingInMiles(input) {
 function showFailure(card, err) {
   card.setStatus("Erro", "status-error");
   showNotice(card.noticeEl, err.message || "Erro inesperado.");
+  // A round trip whose return failed keeps the outbound it already found on screen.
+  if (card.resultEl.childElementCount > 0) card.resultEl.hidden = card.minimized;
 }
 
 function showPartialNotices(card, notices) {
