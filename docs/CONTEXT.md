@@ -363,6 +363,36 @@ What bit while building it:
   Queueing would mean picking ceilings and periods for the person. Airlines no
   tab searches (Azul, JAL, Lufthansa…) get "Sem aba no bot".
 
+**Is it worth resending?** Each entry carries a verdict on its dates
+(`src/server/portal/route-dates.ts`), and the tab filters by it, by airline,
+program and airport:
+
+- **Pronto**: every leg with dates still has one ahead, and the Seats Aero
+  worker (`last_search_at`, written whenever it refreshes the route's dates)
+  ran in the last 7 days.
+- **Conferir**: dates ahead, but that search is older or never ran, or one leg's
+  dates all passed. Search again before sending.
+- **Vencido**: every date already passed. **Sem datas**: nothing typed.
+- **Ilegível**: a date line the reader cannot take, shown with the line itself
+  so someone fixes it in the portal.
+
+What bit while building it:
+
+- **Most dates are old.** On 2026-12-01, of 693 active routes: 108 ready,
+  411 to check (314 never searched by the worker), 88 expired, 76 with no dates,
+  10 unreadable. Resending as is would put departed flights in the group.
+- **The reader follows the portal's `parseDates`** (vcc-alertas-portal,
+  `src/aiParser.js`): 📆 prefixes, `MAR/27`, English months, `07 (4+)`,
+  `12 (?)`, days split by spaces. Where the portal silently drops a line it
+  cannot read, the bot reports it: the dropped line could be the only date
+  ahead. Off-peak and partner texts (`*_offpeak`, `*_parceira`) count too.
+- **"Today" is São Paulo's**, and a date for today no longer counts.
+- **The bot's own search of the pair never makes a route ready**: it matches
+  only the airports, so a LATAM search would vouch for a Qatar route.
+- **`programas[].miles` is text in most rows and a number in old ones**, and
+  can be empty. Programs are shown and filtered, never ranked by miles: the
+  units differ (milhas, pontos, Avios).
+
 ## AA: calendar code 309
 
 `POST /booking/api/search/calendar` answers **HTTP 200 with `error: "309"` and
