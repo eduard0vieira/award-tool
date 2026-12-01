@@ -149,18 +149,18 @@ describe("search queue", () => {
     );
   });
 
-  test("runs one item at a time per browser, and others side by side", async () => {
+  test("runs one item at a time per program, and the programs side by side", async () => {
     const first = (await enqueue(roundTrip("smiles", "GRU", "MIA"))).body;
-    const second = (await enqueue({ ...roundTrip("aa", "GIG", "JFK"), legs: [{ origin: "GIG", destination: "JFK" }] })).body;
-    const third = (await enqueue({ ...roundTrip("tap-calendar", "REC", "LIS"), legs: [{ origin: "REC", destination: "LIS" }] })).body;
+    const second = (await enqueue({ ...roundTrip("smiles", "GIG", "LIS"), legs: [{ origin: "GIG", destination: "LIS" }] })).body;
+    const third = (await enqueue({ ...roundTrip("aa", "GIG", "JFK"), legs: [{ origin: "GIG", destination: "JFK" }] })).body;
     const fourth = (await enqueue({ ...roundTrip("seatspy", "GRU", "LHR"), legs: [{ origin: "GRU", destination: "LHR" }] })).body;
     const running = queue.runDue();
     await settle();
-    // AA shares the real Chrome with Smiles; the AwardTool calendar and SeatSpy do not.
+    assert.equal(await statusOf(first.id), "running");
     assert.equal(await statusOf(second.id), "waiting");
     assert.equal(await statusOf(third.id), "running");
     assert.equal(await statusOf(fourth.id), "running");
-    await fakes["tap-calendar"]!.finish("REC");
+    await fakes.aa!.finish("GIG");
     await fakes.seatspy!.finish("GRU");
     await fakes.smiles!.finish("GRU");
     await fakes.smiles!.finish("MIA");
@@ -168,12 +168,12 @@ describe("search queue", () => {
     assert.equal(await statusOf(first.id), "done");
     assert.equal(await statusOf(second.id), "waiting");
     const next = queue.runDue();
-    await fakes.aa!.finish("GIG");
+    await fakes.smiles!.finish("GIG");
     await next;
     assert.equal(await statusOf(second.id), "done");
   });
 
-  test("waits for a search started from a tab on the same browser, then runs", async () => {
+  test("waits for a search started from the program's tab, then runs", async () => {
     const live = await fetch(`${url}/api/searches`, {
       method: "POST",
       headers: { "Content-Type": "application/json", cookie },

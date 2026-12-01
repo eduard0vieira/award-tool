@@ -8,21 +8,21 @@ import { SearchFeed } from "../search/search-feed.service.ts";
 import { SearchService } from "../search/search.service.ts";
 import { QueueItemDto } from "./queue-item.dto.ts";
 
-// One queued card at a time per browser: the AwardTool searches share one session
-// pool and rate limiter, and AA, LATAM and Smiles share the real Chrome whose IP
-// Akamai and Smiles watch. The TAP live search is left out: AwardTool dropped TAP
-// from it, so it ends in empty windows and stops to ask a question nobody
-// answers at night.
+// One queue per program, all side by side: each runs one item at a time, which
+// keeps it within the program's own session pool and rate limiter, like a
+// search from its tab. The LATAM tab's three modes are one program. The TAP live
+// search is left out: AwardTool dropped TAP from it, so it ends in empty windows
+// and stops to ask a question nobody answers at night.
 const LANES: Record<string, string> = {
   "tap-calendar": "awardtool",
   "tap-showcase": "awardtool",
   seatspy: "seatspy",
-  smiles: "chrome",
-  aa: "chrome",
-  latam: "chrome",
-  "latam-pairs": "chrome",
-  "google-latam": "chrome",
-  qatar: "chrome",
+  smiles: "smiles",
+  aa: "aa",
+  latam: "latam",
+  "latam-pairs": "latam",
+  "google-latam": "latam",
+  qatar: "qatar",
 };
 
 const TICK_MS = 15_000;
@@ -157,7 +157,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     await Promise.all(running);
   }
 
-  // A search someone started from a tab holds the same browser the queue would use.
+  // A search someone started from the program's tab goes first, as it always did.
   private liveSearchHolds(lane: string) {
     const sources = Object.keys(LANES).filter((source) => LANES[source] === lane);
     const lastUse = this.jobs.lastUse(sources, this.queueJobs);
