@@ -324,7 +324,11 @@ async function submitLogin(form: Page | Frame): Promise<boolean> {
   ]) {
     const button = form.locator(selector).first();
     if (!(await button.isVisible().catch(() => false))) continue;
-    await button.click({ timeout: 10_000 }).catch(() => {});
+    // A click that never lands (the cookie notice's dark layer took it on
+    // 2026-12-03) used to pass as a submitted login and end in a 5 min wait.
+    await button.click({ timeout: 10_000 }).catch((err: Error) => {
+      throw new Error(`O clique em "Fazer login" não chegou ao botão: ${err.message.split("\n")[0]}`);
+    });
     return true;
   }
   return false;
