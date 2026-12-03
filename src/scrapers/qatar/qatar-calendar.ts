@@ -1,4 +1,4 @@
-import { formatDatesByMonth, type ReportSection } from "../../core/common.ts";
+import { formatDatesByMonth, type FormattedDay, type ReportSection } from "../../core/common.ts";
 
 export type QatarCabin = "ECONOMY";
 
@@ -85,16 +85,38 @@ export function qatarCalendarLink(route: QatarRoute, date: string): string {
   return `https://www.qatarairways.com/app/booking/award-calendar?${query}`;
 }
 
-// The ceiling is in absolute Avios (70000); pricier days are left out.
-export function buildQatarReport(days: QatarDay[], ceilingAvios: number | null, route?: QatarRoute): ReportSection {
-  const accepted = days.filter((day) => ceilingAvios == null || day.avios <= ceilingAvios);
+const BAND_NAMES: Record<Exclude<QatarFareBand, null>, string> = {
+  offpeak: "Off-peak",
+  flexi: "Flexi",
+  privilege_pick: "Privilege Pick",
+};
+
+// The site's name for each band; the unflagged middle one is what the agency calls peak.
+function bandName(band: QatarFareBand): string {
+  return band ? BAND_NAMES[band] : "Peak";
+}
+
+// With a ceiling (absolute Avios, 70000) the days over it are left out. Without
+// one only Flexi is: the two cheaper bands, off-peak and peak, are what goes in
+// an alert, and Flexi is about double (GRU→NRT: 50K, 60K and 100K).
+export type QatarReport = Omit<ReportSection, "days"> & { days: (FormattedDay & { hint: string })[]; emptyReason?: string };
+
+export function buildQatarReport(days: QatarDay[], ceilingAvios: number | null, route?: QatarRoute): QatarReport {
+  const accepted = days.filter((day) => (ceilingAvios == null ? day.band !== "flexi" : day.avios <= ceilingAvios));
   if (accepted.length === 0) {
+    const flexi = days.filter((day) => day.band === "flexi");
+    if (ceilingAvios == null && flexi.length > 0) {
+      const lowest = Math.min(...flexi.map((day) => day.avios)) / 1000;
+      const reason = `Só tem a tarifa Flexi nesse período, a partir de ${lowest}K. Preencha o teto para ver essas datas.`;
+      return { min: null, max: null, days: [], text: reason, emptyReason: reason };
+    }
     return { min: null, max: null, days: [], text: "Nenhuma disponibilidade encontrada nesse período." };
   }
 
   const formattedDays = accepted.map((day) => ({
     date: day.date,
     valueK: Math.round(day.avios / 10) / 100,
+    hint: bandName(day.band),
     ...(route ? { link: qatarCalendarLink(route, day.date) } : {}),
   }));
   const values = formattedDays.map((day) => day.valueK);

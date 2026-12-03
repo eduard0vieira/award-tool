@@ -51,6 +51,21 @@ describe("Qatar award calendar", () => {
     assert.match(report.days[0]!.link!, /fromStation=GRU&toStation=NRT&departing=2026-12-01/);
   });
 
+  test("without a ceiling it keeps off-peak and peak and leaves Flexi out", () => {
+    const report = buildQatarReport(readCalendar(august, "ECONOMY"), null, route);
+
+    assert.deepEqual([...new Set(report.days.map((day) => `${day.hint} ${day.valueK}K`))].sort(), ["Off-peak 50K", "Peak 60K"]);
+    assert.equal(report.days.length, 24);
+  });
+
+  test("without a ceiling a month of only Flexi says so instead of no availability", () => {
+    const onlyFlexi = readCalendar(december, "ECONOMY").filter((day) => day.band === "flexi");
+    const report = buildQatarReport(onlyFlexi, null);
+
+    assert.deepEqual(report.days, []);
+    assert.match(report.emptyReason!, /Só tem a tarifa Flexi.*100K/);
+  });
+
   test("with nothing under the ceiling the report says so", () => {
     assert.deepEqual(buildQatarReport(readCalendar(december, "ECONOMY"), 40000).days, []);
   });
