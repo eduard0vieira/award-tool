@@ -3242,8 +3242,11 @@ function iberiaCheckButton(airline, result, entry, estimate) {
   button.type = "button";
   button.className = "partner-check-button";
   button.textContent = `Conferir na Iberia (${plural(result.checkDates.length, "data", "datas")})`;
-  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia; só funciona com o Chrome do bot já logado na Iberia, porque a Iberia recusa o login automático.`;
+  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia com o Chrome do bot.`;
   const status = document.createElement("span");
+  const verdict = document.createElement("span");
+  verdict.className = "partner-check-verdict";
+  verdict.hidden = true;
   button.addEventListener("click", async () => {
     button.disabled = true;
     status.textContent = " Conferindo na Iberia, pode levar alguns minutos…";
@@ -3262,14 +3265,23 @@ function iberiaCheckButton(airline, result, entry, estimate) {
         return `${when}: ${plural(day.matching, "voo", "voos")} da ${airline}${day.seats ? `, até ${plural(day.seats, "assento", "assentos")}` : ""}`;
       });
       const confirmed = body.days.some((day) => day.matching > 0);
-      if (confirmed && result.searchMinK != null) entry.fill(result.searchMinK, result.searchMaxK);
-      status.textContent = ` ${lines.join(" · ")}. ${confirmed ? "Preenchido com o valor da Qatar." : "Não preenchi."}`;
+      const filled = confirmed && result.searchMinK != null;
+      if (filled) entry.fill(result.searchMinK, result.searchMaxK);
+      status.textContent = ` ${lines.join(" · ")}.`;
+      verdict.hidden = false;
+      verdict.classList.toggle("is-ok", confirmed);
+      verdict.textContent = confirmed
+        ? `✓ Deu certo: a Iberia vende esse trecho com voo da ${airline}. Pode incluir no alerta${filled ? `: já marquei "no alerta" com o valor da busca.` : "; preencha o valor."}`
+        : `A Iberia não mostrou voo da ${airline} nessas datas. Não preenchi; melhor deixar a Iberia fora do alerta.`;
     } catch (err) {
-      status.textContent = ` A conferência falhou: ${err.message}`;
+      status.textContent = "";
+      verdict.hidden = false;
+      verdict.classList.remove("is-ok");
+      verdict.textContent = `A conferência na Iberia falhou: ${err.message}`;
       button.disabled = false;
     }
   });
-  wrap.append(button, status);
+  wrap.append(button, status, verdict);
   return wrap;
 }
 

@@ -2908,3 +2908,14 @@ input[type="number"] {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--e1) var(--e4);
 }
+
+.partner-check-verdict {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--warning-line);
+}
+
+.partner-check-verdict.is-ok {
+  color: var(--ok);
+}
