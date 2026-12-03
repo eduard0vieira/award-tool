@@ -1125,6 +1125,28 @@ input[type="number"] {
   color: var(--ink);
 }
 
+.partner-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  margin-left: var(--e3);
+  font-size: var(--text-xs);
+}
+
+.partner-pick label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  cursor: pointer;
+}
+
+.partner-value-input {
+  width: 64px;
+  height: 24px;
+  padding: 0 var(--e1);
+  font-size: var(--text-xs);
+}
+
 .partner-check-button {
   margin-left: var(--e2);
   padding: 0;

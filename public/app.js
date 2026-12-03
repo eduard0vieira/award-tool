@@ -3027,6 +3027,8 @@ function showAlertButtons(card, source, origin, destination, options) {
           ...operatorsOf([outbound, inbound]),
           ...(option.tip && { tip: option.tip }),
         };
+        const partners = bar.partnersFor?.(option.cabinClass) ?? [];
+        if (partners.length > 0) request.programs = partners;
         showGeneratedAlert(card, await requestAlert(request), request);
         setAlertButtonState(button, buttonLabel, "done");
       } catch (err) {
@@ -3045,7 +3047,7 @@ function showAlertButtons(card, source, origin, destination, options) {
   // At the top, right under the header: generating the alert is what happens as
   // soon as the search ends, and at the bottom it sat behind months of results.
   card.root.querySelector(".job-header").after(bar);
-  showPartnerPrograms(bar, source, origin, destination, withData);
+  showPartnerPrograms(card, bar, source, origin, destination, withData);
   return bar;
 }
 
@@ -3053,7 +3055,7 @@ function showAlertButtons(card, source, origin, destination, options) {
 // the team already used on its routes (with the value, when the portal has this
 // very route) and the ones in its partner map. Inside the alert bar, so it goes
 // away with it.
-async function showPartnerPrograms(bar, source, origin, destination, options) {
+async function showPartnerPrograms(card, bar, source, origin, destination, options) {
   const holder = document.createElement("div");
   holder.className = "partner-programs";
   holder.hidden = true;
@@ -3062,7 +3064,7 @@ async function showPartnerPrograms(bar, source, origin, destination, options) {
     // The Seats Aero programs decide which partners get a "Conferir" button.
     await loadSeatsAeroOptions().catch((err) => console.debug("Programas do Seats Aero não carregaram:", err));
     const results = await Promise.all(options.map((option) => fetchPartnerPrograms(option.source ?? source, origin, destination, option)));
-    renderPartnerPrograms(holder, results.filter(Boolean));
+    renderPartnerPrograms(card, bar, holder, results.filter(Boolean));
   } catch (err) {
     holder.hidden = false;
     holder.textContent = `Programas parceiros indisponíveis: ${err.message}`;
@@ -3131,7 +3133,47 @@ function formatPortalMiles(miles, unit) {
   return value >= 1000 ? `${Math.round(value / 100) / 10}K ${unit}` : `${miles} ${unit}`;
 }
 
-function renderPartnerPrograms(holder, results) {
+// "no alerta" plus the value in K, per cabin: what the alert button sends as
+// the alert's other programs. The portal's value for this route comes filled in.
+function partnerPick(card, program, cabin, labelCabin, portalValue) {
+  const pick = document.createElement("span");
+  pick.className = "partner-pick";
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  label.append(checkbox, labelCabin ? `no alerta (${cabin})` : "no alerta");
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0.5";
+  input.step = "0.5";
+  input.placeholder = "K";
+  input.className = "partner-value-input";
+  input.setAttribute("aria-label", `Valor de ${program.name} em K ${program.unit}${labelCabin ? `, ${cabin}` : ""}`);
+  const value = Number(portalValue?.miles);
+  if (Number.isFinite(value) && value >= 1000) input.value = String(value / 1000);
+  const unit = document.createElement("span");
+  unit.textContent = `K ${program.unit}`;
+  const changed = () => card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
+  checkbox.addEventListener("change", changed);
+  input.addEventListener("input", () => {
+    if (input.value) checkbox.checked = true;
+    changed();
+  });
+  pick.append(label, input, unit);
+  return {
+    pick,
+    cabin,
+    read() {
+      if (!checkbox.checked) return null;
+      const k = parseFloat(input.value);
+      if (!(k > 0)) throw new Error(`Preencha o valor de ${program.name} (em K) para ele entrar no alerta.`);
+      return { name: program.name, miles: Math.round(k * 1000), unit: program.unit };
+    },
+  };
+}
+
+function renderPartnerPrograms(card, bar, holder, results) {
+  const picks = [];
   const byAirline = new Map();
   for (const result of results) {
     for (const { airline, programs } of result.airlines) {
@@ -3171,6 +3213,12 @@ function renderPartnerPrograms(holder, results) {
       const detail = document.createElement("span");
       detail.textContent = facts.join(" · ");
       item.append(name, detail);
+      for (const result of results) {
+        const portalValue = program.values.find((value) => value.cabin === result.cabin && !value.reversed) ?? program.values.find((value) => value.cabin === result.cabin);
+        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue);
+        picks.push(entry);
+        item.appendChild(entry.pick);
+      }
       const search = programSearch(program.name, results[0].cabin);
       if (search) {
         const check = document.createElement("button");
@@ -3185,9 +3233,18 @@ function renderPartnerPrograms(holder, results) {
     }
     holder.append(title, list);
   }
+  bar.partnersFor = (cabin) => {
+    const chosen = new Map();
+    for (const entry of picks.filter((candidate) => candidate.cabin === cabin)) {
+      const value = entry.read();
+      if (value) chosen.set(value.name, value);
+    }
+    return [...chosen.values()];
+  };
   const note = document.createElement("p");
   note.className = "partner-programs-note";
-  note.textContent = "Valores do portal, como foram digitados. O parceiro emite a companhia, mas pode não ter o mesmo assento: confira antes de anunciar.";
+  note.textContent =
+    "Valores do portal, como foram digitados. Marque \"no alerta\" para o programa sair no alerta com o valor ao lado. O parceiro emite a companhia, mas pode não ter o mesmo assento: confira antes de anunciar.";
   holder.appendChild(note);
   holder.hidden = false;
 }
