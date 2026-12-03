@@ -51,3 +51,29 @@ JWT), `session-id`, `x-assigneddeviceid`, `nbx_fs_api_key`, `qr-lang`,
 6 s between calls, ~13 calls per direction for a year. No logout or block was
 seen in about 120 calls over the afternoon. The person reports that Qatar logs
 out after some limit: not reached here, so not measured.
+
+## The same flights on Iberia and LATAM Pass (2026-12-03)
+
+Iberia, on iberia.com with a logged-in Iberia Club account, economy, one-way:
+
+| Date | Route | Privilege Club (bot) | Iberia |
+|---|---|---|---|
+| 2027-03-28 | GRU→DOH direct | 47.5K | 47,500 + US$114.35 |
+| 2027-04-28, 06-15, 07-25, 10-02, 10-31, 11-29 | GRU→DOH direct | 35K | 35,000 + US$114.35 |
+| 2027-05-20, 08-11, 09-01 | GRU→DOH direct | 47.5K | 47,500 + US$114.35 |
+| 2027-06-15 | GRU→BKK via DOH | 47.5K (off-peak) | 47,500 + US$176.20 |
+
+- 11 of 11 at the same Avios as the Privilege Club; only the taxes differ.
+  Every one came as the "Comfort Other Airlines" fare.
+- GRU→AKL is not sold by iberia.com: the search lands on the "não podemos
+  mostrar os voos" screen, and GRU→DOH opened fine right after, so it was not
+  the quota.
+- In the bot, a Privilege Club card fills Iberia Club with the search's lowest
+  value, unticked, as an estimate.
+
+LATAM Pass fixed chart, official page
+(latampass.latam.com/br/pt/regras-de-resgate), Brasil ↔ Oriente Médio since
+2026-11-23: economy 145,800, business 350,400 (it was 121,500 and 292,000).
+Blogs report that since 2025-08 Qatar only takes the fixed chart on flights to
+or from Brazil; the official page does not say so. The bot only suggests it on
+GRU ⇄ DOH.
