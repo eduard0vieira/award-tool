@@ -59,12 +59,12 @@ describe("portal route of an alert", () => {
   };
 
   test("lists the searched program first and the partners after it, as the portal stores them", () => {
-    const route = portalRoute({ ...request, partners: [{ name: "Iberia Club", miles: 35000, unit: "Avios" }] });
+    const route = portalRoute({ ...request, partners: [{ name: "Iberia Club", miles: 35000, milesMax: 47500, unit: "Avios" }] });
     assert.deepEqual(
       route.programas.map((program) => [program.name, program.miles, program.milesMax, program.unit]),
       [
         ["Qatar Privilege Club", "35000", "47500", "Avios"],
-        ["Iberia Club", "35000", "", "Avios"],
+        ["Iberia Club", "35000", "47500", "Avios"],
       ],
     );
   });

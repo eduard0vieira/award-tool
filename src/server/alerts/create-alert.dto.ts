@@ -33,6 +33,12 @@ export class PartnerValueDto {
   @IsPositive({ message: "O valor de cada programa em programs deve ser maior que zero." })
   miles!: number;
 
+  // The top of the range, when the program's dates do not all cost the same.
+  @IsOptional()
+  @IsNumber({}, { message: "O valor máximo de cada programa em programs deve ser um número de milhas ou Avios." })
+  @IsPositive({ message: "O valor máximo de cada programa em programs deve ser maior que zero." })
+  milesMax?: number;
+
   @IsIn(["Avios", "milhas", "pontos"], { message: "A unidade de cada programa em programs deve ser Avios, milhas ou pontos." })
   unit!: string;
 }
