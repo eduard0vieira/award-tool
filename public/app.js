@@ -3091,6 +3091,10 @@ async function fetchPartnerPrograms(source, origin, destination, option) {
     destination,
     roundTrip: hasDays(option.inbound),
     searchMinK: mins.length > 0 ? Math.min(...mins) : null,
+    searchMaxK: (() => {
+      const maxes = [option.outbound, option.inbound].filter(hasDays).map((section) => section.max).filter((value) => value != null);
+      return maxes.length > 0 ? Math.max(...maxes) : null;
+    })(),
     checkDates: cheapestDates(option.outbound, 3),
     airlines: body.airlines,
   };
@@ -3153,7 +3157,7 @@ function formatPortalMiles(miles, unit) {
 
 // "no alerta" plus the value in K, per cabin: what the alert button sends as
 // the alert's other programs. The portal's value for this route comes filled in.
-function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, searchMinK) {
+function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, searchMinK, searchMaxK) {
   const pick = document.createElement("span");
   pick.className = "partner-pick";
   const label = document.createElement("label");
@@ -3167,6 +3171,17 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   input.placeholder = "K";
   input.className = "partner-value-input";
   input.setAttribute("aria-label", `Valor de ${program.name} em K ${program.unit}${labelCabin ? `, ${cabin}` : ""}`);
+  // The top of the range: without it a partner would show only the off-peak
+  // value while the searched program shows "35k a 47,5k".
+  const maxInput = document.createElement("input");
+  maxInput.type = "number";
+  maxInput.min = "0.5";
+  maxInput.step = "0.5";
+  maxInput.placeholder = "máx.";
+  maxInput.className = "partner-value-input";
+  maxInput.setAttribute("aria-label", `Valor máximo de ${program.name} em K ${program.unit}, opcional`);
+  const until = document.createElement("span");
+  until.textContent = "a";
   const value = Number(portalValue?.miles);
   const unit = document.createElement("span");
   unit.textContent = `K ${program.unit}`;
@@ -3176,6 +3191,7 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
     const estimatedK = estimate.kind === "fixed" ? estimate.miles / 1000 : searchMinK;
     if (estimatedK != null) {
       input.value = String(estimatedK);
+      if (estimate.kind === "same_as_search" && searchMaxK != null && searchMaxK > estimatedK) maxInput.value = String(searchMaxK);
       unit.textContent += " (estimativa)";
       unit.title = estimate.note;
       unit.className = "partner-estimate";
@@ -3183,17 +3199,20 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   }
   const changed = () => card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
   checkbox.addEventListener("change", changed);
-  input.addEventListener("input", () => {
-    if (input.value) checkbox.checked = true;
-    changed();
-  });
-  pick.append(label, input, unit);
+  for (const field of [input, maxInput]) {
+    field.addEventListener("input", () => {
+      if (input.value) checkbox.checked = true;
+      changed();
+    });
+  }
+  pick.append(label, input, until, maxInput, unit);
   return {
     pick,
     cabin,
     name: program.name,
-    fill(k) {
+    fill(k, maxK = null) {
       input.value = String(k);
+      maxInput.value = maxK != null && maxK > k ? String(maxK) : "";
       checkbox.checked = true;
       changed();
     },
@@ -3201,7 +3220,9 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
       if (!checkbox.checked) return null;
       const k = parseFloat(input.value);
       if (!(k > 0)) throw new Error(`Preencha o valor de ${program.name} (em K) para ele entrar no alerta.`);
-      return { name: program.name, miles: Math.round(k * 1000), unit: program.unit };
+      const maxK = parseFloat(maxInput.value);
+      if (maxInput.value && !(maxK > k)) throw new Error(`O máximo de ${program.name} precisa ser maior que o mínimo, ou ficar vazio.`);
+      return { name: program.name, miles: Math.round(k * 1000), unit: program.unit, ...(maxK > k && { milesMax: Math.round(maxK * 1000) }) };
     },
   };
 }
@@ -3240,7 +3261,7 @@ function iberiaCheckButton(airline, result, entry, estimate) {
         return `${when}: ${plural(day.matching, "voo", "voos")} da ${airline}${day.seats ? `, até ${plural(day.seats, "assento", "assentos")}` : ""}`;
       });
       const confirmed = body.days.some((day) => day.matching > 0);
-      if (confirmed && result.searchMinK != null) entry.fill(result.searchMinK);
+      if (confirmed && result.searchMinK != null) entry.fill(result.searchMinK, result.searchMaxK);
       status.textContent = ` ${lines.join(" · ")}. ${confirmed ? "Preenchido com o valor da Qatar." : "Não preenchi."}`;
     } catch (err) {
       status.textContent = ` A conferência falhou: ${err.message}`;
@@ -3271,14 +3292,17 @@ async function fillFromSeatsAero(results, airline, names, seatsAeroIds, picks) {
       for (const value of body.values) {
         if (value.minK == null) continue;
         const known = lowest.get(value.name);
-        if (!known || value.minK < known.minK) lowest.set(value.name, value);
+        lowest.set(value.name, {
+          minK: Math.min(value.minK, known?.minK ?? Infinity),
+          maxK: Math.max(value.maxK ?? value.minK, known?.maxK ?? -Infinity),
+        });
       }
     }
     for (const name of names) {
       const found = lowest.get(name);
       const entry = picks.find((candidate) => candidate.cabin === result.cabin && candidate.name === name);
-      if (found && entry) entry.fill(found.minK);
-      lines.push(found ? `${name} ${found.minK}K` : `${name} sem vaga direta`);
+      if (found && entry) entry.fill(found.minK, found.maxK);
+      lines.push(found ? `${name} ${found.minK}K${found.maxK > found.minK ? ` a ${found.maxK}K` : ""}` : `${name} sem vaga direta`);
     }
   }
   return `${lines.join(" · ")}.${quota != null ? ` Restam ${quota} buscas hoje no Seats Aero.` : ""}`;
@@ -3329,7 +3353,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
       for (const result of results) {
         const portalValue = program.values.find((value) => value.cabin === result.cabin && !value.reversed) ?? program.values.find((value) => value.cabin === result.cabin);
         const estimate = program.estimates?.[result.cabin];
-        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, estimate, result.searchMinK);
+        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, estimate, result.searchMinK, result.searchMaxK);
         picks.push(entry);
         item.appendChild(entry.pick);
         if (program.name === "Iberia Club" && estimate?.kind === "same_as_search" && !portalValue) {
