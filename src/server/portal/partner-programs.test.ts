@@ -25,7 +25,7 @@ describe("partner programs", () => {
   });
 
   test("fills in the partner map's programs the portal never used", () => {
-    assert.deepEqual(programs.get("Etihad Guest"), { name: "Etihad Guest", unit: "milhas", routesInPortal: 0, thisRoute: null, inPartnerMap: true });
+    assert.deepEqual(programs.get("Etihad Guest"), { name: "Etihad Guest", unit: "milhas", routesInPortal: 0, thisRoute: null, inPartnerMap: true, estimate: null });
     assert.equal(programs.get("Finnair Plus")!.unit, "Avios");
     assert.equal(programs.get("Finnair Plus")!.inPartnerMap, false);
   });
@@ -41,5 +41,25 @@ describe("partner programs", () => {
     const latam = byName(partnerPrograms(routes, { airline: "LATAM", origin: "GRU", destination: "SCL", cabin: "Executiva" }));
     assert.equal(latam.has("Smiles"), false);
     assert.equal(latam.get("Iberia Club")!.thisRoute!.miles, "34000");
+  });
+
+  test("suggests Iberia at the Qatar search's value, only on a Privilege Club card", () => {
+    const qatar = { airline: "Qatar Airways", origin: "GRU", destination: "BKK", cabin: "Econômica" };
+    const fromQatar = byName(partnerPrograms(routes, { ...qatar, searchedProgram: "Qatar Privilege Club" }));
+    assert.equal(fromQatar.get("Iberia Club")!.estimate!.kind, "same_as_search");
+    assert.equal(fromQatar.get("Iberia Club")!.unit, "Avios");
+    const fromSmiles = byName(partnerPrograms(routes, { ...qatar, searchedProgram: "Smiles" }));
+    assert.equal(fromSmiles.get("Iberia Club")?.estimate ?? null, null);
+  });
+
+  test("suggests LATAM Pass's fixed chart only on GRU ⇄ DOH", () => {
+    const doh = byName(partnerPrograms(routes, { airline: "Qatar Airways", origin: "DOH", destination: "GRU", cabin: "Executiva" }));
+    assert.deepEqual(doh.get("LATAM Pass")!.estimate, {
+      kind: "fixed",
+      miles: 350_400,
+      note: "tabela fixa oficial do LATAM Pass, Brasil ↔ Oriente Médio; emissão pelo WhatsApp da LATAM",
+    });
+    const bkk = byName(partnerPrograms(routes, { airline: "Qatar Airways", origin: "GRU", destination: "BKK", cabin: "Econômica" }));
+    assert.equal(bkk.get("LATAM Pass")?.estimate ?? null, null);
   });
 });

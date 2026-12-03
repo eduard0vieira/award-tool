@@ -75,7 +75,7 @@ export class PortalService {
       const searched = sourceProgram(search.source);
       return airlines.map((airline) => ({
         airline,
-        programs: partnerPrograms(routes, { ...search, airline }).filter((program) => program.name !== searched),
+        programs: partnerPrograms(routes, { ...search, airline, searchedProgram: searched }).filter((program) => program.name !== searched),
       }));
     });
   }
