@@ -254,6 +254,12 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
   let form: Page | Frame | null = null;
   const deadline = Date.now() + 25_000;
   while (!form && Date.now() < deadline) {
+    // With login.iberia.com still signed in, the entry hands the code straight
+    // back to iberia.com and no form ever shows: the session is renewed.
+    if (/^https:\/\/www\.iberia\.com\//.test(page.url())) {
+      onLog("A Iberia renovou a sessão sem pedir a senha.");
+      return;
+    }
     for (const context of [page, ...page.frames()]) {
       if (await context.locator(EMAIL_SELECTOR).first().isVisible().catch(() => false)) {
         form = context;
