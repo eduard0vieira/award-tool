@@ -1140,6 +1140,12 @@ input[type="number"] {
   cursor: pointer;
 }
 
+.partner-estimate {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
 .partner-value-input {
   width: 64px;
   height: 24px;

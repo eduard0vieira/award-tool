@@ -3084,7 +3084,15 @@ async function fetchPartnerPrograms(source, origin, destination, option) {
   const response = await apiFetch(`/api/portal/programs?${params}`);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || body?.error || `o servidor respondeu HTTP ${response.status}`);
-  return { cabin: option.cabinClass, origin, destination, roundTrip: hasDays(option.inbound), airlines: body.airlines };
+  const mins = [option.outbound, option.inbound].filter(hasDays).map((section) => section.min).filter((value) => value != null);
+  return {
+    cabin: option.cabinClass,
+    origin,
+    destination,
+    roundTrip: hasDays(option.inbound),
+    searchMinK: mins.length > 0 ? Math.min(...mins) : null,
+    airlines: body.airlines,
+  };
 }
 
 const CABIN_BY_PORTAL_NAME = { "Econômica": "economy", "Premium Economy": "premium", Executiva: "business", "Primeira Classe": "first" };
@@ -3135,7 +3143,7 @@ function formatPortalMiles(miles, unit) {
 
 // "no alerta" plus the value in K, per cabin: what the alert button sends as
 // the alert's other programs. The portal's value for this route comes filled in.
-function partnerPick(card, program, cabin, labelCabin, portalValue) {
+function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, searchMinK) {
   const pick = document.createElement("span");
   pick.className = "partner-pick";
   const label = document.createElement("label");
@@ -3150,9 +3158,19 @@ function partnerPick(card, program, cabin, labelCabin, portalValue) {
   input.className = "partner-value-input";
   input.setAttribute("aria-label", `Valor de ${program.name} em K ${program.unit}${labelCabin ? `, ${cabin}` : ""}`);
   const value = Number(portalValue?.miles);
-  if (Number.isFinite(value) && value >= 1000) input.value = String(value / 1000);
   const unit = document.createElement("span");
   unit.textContent = `K ${program.unit}`;
+  if (Number.isFinite(value) && value >= 1000) {
+    input.value = String(value / 1000);
+  } else if (estimate) {
+    const estimatedK = estimate.kind === "fixed" ? estimate.miles / 1000 : searchMinK;
+    if (estimatedK != null) {
+      input.value = String(estimatedK);
+      unit.textContent += " (estimativa)";
+      unit.title = estimate.note;
+      unit.className = "partner-estimate";
+    }
+  }
   const changed = () => card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
   checkbox.addEventListener("change", changed);
   input.addEventListener("input", () => {
@@ -3221,6 +3239,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
       for (const program of programs) {
         const entry = known.get(program.name) ?? { ...program, values: [] };
         if (program.thisRoute) entry.values.push({ ...program.thisRoute, cabin: result.cabin, origin: result.origin, destination: result.destination });
+        entry.estimates = { ...entry.estimates, [result.cabin]: program.estimate };
         known.set(program.name, entry);
       }
     }
@@ -3254,7 +3273,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
       item.append(name, detail);
       for (const result of results) {
         const portalValue = program.values.find((value) => value.cabin === result.cabin && !value.reversed) ?? program.values.find((value) => value.cabin === result.cabin);
-        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue);
+        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, program.estimates?.[result.cabin], result.searchMinK);
         picks.push(entry);
         item.appendChild(entry.pick);
       }
