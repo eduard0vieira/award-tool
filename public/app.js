@@ -3059,6 +3059,8 @@ async function showPartnerPrograms(bar, source, origin, destination, options) {
   holder.hidden = true;
   bar.appendChild(holder);
   try {
+    // The Seats Aero programs decide which partners get a "Conferir" button.
+    await loadSeatsAeroOptions().catch((err) => console.debug("Programas do Seats Aero não carregaram:", err));
     const results = await Promise.all(options.map((option) => fetchPartnerPrograms(option.source ?? source, origin, destination, option)));
     renderPartnerPrograms(holder, results.filter(Boolean));
   } catch (err) {
@@ -3081,6 +3083,46 @@ async function fetchPartnerPrograms(source, origin, destination, option) {
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || body?.error || `o servidor respondeu HTTP ${response.status}`);
   return { cabin: option.cabinClass, origin, destination, airlines: body.airlines };
+}
+
+const CABIN_BY_PORTAL_NAME = { "Econômica": "economy", "Premium Economy": "premium", Executiva: "business", "Primeira Classe": "first" };
+const IBERIA_CABIN_BY_PORTAL_NAME = { "Econômica": "ECONOMY", "Premium Economy": "PREMIUMTOURIST", Executiva: "BUSINESS", "Primeira Classe": "FIRST" };
+
+// The bot's own search for each program it searches live; any other program
+// the Seats Aero tab serves goes there. The form is only filled: searching
+// spends quota, so the click on Buscar stays with the person.
+const PROGRAM_SEARCHES = {
+  "American Airlines AAdvantage": (cabin) => ({ tab: "aa", prefix: "aa", fill: () => (aaCabinSelect.value = CABIN_BY_PORTAL_NAME[cabin] ?? aaCabinSelect.value) }),
+  "Iberia Club": (cabin) => ({ tab: "iberia", prefix: "iberia", fill: () => (document.getElementById("iberia-cabin").value = IBERIA_CABIN_BY_PORTAL_NAME[cabin] ?? "") }),
+  Smiles: () => ({ tab: "smiles", prefix: "smiles" }),
+  "Qatar Privilege Club": () => ({ tab: "qatar", prefix: "qatar" }),
+  "TAP Miles & Go": () => ({ tab: "tap", prefix: "tap-calendar" }),
+  "LATAM Pass": () => ({ tab: "latam", prefix: "latam" }),
+};
+
+function programSearch(programName, cabin) {
+  if (PROGRAM_SEARCHES[programName]) return PROGRAM_SEARCHES[programName](cabin);
+  const seatsAero = seatsAeroOptions?.programs.find((program) => program.name === programName);
+  if (!seatsAero) return null;
+  return {
+    tab: "seatsaero",
+    prefix: "seatsaero",
+    fill: () => {
+      seatsaeroCarrierSelect.value = "";
+      checkSeatsAeroPrograms([seatsAero.id]);
+      seatsaeroCabinSelect.value = CABIN_BY_PORTAL_NAME[cabin] ?? seatsaeroCabinSelect.value;
+    },
+  };
+}
+
+function openProgramSearch(search, origin, destination) {
+  const originInput = document.getElementById(`${search.prefix}-origin`);
+  originInput.value = origin;
+  document.getElementById(`${search.prefix}-destination`).value = destination;
+  search.fill?.();
+  activateTab(search.tab);
+  originInput.focus();
+  originInput.scrollIntoView({ block: "center" });
 }
 
 function formatPortalMiles(miles, unit) {
@@ -3129,6 +3171,16 @@ function renderPartnerPrograms(holder, results) {
       const detail = document.createElement("span");
       detail.textContent = facts.join(" · ");
       item.append(name, detail);
+      const search = programSearch(program.name, results[0].cabin);
+      if (search) {
+        const check = document.createElement("button");
+        check.type = "button";
+        check.className = "partner-check-button";
+        check.textContent = search.tab === "seatsaero" ? "Conferir no Seats Aero" : "Conferir no bot";
+        check.title = `Abre a busca de ${program.name} com ${results[0].origin} → ${results[0].destination} preenchido`;
+        check.addEventListener("click", () => openProgramSearch(search, results[0].origin, results[0].destination));
+        item.appendChild(check);
+      }
       list.appendChild(item);
     }
     holder.append(title, list);

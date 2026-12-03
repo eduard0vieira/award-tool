@@ -1125,6 +1125,23 @@ input[type="number"] {
   color: var(--ink);
 }
 
+.partner-check-button {
+  margin-left: var(--e2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.partner-check-button:hover {
+  color: var(--ink);
+}
+
 .partner-programs-note {
   margin: var(--e1) 0 0;
   font-size: var(--text-xs);
