@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsOptional } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsDefined, IsIn, IsOptional, ValidateIf } from "class-validator";
 import { SEATS_AERO_CARRIERS, SEATS_AERO_PROGRAM_IDS } from "../../../scrapers/seatsaero/seatsaero-programs.ts";
 import type { SeatsAeroCabin } from "../../../scrapers/seatsaero/seatsaero.scraper.ts";
 import { OptionalCeilingField, OptionalIntField, RouteRequestDto } from "../../search/request-fields.ts";
@@ -18,9 +18,16 @@ export class SeatsAeroSearchDto extends RouteRequestDto {
   programs!: string[];
 
   // The operating airline the dates must be flown by; absent means any.
-  @IsOptional()
+  @ValidateIf((request: SeatsAeroSearchDto) => request.connections === true || request.carrier !== undefined)
+  @IsDefined({ message: "Escolha a companhia que opera para buscar voos com conexão." })
   @IsIn(CARRIER_NAMES, { message: "O campo carrier deve ser uma companhia que o bot conhece no Seats Aero." })
   carrier?: string;
+
+  // With connections a day's price may be another airline's; only the chosen
+  // airline lets the bot separate its own itineraries.
+  @IsOptional()
+  @IsBoolean({ message: "O campo connections deve ser verdadeiro ou falso." })
+  connections?: boolean;
 
   @OptionalCeilingField("ceiling")
   ceiling?: number | null;

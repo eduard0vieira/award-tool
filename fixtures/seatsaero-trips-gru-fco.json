@@ -1,0 +1,955 @@
+{
+  "data": [
+    {
+      "ID": "3Mss1GhFqgO3z0YFAiRrk49CMQb",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3Mss1KzidiLLtD7Zt4tASIh8z55",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3Mss1GhFqgO3z0YFAiRrk49CMQb",
+          "FlightNumber": "KL792",
+          "Distance": 6080,
+          "Duration": 681,
+          "FareClass": "O",
+          "AircraftName": "Boeing 777-300ER",
+          "AircraftCode": "77W",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T20:59:00Z",
+          "ArrivesAt": "2026-12-22T12:20:00Z",
+          "CreatedAt": "2026-12-01T18:39:52.950532Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3Mss1KWon6Tzwz6SRH5RWVbhxI8",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3Mss1GhFqgO3z0YFAiRrk49CMQb",
+          "FlightNumber": "KL1605",
+          "Distance": 807,
+          "Duration": 130,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "32Q",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T14:10:00Z",
+          "ArrivesAt": "2026-12-22T16:20:00Z",
+          "CreatedAt": "2026-12-01T18:39:52.950532Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 921,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 3,
+      "MileageCost": 885000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 839900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 777-300ER",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "KL792, KL1605",
+      "DepartsAt": "2026-12-21T20:59:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T16:20:00Z",
+      "CreatedAt": "2026-12-01T18:39:52.950532Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3Mss1GGewtBEXyqhj7fhwQfMR2M",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3Mss1DkSixDMVNHrmGPYBNBdS4L",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3Mss1GGewtBEXyqhj7fhwQfMR2M",
+          "FlightNumber": "AF459",
+          "Distance": 5850,
+          "Duration": 670,
+          "FareClass": "O",
+          "AircraftName": "Airbus A350-900",
+          "AircraftCode": "359",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "CDG",
+          "DepartsAt": "2026-12-21T20:40:00Z",
+          "ArrivesAt": "2026-12-22T11:50:00Z",
+          "CreatedAt": "2026-12-01T18:39:52.950532Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3Mss1ES0NZUtiCA1TfbZsKcmwA2",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3Mss1GGewtBEXyqhj7fhwQfMR2M",
+          "FlightNumber": "AF1304",
+          "Distance": 684,
+          "Duration": 125,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "320",
+          "OriginAirport": "CDG",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T16:25:00Z",
+          "ArrivesAt": "2026-12-22T18:30:00Z",
+          "CreatedAt": "2026-12-01T18:39:52.950532Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1070,
+      "Stops": 1,
+      "Carriers": "AF, AF",
+      "RemainingSeats": 4,
+      "MileageCost": 745000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 707600,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6534,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "CDG"
+      ],
+      "Aircraft": [
+        "Airbus A350-900",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "AF459, AF1304",
+      "DepartsAt": "2026-12-21T20:40:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T18:30:00Z",
+      "CreatedAt": "2026-12-01T18:39:52.950532Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MYEaQKTP1NsDrs1sCdWKd6U9q3",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MYEaPfy7MUN883wUJAnaBQes2o",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MYEaQKTP1NsDrs1sCdWKd6U9q3",
+          "FlightNumber": "AF459",
+          "Distance": 5850,
+          "Duration": 670,
+          "FareClass": "O",
+          "AircraftName": "Airbus A350-900",
+          "AircraftCode": "359",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "CDG",
+          "DepartsAt": "2026-12-21T20:40:00Z",
+          "ArrivesAt": "2026-12-22T11:50:00Z",
+          "CreatedAt": "2026-11-24T11:19:23.031521Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MYEaSO2gC3fbO5867KJWiZTKRR",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MYEaQKTP1NsDrs1sCdWKd6U9q3",
+          "FlightNumber": "AF1404",
+          "Distance": 684,
+          "Duration": 125,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "320",
+          "OriginAirport": "CDG",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T17:40:00Z",
+          "ArrivesAt": "2026-12-22T19:45:00Z",
+          "CreatedAt": "2026-11-24T11:19:23.031521Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1145,
+      "Stops": 1,
+      "Carriers": "AF, AF",
+      "RemainingSeats": 6,
+      "MileageCost": 745000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 707600,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6534,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "CDG"
+      ],
+      "Aircraft": [
+        "Airbus A350-900",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "AF459, AF1404",
+      "DepartsAt": "2026-12-21T20:40:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T19:45:00Z",
+      "CreatedAt": "2026-11-24T11:19:23.031521Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MtuAEfzAhrrYpgAmq6LcHL2F2j",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MtuAKJr21EjHLmeIfehGmTrD2q",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAEfzAhrrYpgAmq6LcHL2F2j",
+          "FlightNumber": "AF459",
+          "Distance": 5850,
+          "Duration": 670,
+          "FareClass": "O",
+          "AircraftName": "Airbus A350-900",
+          "AircraftCode": "359",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "CDG",
+          "DepartsAt": "2026-12-21T20:40:00Z",
+          "ArrivesAt": "2026-12-22T11:50:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MtuAI5H4NCe04x4Or0MtqX3DBJ",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAEfzAhrrYpgAmq6LcHL2F2j",
+          "FlightNumber": "AF1204",
+          "Distance": 684,
+          "Duration": 125,
+          "FareClass": "O",
+          "AircraftName": "Airbus A220",
+          "AircraftCode": "223",
+          "OriginAirport": "CDG",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-23T07:15:00Z",
+          "ArrivesAt": "2026-12-23T09:20:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1960,
+      "Stops": 1,
+      "Carriers": "AF, AF",
+      "RemainingSeats": 2,
+      "MileageCost": 745000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 707600,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6534,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "CDG"
+      ],
+      "Aircraft": [
+        "Airbus A350-900",
+        "Airbus A220"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "AF459, AF1204",
+      "DepartsAt": "2026-12-21T20:40:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-23T09:20:00Z",
+      "CreatedAt": "2026-12-02T03:27:19.405455Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MVu3s0OyNiQmDfH4GXQ6S3NKet",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MVu3nFQ1RMXBDhzTGJpPPiAg3t",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MVu3s0OyNiQmDfH4GXQ6S3NKet",
+          "FlightNumber": "KL792",
+          "Distance": 6080,
+          "Duration": 681,
+          "FareClass": "O",
+          "AircraftName": "Boeing 777-300ER",
+          "AircraftCode": "77W",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T20:59:00Z",
+          "ArrivesAt": "2026-12-22T12:20:00Z",
+          "CreatedAt": "2026-11-23T15:30:59.0223Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MVu3uU2eMhjNyo9W6XGDnCpr2S",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MVu3s0OyNiQmDfH4GXQ6S3NKet",
+          "FlightNumber": "KL1607",
+          "Distance": 807,
+          "Duration": 135,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "32Q",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T17:15:00Z",
+          "ArrivesAt": "2026-12-22T19:30:00Z",
+          "CreatedAt": "2026-11-23T15:30:59.0223Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1111,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 4,
+      "MileageCost": 885000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 839900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 777-300ER",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "KL792, KL1607",
+      "DepartsAt": "2026-12-21T20:59:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T19:30:00Z",
+      "CreatedAt": "2026-11-23T15:30:59.0223Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MxOqB825bXIFkfgyFSETn4bGh4",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MxOqGOQ3I6lYoxRKCGXIGO4yeC",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MxOqB825bXIFkfgyFSETn4bGh4",
+          "FlightNumber": "KL794",
+          "Distance": 6080,
+          "Duration": 690,
+          "FareClass": "O",
+          "AircraftName": "Boeing 787-9",
+          "AircraftCode": "789",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T13:55:00Z",
+          "ArrivesAt": "2026-12-22T05:25:00Z",
+          "CreatedAt": "2026-12-03T09:09:00.681428Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MxOqC9DTXbD71MAkBf4I9W2Jwh",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MxOqB825bXIFkfgyFSETn4bGh4",
+          "FlightNumber": "KL1601",
+          "Distance": 807,
+          "Duration": 140,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "32Q",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T06:50:00Z",
+          "ArrivesAt": "2026-12-22T09:10:00Z",
+          "CreatedAt": "2026-12-03T09:09:00.681428Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 915,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 2,
+      "MileageCost": 885000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 839900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 787-9",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "KL794, KL1601",
+      "DepartsAt": "2026-12-21T13:55:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T09:10:00Z",
+      "CreatedAt": "2026-12-03T09:09:00.681428Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MxOqHQYBNuEqy3jjq0hVgzNpiV",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MxOqEWVky67IunLFWub3G9SKc2",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MxOqHQYBNuEqy3jjq0hVgzNpiV",
+          "FlightNumber": "AF459",
+          "Distance": 5850,
+          "Duration": 670,
+          "FareClass": "O",
+          "AircraftName": "Airbus A350-900",
+          "AircraftCode": "359",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "CDG",
+          "DepartsAt": "2026-12-21T20:40:00Z",
+          "ArrivesAt": "2026-12-22T11:50:00Z",
+          "CreatedAt": "2026-12-03T09:09:00.681428Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MxOqDR3ohBIHpqM01YrMKska42",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MxOqHQYBNuEqy3jjq0hVgzNpiV",
+          "FlightNumber": "AF1004",
+          "Distance": 684,
+          "Duration": 125,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "320",
+          "OriginAirport": "CDG",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T20:40:00Z",
+          "ArrivesAt": "2026-12-22T22:45:00Z",
+          "CreatedAt": "2026-12-03T09:09:00.681428Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1325,
+      "Stops": 1,
+      "Carriers": "AF, AF",
+      "RemainingSeats": 1,
+      "MileageCost": 745000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 707600,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6534,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "CDG"
+      ],
+      "Aircraft": [
+        "Airbus A350-900",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "AF459, AF1004",
+      "DepartsAt": "2026-12-21T20:40:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T22:45:00Z",
+      "CreatedAt": "2026-12-03T09:09:00.681428Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MtuADDQOGPQuTZGHr0RaB17jvt",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MtuAH1KPjwGMrXAHCXtBE3PxAj",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuADDQOGPQuTZGHr0RaB17jvt",
+          "FlightNumber": "KL792",
+          "Distance": 6080,
+          "Duration": 681,
+          "FareClass": "O",
+          "AircraftName": "Boeing 777-300ER",
+          "AircraftCode": "77W",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T20:59:00Z",
+          "ArrivesAt": "2026-12-22T12:20:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MtuADljQkI7A8hcge6c2pCqQT6",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuADDQOGPQuTZGHr0RaB17jvt",
+          "FlightNumber": "KL1609",
+          "Distance": 807,
+          "Duration": 130,
+          "FareClass": "O",
+          "AircraftName": "Boeing 737-800",
+          "AircraftCode": "73J",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T21:05:00Z",
+          "ArrivesAt": "2026-12-22T23:15:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1336,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 4,
+      "MileageCost": 885000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 839900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 777-300ER",
+        "Boeing 737-800"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "KL792, KL1609",
+      "DepartsAt": "2026-12-21T20:59:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-22T23:15:00Z",
+      "CreatedAt": "2026-12-02T03:27:19.405455Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MtuAKNbgDfmef79CQYouXW35C7",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MtuAEpHar2PT5XWdLymMECfzQ0",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAKNbgDfmef79CQYouXW35C7",
+          "FlightNumber": "KL792",
+          "Distance": 6080,
+          "Duration": 681,
+          "FareClass": "O",
+          "AircraftName": "Boeing 777-300ER",
+          "AircraftCode": "77W",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T20:59:00Z",
+          "ArrivesAt": "2026-12-22T12:20:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 0
+        },
+        {
+          "ID": "3MtuAFt2pOi23KKsE0MjpRx01PN",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAKNbgDfmef79CQYouXW35C7",
+          "FlightNumber": "KL1601",
+          "Distance": 807,
+          "Duration": 140,
+          "FareClass": "O",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "32Q",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-23T06:50:00Z",
+          "ArrivesAt": "2026-12-23T09:10:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "business",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1931,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 4,
+      "MileageCost": 885000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 839900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 777-300ER",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "O",
+        "O"
+      ],
+      "FlightNumbers": "KL792, KL1601",
+      "DepartsAt": "2026-12-21T20:59:00Z",
+      "Cabin": "business",
+      "ArrivesAt": "2026-12-23T09:10:00Z",
+      "CreatedAt": "2026-12-02T03:27:19.405455Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3L365NmfnRWQzTD8nfbsfirxwPM",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3L365LgW0YpfVS7hEdWNGgwHmIb",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3L365NmfnRWQzTD8nfbsfirxwPM",
+          "FlightNumber": "KL794",
+          "Distance": 6080,
+          "Duration": 690,
+          "FareClass": "X",
+          "AircraftName": "Boeing 787-9",
+          "AircraftCode": "789",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T13:55:00Z",
+          "ArrivesAt": "2026-12-22T05:25:00Z",
+          "CreatedAt": "2026-10-22T11:56:59.249684Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "economy",
+          "Order": 0
+        },
+        {
+          "ID": "3L365P25Qxb4n5HO92SKur7J1L0",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3L365NmfnRWQzTD8nfbsfirxwPM",
+          "FlightNumber": "KL1601",
+          "Distance": 807,
+          "Duration": 140,
+          "FareClass": "X",
+          "AircraftName": "Airbus A320",
+          "AircraftCode": "32Q",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T06:50:00Z",
+          "ArrivesAt": "2026-12-22T09:10:00Z",
+          "CreatedAt": "2026-10-22T11:56:59.249684Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "economy",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 915,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 5,
+      "MileageCost": 243000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 230900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 787-9",
+        "Airbus A320"
+      ],
+      "FareClasses": [
+        "X",
+        "X"
+      ],
+      "FlightNumbers": "KL794, KL1601",
+      "DepartsAt": "2026-12-21T13:55:00Z",
+      "Cabin": "economy",
+      "ArrivesAt": "2026-12-22T09:10:00Z",
+      "CreatedAt": "2026-10-22T11:56:59.249684Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    },
+    {
+      "ID": "3MtuAIHQKMp7wGQfLksA8jDXGc7",
+      "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+      "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+      "AvailabilitySegments": [
+        {
+          "ID": "3MtuAIiCSkffVVqL8lbhGl0M8Xm",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAIHQKMp7wGQfLksA8jDXGc7",
+          "FlightNumber": "KL794",
+          "Distance": 6080,
+          "Duration": 690,
+          "FareClass": "X",
+          "AircraftName": "Boeing 787-9",
+          "AircraftCode": "789",
+          "OriginAirport": "GRU",
+          "DestinationAirport": "AMS",
+          "DepartsAt": "2026-12-21T13:55:00Z",
+          "ArrivesAt": "2026-12-22T05:25:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "economy",
+          "Order": 0
+        },
+        {
+          "ID": "3MtuAD1SKH1ms1uHUo33Hhai2ol",
+          "RouteID": "2sjK6hbaBbJsqmsTBRub7Hp3Chr",
+          "AvailabilityID": "38jOwldGRZ2e2f9QxlRPRdWvTlt",
+          "AvailabilityTripID": "3MtuAIHQKMp7wGQfLksA8jDXGc7",
+          "FlightNumber": "KL1609",
+          "Distance": 807,
+          "Duration": 130,
+          "FareClass": "X",
+          "AircraftName": "Boeing 737-800",
+          "AircraftCode": "73J",
+          "OriginAirport": "AMS",
+          "DestinationAirport": "FCO",
+          "DepartsAt": "2026-12-22T21:05:00Z",
+          "ArrivesAt": "2026-12-22T23:15:00Z",
+          "CreatedAt": "2026-12-02T03:27:19.405455Z",
+          "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+          "Source": "smiles",
+          "Cabin": "economy",
+          "Order": 1
+        }
+      ],
+      "TotalDuration": 1760,
+      "Stops": 1,
+      "Carriers": "KL, KL",
+      "RemainingSeats": 1,
+      "MileageCost": 243000,
+      "OptionalPrices": {
+        "SMILESCLUB": {
+          "MileageCost": 230900,
+          "Filtered": false
+        }
+      },
+      "TotalTaxes": 0,
+      "TaxesCurrency": "USD",
+      "TaxesCurrencySymbol": "$",
+      "TotalSegmentDistance": 6887,
+      "OriginAirport": "GRU",
+      "DestinationAirport": "FCO",
+      "Connections": [
+        "AMS"
+      ],
+      "Aircraft": [
+        "Boeing 787-9",
+        "Boeing 737-800"
+      ],
+      "FareClasses": [
+        "X",
+        "X"
+      ],
+      "FlightNumbers": "KL794, KL1609",
+      "DepartsAt": "2026-12-21T13:55:00Z",
+      "Cabin": "economy",
+      "ArrivesAt": "2026-12-22T23:15:00Z",
+      "CreatedAt": "2026-12-02T03:27:19.405455Z",
+      "UpdatedAt": "2026-12-03T09:09:00.681428Z",
+      "Source": "smiles"
+    }
+  ],
+  "origin_coordinates": {
+    "Lat": -23.425668,
+    "Lon": -46.481926
+  },
+  "destination_coordinates": {
+    "Lat": 41.794594,
+    "Lon": 12.250346
+  },
+  "booking_links": [
+    {
+      "label": "Book via GOL Smiles",
+      "link": "https://www.smiles.com.br/mfe/emissao-passagem/?adults=1&cabin=ALL&children=0&departureDate=1797854400000&infants=0&isElegible=false&isFlexibleDateChecked=false&returnDate=&searchType=congenere&segments=1&tripType=2&originAirport=GRU&originCity=&originCountry=&originAirportIsAny=false&destinationAirport=FCO&destinCity=&destinCountry=&destinAirportIsAny=false&novo-resultado-voos=true&utm_source=seatsaero",
+      "primary": true
+    },
+    {
+      "label": "Book via American AAdvantage",
+      "link": "https://www.aa.com/booking/search?type=OneWay&searchType=Award&from=GRU&to=FCO&pax=1&cabin=&locale=en_US&nearbyAirports=true&depart=2026-12-21&carriers=ALL&pos=US&adult=1&utm_source=seatsaero",
+      "primary": false
+    }
+  ],
+  "carriers": {
+    "AF": "Air France",
+    "IB": "Iberia",
+    "KL": "KLM",
+    "TP": "TAP Air Portugal",
+    "UX": "Air Europa"
+  }
+}

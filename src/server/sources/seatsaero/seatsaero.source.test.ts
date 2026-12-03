@@ -24,6 +24,15 @@ describe("seats aero request", () => {
     await assert.rejects(validateBody(SeatsAeroSearchDto, { ...body, carrier: "Lufthanza" }), /companhia que o bot conhece/);
   });
 
+  test("connections need the airline and make another search than direct only", async () => {
+    const { carrier: _carrier, ...withoutCarrier } = body;
+    await assert.rejects(validateBody(SeatsAeroSearchDto, { ...withoutCarrier, connections: true }), /escolha a companhia que opera/i);
+    const source = Object.create(SeatsAeroSource.prototype) as SeatsAeroSource;
+    const direct = source.identity(await validateBody(SeatsAeroSearchDto, body));
+    const connecting = source.identity(await validateBody(SeatsAeroSearchDto, { ...body, connections: true }));
+    assert.notDeepEqual(direct, connecting);
+  });
+
   test("the same programs in another order are the same search", async () => {
     const source = Object.create(SeatsAeroSource.prototype) as SeatsAeroSource;
     const a = source.identity(await validateBody(SeatsAeroSearchDto, body));

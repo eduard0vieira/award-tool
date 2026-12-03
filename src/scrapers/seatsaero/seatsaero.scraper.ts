@@ -14,11 +14,15 @@ export type SeatsAeroQuery = {
   programs: string[];
   startDate: string; // YYYY-MM-DD
   endDate: string;
+  connections?: boolean;
 };
 
-// One day of one program with direct seats in the searched cabin. `miles` and
-// `seats` are null when the API says available but gives 0: unknown, not none.
+// One day of one program with seats in the searched cabin. `miles` and `seats`
+// are null when the API says available but gives 0: unknown, not none. With
+// connections they are the day's cheapest itinerary, and `carriers` is every
+// airline flying any itinerary that day, not the cheapest one's.
 export type SeatsAeroDay = {
+  id: string;
   date: string;
   program: string;
   updatedAt: string;
@@ -36,7 +40,7 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 10;
 
 const SEATS_AERO_MIN_INTERVAL_MS = Number(process.env.SEATSAERO_SEARCH_INTERVAL_MS) || 1500;
-const seatsAeroRateLimiter = new RateLimiter(SEATS_AERO_MIN_INTERVAL_MS);
+export const seatsAeroRateLimiter = new RateLimiter(SEATS_AERO_MIN_INTERVAL_MS);
 
 export class SeatsAeroError extends Error {
   constructor(
@@ -47,14 +51,14 @@ export class SeatsAeroError extends Error {
   }
 }
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
-function field(row: Row, name: string, context: string): unknown {
+export function field(row: Row, name: string, context: string): unknown {
   if (!(name in row)) throw new SeatsAeroError(`${context}: o campo "${name}" não veio na resposta do Seats Aero.`);
   return row[name];
 }
 
-function typed<T>(row: Row, name: string, context: string, type: "string" | "number" | "boolean"): T {
+export function typed<T>(row: Row, name: string, context: string, type: "string" | "number" | "boolean"): T {
   const value = field(row, name, context);
   if (typeof value !== type) {
     throw new SeatsAeroError(`${context}: o campo "${name}" deveria ser ${type} e veio ${JSON.stringify(value)}.`);
@@ -64,10 +68,10 @@ function typed<T>(row: Row, name: string, context: string, type: "string" | "num
 
 // Reads only what the searched cabin needs, every field required: a missing one
 // is an API change to look at, never a day quietly dropped or priced at zero.
-export function readSeatsAeroRow(row: Row, cabin: SeatsAeroCabin): SeatsAeroDay | null {
-  const id = typeof row.ID === "string" ? row.ID : "?";
-  const context = `Linha ${id} do Seats Aero`;
+export function readSeatsAeroRow(row: Row, cabin: SeatsAeroCabin, connections = false): SeatsAeroDay | null {
+  const context = `Linha ${typeof row.ID === "string" ? row.ID : "?"} do Seats Aero`;
   const key = CABIN_KEY[cabin];
+  const id = typed<string>(row, "ID", context, "string");
   const date = typed<string>(row, "Date", context, "string");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new SeatsAeroError(`${context}: a data "${date}" não está no formato AAAA-MM-DD.`);
   const program = typed<string>(row, "Source", context, "string");
@@ -76,25 +80,34 @@ export function readSeatsAeroRow(row: Row, cabin: SeatsAeroCabin): SeatsAeroDay 
 
   const available = typed<boolean>(row, `${key}Available`, context, "boolean");
   const direct = typed<boolean>(row, `${key}Direct`, context, "boolean");
-  const miles = typed<number>(row, `${key}DirectMileageCost`, context, "number");
-  const seats = typed<number>(row, `${key}DirectRemainingSeats`, context, "number");
-  const airlines = typed<string>(row, `${key}DirectAirlines`, context, "string");
-  if (!available || !direct) return null;
+  // Without the "Raw" suffix the any-itinerary cost comes as a string ("96886").
+  const fields = connections
+    ? { miles: `${key}MileageCostRaw`, seats: `${key}RemainingSeatsRaw`, airlines: `${key}AirlinesRaw` }
+    : { miles: `${key}DirectMileageCost`, seats: `${key}DirectRemainingSeats`, airlines: `${key}DirectAirlines` };
+  const miles = typed<number>(row, fields.miles, context, "number");
+  const seats = typed<number>(row, fields.seats, context, "number");
+  const airlines = typed<string>(row, fields.airlines, context, "string");
+  if (!available || (!connections && !direct)) return null;
 
   return {
+    id,
     date,
     program,
     updatedAt,
     miles: miles > 0 ? miles : null,
     seats: seats > 0 ? seats : null,
-    carriers: airlines
-      .split(",")
-      .map((code) => code.trim())
-      .filter(Boolean),
+    carriers: splitCodes(airlines),
   };
 }
 
-function quotaOf(response: Response): number | null {
+export function splitCodes(list: string): string[] {
+  return list
+    .split(",")
+    .map((code) => code.trim())
+    .filter(Boolean);
+}
+
+export function quotaOf(response: Response): number | null {
   const remaining = response.headers.get("x-ratelimit-remaining");
   return remaining !== null && /^\d+$/.test(remaining) ? Number(remaining) : null;
 }
@@ -116,7 +129,7 @@ async function errorDetail(response: Response): Promise<string> {
   return body.slice(0, 200) || "sem detalhe";
 }
 
-async function failureMessage(response: Response): Promise<SeatsAeroError> {
+export async function failureMessage(response: Response): Promise<SeatsAeroError> {
   const detail = await errorDetail(response);
   if (response.status === 401) {
     return new SeatsAeroError("O Seats Aero recusou a chave (HTTP 401). Confira SEATS_AERO_API_KEY no .env.", 401);
@@ -154,7 +167,7 @@ export async function searchSeatsAero(
     url.searchParams.set("destination_airport", query.destination);
     url.searchParams.set("cabin", query.cabin);
     url.searchParams.set("sources", query.programs.join(","));
-    url.searchParams.set("only_direct_flights", "true");
+    if (!query.connections) url.searchParams.set("only_direct_flights", "true");
     url.searchParams.set("start_date", query.startDate);
     url.searchParams.set("end_date", query.endDate);
     url.searchParams.set("take", String(PAGE_SIZE));
@@ -179,7 +192,7 @@ export async function searchSeatsAero(
     const pageCursor = typed<number>(body, "cursor", context, "number");
 
     for (const row of data) {
-      const day = readSeatsAeroRow(row as Row, query.cabin);
+      const day = readSeatsAeroRow(row as Row, query.cabin, query.connections);
       if (day) days.push(day);
     }
     onLog(`Seats Aero ${query.origin} → ${query.destination}: página ${page}, ${data.length} linhas${quotaRemaining !== null ? `, cota restante ${quotaRemaining}` : ""}.`);

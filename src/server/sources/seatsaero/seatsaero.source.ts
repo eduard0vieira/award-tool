@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { SessionPool } from "../../../core/session-pool.ts";
 import { SEATS_AERO_CARRIERS } from "../../../scrapers/seatsaero/seatsaero-programs.ts";
 import { buildSeatsAeroReport, type SeatsAeroExcluded } from "../../../scrapers/seatsaero/seatsaero-report.ts";
+import { checkCarrierPrices, type CarrierCheckResult } from "../../../scrapers/seatsaero/seatsaero-trips.ts";
 import { searchSeatsAero, SeatsAeroError, type SeatsAeroCabin, type SeatsAeroSession } from "../../../scrapers/seatsaero/seatsaero.scraper.ts";
 import { config } from "../../config.ts";
 import { JobRunner } from "../../jobs/job-runner.service.ts";
@@ -15,6 +16,8 @@ export const SEATSAERO_POOL = Symbol("SEATSAERO_POOL");
 export const DEFAULT_MAX_AGE_HOURS = 48;
 export const SEARCH_DAYS = 365;
 const LOW_QUOTA = 100;
+// Each day mixing airlines costs one call of the daily quota shared with the portal.
+const MAX_TRIP_CALLS = Number(process.env.SEATSAERO_MAX_TRIP_CALLS) || 30;
 
 const CABIN_LABELS: Record<SeatsAeroCabin, { label: string; colorClass: string }> = {
   economy: { label: "Econômica", colorClass: "cabin-economy" },
@@ -37,6 +40,18 @@ function exclusionNotices(excluded: SeatsAeroExcluded, maxAgeHours: number, carr
   return notices;
 }
 
+function carrierCheckNotices(checked: CarrierCheckResult, carrier: string): string[] {
+  const notices: string[] = [];
+  const days = (count: number) => (count === 1 ? "1 data" : `${count} datas`);
+  if (checked.calls > 0) notices.push(`Com conexão: ${checked.calls} dias misturavam companhias e foram abertos um a um (${checked.calls} buscas da cota).`);
+  if (checked.noCarrierTrip > 0) notices.push(`${days(checked.noCarrierTrip)} saíram: o detalhe não mostrou itinerário só da ${carrier} nessa cabine.`);
+  if (checked.unchecked > 0) {
+    const why = checked.failure ? `o detalhe falhou (${checked.failure})` : `o limite é de ${MAX_TRIP_CALLS} detalhes por trecho`;
+    notices.push(`Cobertura parcial: ${days(checked.unchecked)} com outras companhias ficaram sem conferir, porque ${why}.`);
+  }
+  return notices;
+}
+
 // One direction per job, like Qatar: the front asks for the return as a second
 // job, so the queue, the history pairs and the live feed treat it like the rest.
 @Injectable()
@@ -51,6 +66,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
       cabin: request.cabin,
       programs: [...request.programs].sort(),
       carrier: request.carrier ?? null,
+      connections: request.connections ?? false,
       ceiling: request.ceiling ?? null,
       maxAgeHours: request.maxAgeHours ?? DEFAULT_MAX_AGE_HOURS,
     };
@@ -64,6 +80,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
 
   start(jobId: string, request: SeatsAeroSearchDto) {
     const { origin, destination, cabin, programs, carrier } = request;
+    const connections = request.connections ?? false;
     const ceiling = request.ceiling ?? null;
     const maxAgeHours = request.maxAgeHours ?? DEFAULT_MAX_AGE_HOURS;
     const carrierCodes = carrier ? SEATS_AERO_CARRIERS.find((known) => known.name === carrier)!.codes : null;
@@ -77,12 +94,22 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
       const search = await searchSeatsAero(
         session,
         config.seatsAeroKey,
-        { origin, destination, cabin, programs, startDate: saoPauloDay(0), endDate: saoPauloDay(SEARCH_DAYS) },
+        { origin, destination, cabin, programs, startDate: saoPauloDay(0), endDate: saoPauloDay(SEARCH_DAYS), connections },
         job.log,
       );
+      const checked =
+        connections && carrierCodes
+          ? await checkCarrierPrices(
+              session,
+              config.seatsAeroKey,
+              search.days,
+              { cabin, carrierCodes, ceiling, maxAgeHours, maxCalls: MAX_TRIP_CALLS, now: new Date() },
+              job.log,
+            )
+          : null;
       job.progress(1);
 
-      const { sections, excluded } = buildSeatsAeroReport(search.days, {
+      const { sections, excluded } = buildSeatsAeroReport(checked?.days ?? search.days, {
         programs,
         ceiling,
         maxAgeHours,
@@ -91,8 +118,10 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         now: new Date(),
       });
       const notices = exclusionNotices(excluded, maxAgeHours, carrier);
-      if (search.quotaRemaining !== null && search.quotaRemaining < LOW_QUOTA) {
-        notices.push(`Restam ${search.quotaRemaining} buscas na cota de hoje do Seats Aero (dividida com o portal).`);
+      if (checked) notices.push(...carrierCheckNotices(checked, carrier!));
+      const quotaRemaining = checked?.quotaRemaining ?? search.quotaRemaining;
+      if (quotaRemaining !== null && quotaRemaining < LOW_QUOTA) {
+        notices.push(`Restam ${quotaRemaining} buscas na cota de hoje do Seats Aero (dividida com o portal).`);
       }
 
       recordSearch(jobId, {
@@ -102,7 +131,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         legs: [{ label: `${origin} → ${destination}`, sections }],
         ceilings: { [cabinInfo.label]: ceiling },
       });
-      this.jobs.complete(jobId, { report: { sections }, notices, quotaRemaining: search.quotaRemaining });
+      this.jobs.complete(jobId, { report: { sections }, notices, quotaRemaining });
     });
   }
 }

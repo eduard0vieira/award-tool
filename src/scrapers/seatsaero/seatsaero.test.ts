@@ -36,6 +36,7 @@ afterEach(() => {
 describe("seats aero rows", () => {
   test("reads a direct business day with its program, price, seats and operating airline", () => {
     assert.deepEqual(readSeatsAeroRow(business.data[1], "business"), {
+      id: business.data[1].ID,
       date: "2026-12-08",
       program: "aeroplan",
       updatedAt: business.data[1].UpdatedAt,
