@@ -3172,7 +3172,7 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   unit.textContent = `K ${program.unit}`;
   if (Number.isFinite(value) && value >= 1000) {
     input.value = String(value / 1000);
-  } else if (estimate && !(estimate.kind === "same_as_search" && program.name === "Iberia Club")) {
+  } else if (estimate) {
     const estimatedK = estimate.kind === "fixed" ? estimate.miles / 1000 : searchMinK;
     if (estimatedK != null) {
       input.value = String(estimatedK);
@@ -3206,10 +3206,11 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   };
 }
 
-// Before trusting "Iberia charges what Qatar charges", three of the card's dates
-// on Iberia's own search: some routes Iberia does not sell at all (GRU → AKL).
-// Iberia's search shows flights and seats, not prices, so a match fills the
-// value from the card's own search, the rule the estimate's note explains.
+// An optional check of the estimate on three of the card's dates: some routes
+// Iberia does not sell at all (GRU → AKL). It only works while the bot's Chrome
+// is logged in to Iberia: since 2026-12-03 Iberia silently refuses the bot's own
+// login. Iberia's search shows flights and seats, not prices, so a match ticks
+// the value from the card's own search.
 function iberiaCheckButton(airline, result, entry, estimate) {
   const wrap = document.createElement("span");
   wrap.className = "partner-iberia-check";
@@ -3219,7 +3220,7 @@ function iberiaCheckButton(airline, result, entry, estimate) {
   button.type = "button";
   button.className = "partner-check-button";
   button.textContent = `Conferir na Iberia (${plural(result.checkDates.length, "data", "datas")})`;
-  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia, com o login do Chrome do bot.`;
+  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia; só funciona com o Chrome do bot já logado na Iberia, porque a Iberia recusa o login automático.`;
   const status = document.createElement("span");
   button.addEventListener("click", async () => {
     button.disabled = true;
