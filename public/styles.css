@@ -1097,6 +1097,39 @@ input[type="number"] {
   background: var(--surface-sunk);
 }
 
+/* A full row under the alert buttons, quieter than them. */
+.partner-programs {
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.partner-programs-title {
+  margin: var(--e2) 0 var(--e1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.partner-programs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partner-programs-list strong {
+  margin-right: var(--e2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.partner-programs-note {
+  margin: var(--e1) 0 0;
+  font-size: var(--text-xs);
+}
+
 .alert-label {
   margin-right: var(--e1);
   font-size: var(--text-sm);

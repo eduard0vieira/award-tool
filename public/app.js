@@ -3045,7 +3045,99 @@ function showAlertButtons(card, source, origin, destination, options) {
   // At the top, right under the header: generating the alert is what happens as
   // soon as the search ends, and at the bottom it sat behind months of results.
   card.root.querySelector(".job-header").after(bar);
+  showPartnerPrograms(bar, source, origin, destination, withData);
   return bar;
+}
+
+// Other programs that book the same airline, from the alert portal: the ones
+// the team already used on its routes (with the value, when the portal has this
+// very route) and the ones in its partner map. Inside the alert bar, so it goes
+// away with it.
+async function showPartnerPrograms(bar, source, origin, destination, options) {
+  const holder = document.createElement("div");
+  holder.className = "partner-programs";
+  holder.hidden = true;
+  bar.appendChild(holder);
+  try {
+    const results = await Promise.all(options.map((option) => fetchPartnerPrograms(option.source ?? source, origin, destination, option)));
+    renderPartnerPrograms(holder, results.filter(Boolean));
+  } catch (err) {
+    holder.hidden = false;
+    holder.textContent = `Programas parceiros indisponíveis: ${err.message}`;
+  }
+}
+
+async function fetchPartnerPrograms(source, origin, destination, option) {
+  let operators;
+  try {
+    operators = operatorsOf([option.outbound, option.inbound]).operators ?? [];
+  } catch {
+    // Days without a known operator: naming the airline would be a guess.
+    return null;
+  }
+  const params = new URLSearchParams({ source, origin, destination, cabin: option.cabinClass });
+  if (operators.length > 0) params.set("operators", operators.map((operator) => operator.code).join(","));
+  const response = await apiFetch(`/api/portal/programs?${params}`);
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.message || body?.error || `o servidor respondeu HTTP ${response.status}`);
+  return { cabin: option.cabinClass, origin, destination, airlines: body.airlines };
+}
+
+function formatPortalMiles(miles, unit) {
+  const value = Number(miles);
+  if (!Number.isFinite(value)) return `${miles} ${unit}`;
+  return value >= 1000 ? `${Math.round(value / 100) / 10}K ${unit}` : `${miles} ${unit}`;
+}
+
+function renderPartnerPrograms(holder, results) {
+  const byAirline = new Map();
+  for (const result of results) {
+    for (const { airline, programs } of result.airlines) {
+      if (!byAirline.has(airline)) byAirline.set(airline, new Map());
+      const known = byAirline.get(airline);
+      for (const program of programs) {
+        const entry = known.get(program.name) ?? { ...program, values: [] };
+        if (program.thisRoute) entry.values.push({ ...program.thisRoute, cabin: result.cabin, origin: result.origin, destination: result.destination });
+        known.set(program.name, entry);
+      }
+    }
+  }
+  if (byAirline.size === 0) return;
+  const severalCabins = new Set(results.map((result) => result.cabin)).size > 1;
+
+  holder.innerHTML = "";
+  for (const [airline, programs] of byAirline) {
+    if (programs.size === 0) continue;
+    const title = document.createElement("p");
+    title.className = "partner-programs-title";
+    title.textContent = `Também costuma sair por, na ${airline}:`;
+    const list = document.createElement("ul");
+    list.className = "partner-programs-list";
+    const ordered = [...programs.values()].sort(
+      (a, b) => Number(b.values.length > 0) - Number(a.values.length > 0) || b.routesInPortal - a.routesInPortal,
+    );
+    for (const program of ordered) {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = program.name;
+      const facts = program.values.map((value) => {
+        const where = value.reversed ? ` em ${value.destination} → ${value.origin}` : " nesta rota";
+        return `${formatPortalMiles(value.miles, value.unit)}${where}${severalCabins ? ` (${value.cabin})` : ""}`;
+      });
+      if (program.routesInPortal > 0) facts.push(`usado em ${plural(program.routesInPortal, "rota", "rotas")} do portal`);
+      if (program.inPartnerMap && program.routesInPortal === 0) facts.push("parceiro no mapa do portal");
+      const detail = document.createElement("span");
+      detail.textContent = facts.join(" · ");
+      item.append(name, detail);
+      list.appendChild(item);
+    }
+    holder.append(title, list);
+  }
+  const note = document.createElement("p");
+  note.className = "partner-programs-note";
+  note.textContent = "Valores do portal, como foram digitados. O parceiro emite a companhia, mas pode não ter o mesmo assento: confira antes de anunciar.";
+  holder.appendChild(note);
+  holder.hidden = false;
 }
 
 // An "images + caption + copy" block, used for the main alert and the combinations one.
