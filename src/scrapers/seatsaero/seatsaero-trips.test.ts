@@ -10,7 +10,7 @@ const { checkCarrierPrices } = await import("./seatsaero-trips.ts");
 
 const load = (name: string) => JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, `${name}.json`), "utf8"));
 // GRU → FCO business on Smiles, read on 2026-12-03: 12-08 KLM only, 12-21 Air France and KLM, 12-30 Air France only.
-const search = load("seatsaero-search-gru-fco-connections");
+const search = load("seatsaero-search-gru-fco-smiles");
 const trips = load("seatsaero-trips-gru-fco");
 const days = search.data.map((row: Record<string, unknown>) => readSeatsAeroRow(row, "business", true));
 const byDate = (date: string) => days.find((day: { date: string }) => day.date === date);
