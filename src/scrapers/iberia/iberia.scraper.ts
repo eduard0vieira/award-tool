@@ -217,6 +217,15 @@ async function declineCookies(page: Page, onLog: OnLog) {
 // password) waits for them to finish in the bot's window.
 const LOGIN_WAIT_MS = Number(process.env.IBERIA_LOGIN_WAIT_MS) || 5 * 60_000;
 
+// The same entry as the Login menu on iberia.com (read there on 2026-12-03).
+// Opening IDY_LoginPage on its own signs in to login.iberia.com only: its
+// startURL is null, iberia.com never receives the code, and the login screen
+// comes back clean as if the password were wrong.
+const LOGIN_URL =
+  "https://login.iberia.com/services/oauth2/authorize/expid_2BRpt" +
+  "?client_id=3MVG98_Psg5cppyYNQC4m0lz1SyxsnyZ.TvQ4SHpYjeUKvc2_8ZBmjwS8nspd7op4N1dks_oUbY4hLCAejD8L" +
+  "&redirect_uri=https://www.iberia.com/integration/ibplus/login/&prompt=login&response_type=code";
+
 // Automatic login with what is in .env. Credentials are never printed or
 // stored, only typed into the site's own form. Whatever the form leaves to a
 // person is announced on the card and waited for, in the visible bot window.
@@ -230,7 +239,16 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     );
   }
 
-  onLog("A sessão caiu; logando de novo.");
+  onLog("A sessão caiu; logando de novo pelo login do iberia.com.");
+  await page.goto(LOGIN_URL, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch((error: Error) => {
+    if (!/ERR_ABORTED/.test(error.message)) throw error;
+  });
+  // The cookie notice arrives seconds after the form and re-renders it, erasing
+  // whatever was already typed; let it come and decline it first.
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch((error: Error) => {
+    onLog(`A tela de login da Iberia não terminou de carregar em 15s (${error.message.split("\n")[0]}); seguindo assim mesmo.`);
+  });
+  await declineCookies(page, onLog);
   const EMAIL_SELECTOR = 'input[name="loginPage:theForm:loginEmailInput"], input[type="email"], input[name*="mail" i]';
 
   let form: Page | Frame | null = null;
