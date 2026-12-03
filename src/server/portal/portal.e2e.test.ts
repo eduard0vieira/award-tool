@@ -12,7 +12,7 @@ import { hashPassword } from "../auth/passwords.ts";
 import { configureApp } from "../configure-app.ts";
 import { PrismaService } from "../db/prisma.service.ts";
 import { createTestDatabase } from "../db/test-database.ts";
-import { readPortalRecipe, readPortalRoute, readSentLogRow } from "./portal-rows.ts";
+import { readPortalRecipe, readPortalRoute, readSentLogRow, type PortalProgramValue } from "./portal-rows.ts";
 import { PORTAL_STORE, UnconfiguredPortalStore, type NewSentAlert, type PortalStore } from "./portal-store.ts";
 
 class MemoryPortalStore implements PortalStore {
@@ -30,6 +30,10 @@ class MemoryPortalStore implements PortalStore {
   };
   touchLastSent = async (routeIds: string[]) => {
     this.touched.push(routeIds);
+  };
+  programUpdates: { routeIds: string[]; programs: PortalProgramValue[] }[] = [];
+  updatePrograms = async (routeIds: string[], programs: PortalProgramValue[]) => {
+    this.programUpdates.push({ routeIds, programs });
   };
 }
 
@@ -110,7 +114,7 @@ describe("portal endpoints", () => {
       body: JSON.stringify({ source: "LATAM", origin: "GRU", destination: "SCL", cabinClass: "Executiva", outboundText: "Dez 2026: 07 (7)" }),
     });
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { matchedRoutes: 3, lastSentUpdated: true });
+    assert.deepEqual(await response.json(), { matchedRoutes: 3, lastSentUpdated: true, programsUpdated: false });
     const sent = store.recorded.at(-1)!;
     assert.equal(sent.routeId, "27d331e9-6942-4982-b027-c0fc87778b98");
     assert.equal(sent.group, "especiais");
@@ -118,12 +122,34 @@ describe("portal endpoints", () => {
     assert.equal(store.touched.at(-1)!.length, 3);
   });
 
+  test("writes the alert's program values over every copy of the route", async () => {
+    const response = await server.call("/api/portal/sent", {
+      method: "POST",
+      body: JSON.stringify({
+        source: "LATAM",
+        origin: "GRU",
+        destination: "SCL",
+        cabinClass: "Executiva",
+        minK: 35.36,
+        outboundText: "Dez 2026: 07 (7)",
+        programs: [{ name: "Iberia Club", miles: 34000, unit: "Avios" }],
+      }),
+    });
+    assert.equal((await response.json()).programsUpdated, true);
+    const update = store.programUpdates.at(-1)!;
+    assert.equal(update.routeIds.length, 3);
+    assert.deepEqual(update.programs.map((program) => [program.name, program.miles]), [
+      ["LATAM Pass", "35360"],
+      ["Iberia Club", "34000"],
+    ]);
+  });
+
   test("logs an alert with no portal route without a route id", async () => {
     const response = await server.call("/api/portal/sent", {
       method: "POST",
       body: JSON.stringify({ source: "aa", origin: "REC", destination: "MIA", cabinClass: "Econômica", outboundText: "Jan 2027: 10 (2)" }),
     });
-    assert.deepEqual(await response.json(), { matchedRoutes: 0, lastSentUpdated: false });
+    assert.deepEqual(await response.json(), { matchedRoutes: 0, lastSentUpdated: false, programsUpdated: false });
     assert.equal(store.recorded.at(-1)!.routeId, null);
     assert.equal(store.recorded.at(-1)!.group, "economicas");
   });

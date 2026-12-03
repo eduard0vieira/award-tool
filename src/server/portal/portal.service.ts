@@ -12,6 +12,8 @@ import { buildResendList, type ResendList } from "./resend-list.ts";
 export type SentRecord = {
   matchedRoutes: number;
   lastSentUpdated: boolean;
+  // The alert's program values written over the matched routes' lists.
+  programsUpdated: boolean;
   warning?: string;
 };
 
@@ -98,24 +100,38 @@ export class PortalService {
         group: groupOf(route.classe),
         note: `Marcado como enviado no bot por ${who(actor)}`,
       });
-      if (matches.length === 0) return { matchedRoutes: 0, lastSentUpdated: false };
+      if (matches.length === 0) return { matchedRoutes: 0, lastSentUpdated: false, programsUpdated: false };
+      const ids = matches.map((match) => match.id);
+      const warnings: string[] = [];
       // The send is already in the log, which is what the resend list reads; only
       // the portal's own Pendentes tab depends on this column.
+      let lastSentUpdated = true;
       try {
-        await this.store.touchLastSent(
-          matches.map((match) => match.id),
-          sentAt,
-        );
-        return { matchedRoutes: matches.length, lastSentUpdated: true };
+        await this.store.touchLastSent(ids, sentAt);
       } catch (err) {
+        lastSentUpdated = false;
         const reason = err instanceof Error ? err.message : String(err);
         console.error(`[portal] envio gravado, mas last_sent_at não foi atualizado: ${reason}`);
-        return {
-          matchedRoutes: matches.length,
-          lastSentUpdated: false,
-          warning: `O envio foi registrado, mas a data de último envio do trecho no portal não foi atualizada: ${reason}`,
-        };
+        warnings.push(`a data de último envio do trecho no portal não foi atualizada: ${reason}`);
       }
+      const values = route.programas.filter((program) => program.miles !== "");
+      let programsUpdated = false;
+      if (values.length > 0) {
+        try {
+          await this.store.updatePrograms(ids, values);
+          programsUpdated = true;
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : String(err);
+          console.error(`[portal] envio gravado, mas os programas do trecho não foram atualizados: ${reason}`);
+          warnings.push(`os valores dos programas no portal não foram atualizados: ${reason}`);
+        }
+      }
+      return {
+        matchedRoutes: matches.length,
+        lastSentUpdated,
+        programsUpdated,
+        ...(warnings.length > 0 && { warning: `O envio foi registrado, mas ${warnings.join("; e ")}` }),
+      };
     });
   }
 }

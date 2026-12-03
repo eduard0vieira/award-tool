@@ -1,4 +1,13 @@
-import { readPortalRecipe, readPortalRoute, readSentLogRow, type PortalRecipe, type PortalRoute, type SentLogRow } from "./portal-rows.ts";
+import {
+  mergePortalPrograms,
+  readPortalRecipe,
+  readPortalRoute,
+  readSentLogRow,
+  type PortalProgramValue,
+  type PortalRecipe,
+  type PortalRoute,
+  type SentLogRow,
+} from "./portal-rows.ts";
 
 export const PORTAL_STORE = Symbol("PORTAL_STORE");
 
@@ -19,6 +28,7 @@ export interface PortalStore {
   readRecipes(): Promise<PortalRecipe[]>;
   recordSent(alert: NewSentAlert): Promise<{ id: string }>;
   touchLastSent(routeIds: string[], sentAt: string): Promise<void>;
+  updatePrograms(routeIds: string[], programs: PortalProgramValue[]): Promise<void>;
 }
 
 export class PortalError extends Error {
@@ -48,6 +58,7 @@ export class UnconfiguredPortalStore implements PortalStore {
   readRecipes = async () => this.fail();
   recordSent = async () => this.fail();
   touchLastSent = async () => this.fail();
+  updatePrograms = async () => this.fail();
 }
 
 type Session = { accessToken: string; userId: string; expiresAt: number };
@@ -176,4 +187,19 @@ export class SupabasePortalStore implements PortalStore {
       body: JSON.stringify({ last_sent_at: sentAt }),
     });
   }
+  // Read just before writing, so a program someone added in the portal a minute ago survives.
+  async updatePrograms(routeIds: string[], programs: PortalProgramValue[]): Promise<void> {
+    for (const id of routeIds) {
+      const path = `routes?id=eq.${encodeURIComponent(id)}`;
+      const rows = (await (await this.request(`${path}&select=programas`)).json()) as unknown;
+      if (!Array.isArray(rows) || rows.length !== 1) throw new PortalError(`O trecho ${id} do portal não foi encontrado para atualizar os programas.`);
+      const merged = mergePortalPrograms((rows[0] as Record<string, unknown>).programas, programs, `Trecho ${id} do portal`);
+      await this.request(path, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", prefer: "return=minimal" },
+        body: JSON.stringify({ programas: merged }),
+      });
+    }
+  }
+
 }

@@ -188,3 +188,23 @@ export function readPortalRecipe(row: Row): PortalRecipe {
     updatedAt,
   };
 }
+
+export type PortalProgramValue = { name: string; miles: string; milesMax: string; unit: string };
+
+// A sent alert's programs written over the route's list, the way the portal
+// stores them: a program already there gets the new values and keeps every other
+// field (taxas, recomendado...), a new one goes to the end, the rest stay as they are.
+export function mergePortalPrograms(current: unknown, incoming: PortalProgramValue[], context: string): Row[] {
+  if (!Array.isArray(current)) throw new Error(`${context}: o campo "programas" não é uma lista (${JSON.stringify(current)}).`);
+  const merged = current.map((item) => ({ ...(item as Row) }));
+  for (const program of incoming) {
+    if (!program.miles) continue;
+    const key = program.name.trim().toLowerCase();
+    const existing = merged.find((item) => typeof item.name === "string" && item.name.trim().toLowerCase() === key);
+    const values = { miles: program.miles, milesMax: program.milesMax, unit: program.unit };
+    if (existing) Object.assign(existing, values);
+    else merged.push({ name: program.name, ...values, taxas: "" });
+  }
+  return merged;
+}
+
