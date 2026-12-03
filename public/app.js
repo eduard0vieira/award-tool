@@ -3164,6 +3164,7 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   const label = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
+  label.className = "partner-include";
   label.append(checkbox, labelCabin ? `no alerta (${cabin})` : "no alerta");
   const input = document.createElement("input");
   input.type = "number";
@@ -3182,9 +3183,11 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   maxInput.className = "partner-value-input";
   maxInput.setAttribute("aria-label", `Valor máximo de ${program.name} em K ${program.unit}, opcional`);
   const until = document.createElement("span");
+  until.className = "partner-until";
   until.textContent = "a";
   const value = Number(portalValue?.miles);
   const unit = document.createElement("span");
+  unit.className = "partner-unit";
   unit.textContent = `K ${program.unit}`;
   if (Number.isFinite(value) && value >= 1000) {
     input.value = String(value / 1000);
@@ -3193,9 +3196,11 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
     if (estimatedK != null) {
       input.value = String(estimatedK);
       if (estimate.kind === "same_as_search" && searchMaxK != null && searchMaxK > estimatedK) maxInput.value = String(searchMaxK);
-      unit.textContent += " (estimativa)";
-      unit.title = estimate.note;
-      unit.className = "partner-estimate";
+      const tag = document.createElement("span");
+      tag.className = "partner-estimate";
+      tag.textContent = "estimativa";
+      tag.title = estimate.note;
+      unit.append(" ", tag);
     }
   }
   const changed = () => card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
@@ -3229,27 +3234,74 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
 }
 
 // An optional check of the estimate on three of the card's dates: some routes
-// Iberia does not sell at all (GRU → AKL). It only works while the bot's Chrome
-// is logged in to Iberia: since 2026-12-03 Iberia silently refuses the bot's own
-// login. Iberia's search shows flights and seats, not prices, so a match ticks
-// the value from the card's own search.
-function iberiaCheckButton(airline, result, entry, estimate) {
-  const wrap = document.createElement("span");
-  wrap.className = "partner-iberia-check";
+// Iberia does not sell at all (GRU → AKL). Iberia's search shows flights and
+// seats, not prices, so a match ticks the value from the card's own search.
+// Days that failed never count as "no flight": a broken check says it broke.
+function iberiaCheckVerdict(days, airline, filled) {
+  const failed = days.filter((day) => day.error);
+  const found = days.filter((day) => !day.error && day.matching > 0);
+  if (found.length > 0) {
+    return {
+      state: "ok",
+      text: `A Iberia vende esse trecho com voo da ${airline}. ${filled ? "Marquei a Iberia no alerta com o valor da busca." : "Preencha o valor para incluir no alerta."}`,
+    };
+  }
+  if (failed.length === days.length) {
+    const reasons = [...new Set(failed.map((day) => day.error))];
+    return { state: "failed", text: `Não deu para conferir na Iberia: ${reasons.join(" / ")} Nada foi preenchido.` };
+  }
+  if (failed.length > 0) {
+    return {
+      state: "warn",
+      text: `${plural(days.length - failed.length, "data conferida", "datas conferidas")} sem voo da ${airline}, e ${plural(failed.length, "outra falhou", "outras falharam")}. Nada foi preenchido.`,
+    };
+  }
+  return { state: "warn", text: `A Iberia não mostrou voo da ${airline} em nenhuma das datas. Deixe a Iberia fora do alerta.` };
+}
+
+function iberiaCheckDay(day, airline) {
+  const item = document.createElement("li");
+  const when = document.createElement("span");
+  when.className = "partner-check-date";
+  when.textContent = day.date.split("-").reverse().slice(0, 2).join("/");
+  const what = day.error
+    ? "falhou"
+    : day.matching === 0
+      ? `sem voo da ${airline}`
+      : `${plural(day.matching, "voo", "voos")}${day.seats ? `, até ${plural(day.seats, "assento", "assentos")}` : ""}`;
+  item.dataset.state = day.error ? "failed" : day.matching === 0 ? "warn" : "ok";
+  item.append(when, ` ${what}`);
+  return item;
+}
+
+function iberiaCheck(airline, result, entry, estimate) {
   const carriers = (seatsAeroOptions?.carriers ?? []).find((carrier) => carrier.name === airline)?.codes ?? [];
-  if (carriers.length === 0 || result.checkDates.length === 0) return wrap;
+  if (carriers.length === 0 || result.checkDates.length === 0) return null;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "partner-check-button";
   button.textContent = `Conferir na Iberia (${plural(result.checkDates.length, "data", "datas")})`;
   button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia com o Chrome do bot.`;
-  const status = document.createElement("span");
-  const verdict = document.createElement("span");
+  const panel = document.createElement("div");
+  panel.className = "partner-check-result";
+  panel.setAttribute("role", "status");
+  panel.hidden = true;
+  const verdict = document.createElement("p");
   verdict.className = "partner-check-verdict";
-  verdict.hidden = true;
+  const days = document.createElement("ul");
+  days.className = "partner-check-days";
+  panel.append(verdict, days);
+
+  const show = (state, text, dayItems = []) => {
+    panel.hidden = false;
+    panel.dataset.state = state;
+    verdict.textContent = text;
+    days.replaceChildren(...dayItems);
+    days.hidden = dayItems.length === 0;
+  };
   button.addEventListener("click", async () => {
     button.disabled = true;
-    status.textContent = " Conferindo na Iberia, pode levar alguns minutos…";
+    show("running", `Conferindo ${plural(result.checkDates.length, "data", "datas")} na Iberia. Leva alguns minutos.`);
     try {
       const response = await apiFetch("/api/iberia/route-check", {
         method: "POST",
@@ -3258,31 +3310,19 @@ function iberiaCheckButton(airline, result, entry, estimate) {
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body) throw new Error(body?.message || body?.error || `HTTP ${response.status}`);
-      const lines = body.days.map((day) => {
-        const when = day.date.split("-").reverse().slice(0, 2).join("/");
-        if (day.error) return `${when}: a Iberia não mostrou (${day.error.slice(0, 80)})`;
-        if (day.matching === 0) return `${when}: sem voo da ${airline}`;
-        return `${when}: ${plural(day.matching, "voo", "voos")} da ${airline}${day.seats ? `, até ${plural(day.seats, "assento", "assentos")}` : ""}`;
-      });
-      const confirmed = body.days.some((day) => day.matching > 0);
+      const confirmed = body.days.some((day) => !day.error && day.matching > 0);
       const filled = confirmed && result.searchMinK != null;
       if (filled) entry.fill(result.searchMinK, result.searchMaxK);
-      status.textContent = ` ${lines.join(" · ")}.`;
-      verdict.hidden = false;
-      verdict.classList.toggle("is-ok", confirmed);
-      verdict.textContent = confirmed
-        ? `✓ Deu certo: a Iberia vende esse trecho com voo da ${airline}. Pode incluir no alerta${filled ? `: já marquei "no alerta" com o valor da busca.` : "; preencha o valor."}`
-        : `A Iberia não mostrou voo da ${airline} nessas datas. Não preenchi; melhor deixar a Iberia fora do alerta.`;
+      const { state, text } = iberiaCheckVerdict(body.days, airline, filled);
+      const everyDayFailed = body.days.every((day) => day.error);
+      show(state, text, everyDayFailed ? [] : body.days.map((day) => iberiaCheckDay(day, airline)));
+      button.disabled = confirmed;
     } catch (err) {
-      status.textContent = "";
-      verdict.hidden = false;
-      verdict.classList.remove("is-ok");
-      verdict.textContent = `A conferência na Iberia falhou: ${err.message}`;
+      show("failed", `Não deu para conferir na Iberia: ${err.message}`);
       button.disabled = false;
     }
   });
-  wrap.append(button, status, verdict);
-  return wrap;
+  return { button, panel };
 }
 
 // Seats Aero only knows direct flights, so a route with a connection comes back
@@ -3344,7 +3384,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
     if (programs.size === 0) continue;
     const title = document.createElement("p");
     title.className = "partner-programs-title";
-    title.textContent = `Também costuma sair por, na ${airline}:`;
+    title.textContent = `Outros programas que emitem ${airline}`;
     const list = document.createElement("ul");
     list.className = "partner-programs-list";
     const ordered = [...programs.values()].sort(
@@ -3352,6 +3392,9 @@ function renderPartnerPrograms(card, bar, holder, results) {
     );
     for (const program of ordered) {
       const item = document.createElement("li");
+      item.className = "partner-row";
+      const head = document.createElement("div");
+      head.className = "partner-name";
       const name = document.createElement("strong");
       name.textContent = program.name;
       const facts = program.values.map((value) => {
@@ -3361,16 +3404,26 @@ function renderPartnerPrograms(card, bar, holder, results) {
       if (program.routesInPortal > 0) facts.push(`usado em ${plural(program.routesInPortal, "rota", "rotas")} do portal`);
       if (program.inPartnerMap && program.routesInPortal === 0) facts.push("parceiro no mapa do portal");
       const detail = document.createElement("span");
-      detail.textContent = facts.join(" · ");
-      item.append(name, detail);
+      detail.className = "partner-meta";
+      detail.textContent = facts.join(", ");
+      head.append(name, detail);
+      const values = document.createElement("div");
+      values.className = "partner-values";
+      const actions = document.createElement("div");
+      actions.className = "partner-actions";
+      const panels = [];
       for (const result of results) {
         const portalValue = program.values.find((value) => value.cabin === result.cabin && !value.reversed) ?? program.values.find((value) => value.cabin === result.cabin);
         const estimate = program.estimates?.[result.cabin];
         const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, estimate, result.searchMinK, result.searchMaxK);
         picks.push(entry);
-        item.appendChild(entry.pick);
+        values.appendChild(entry.pick);
         if (program.name === "Iberia Club" && estimate?.kind === "same_as_search" && !portalValue) {
-          item.appendChild(iberiaCheckButton(airline, result, entry, estimate));
+          const check = iberiaCheck(airline, result, entry, estimate);
+          if (check) {
+            actions.appendChild(check.button);
+            panels.push(check.panel);
+          }
         }
       }
       const search = programSearch(program.name, results[0].cabin);
@@ -3378,11 +3431,12 @@ function renderPartnerPrograms(card, bar, holder, results) {
         const check = document.createElement("button");
         check.type = "button";
         check.className = "partner-check-button";
-        check.textContent = search.tab === "seatsaero" ? "Conferir no Seats Aero" : "Conferir no bot";
+        check.textContent = search.tab === "seatsaero" ? "Abrir no Seats Aero" : "Abrir no bot";
         check.title = `Abre a busca de ${program.name} com ${results[0].origin} → ${results[0].destination} preenchido`;
         check.addEventListener("click", () => openProgramSearch(search, results[0].origin, results[0].destination));
-        item.appendChild(check);
+        actions.appendChild(check);
       }
+      item.append(head, values, actions, ...panels);
       list.appendChild(item);
     }
     holder.append(title, list);
@@ -3426,7 +3480,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
   const note = document.createElement("p");
   note.className = "partner-programs-note";
   note.textContent =
-    "Valores do portal, como foram digitados. Marque \"no alerta\" para o programa sair no alerta com o valor ao lado. O parceiro emite a companhia, mas pode não ter o mesmo assento: confira antes de anunciar.";
+    "Os valores vêm do portal, como foram digitados. Marque \"no alerta\" para o programa sair no alerta. O parceiro emite a companhia, mas pode não ver o mesmo assento: confira antes de anunciar.";
   holder.appendChild(note);
   holder.hidden = false;
 }
