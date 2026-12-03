@@ -340,6 +340,10 @@
           <input type="checkbox" id="seatsaero-round-trip" name="round-trip" checked />
           Ida e volta
         </label>
+        <label class="checkbox" title="Inclui voos com escala. Precisa da companhia escolhida; cada dia que mistura companhias gasta uma busca a mais da cota.">
+          <input type="checkbox" id="seatsaero-connections" name="connections" />
+          Com conexão
+        </label>
         <button type="button" class="action-button queue-button" data-queue-source="seatsaero">Adicionar à fila</button>
         <button type="submit">Buscar</button>
 
@@ -372,8 +376,9 @@
         </fieldset>
 
         <p class="hint">
-          Disponibilidade guardada pelo Seats Aero, um ano à frente. O bot lê só voos diretos: com conexão o Seats Aero
-          dá um preço por dia misturando companhias, sem dizer de qual é. Escolher a companhia marca os
+          Disponibilidade guardada pelo Seats Aero, um ano à frente, só voos diretos. "Com conexão" inclui escalas e
+          precisa da companhia: quando um dia mistura companhias, o bot abre o detalhe dele para achar o preço só dela,
+          uma busca a mais da cota por dia (até 30 por trecho). Escolher a companhia marca os
           programas que acham vaga nela (o mesmo mapa do portal) e deixa só as datas voadas por ela. Cada trecho gasta
           uma busca da cota diária de 1.000, dividida com o portal. O dado não é ao vivo: datas com dado mais velho que
           o limite saem do resultado, e o aviso conta quantas.

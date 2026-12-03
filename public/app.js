@@ -220,6 +220,7 @@ const seatsaeroOriginInput = document.getElementById("seatsaero-origin");
 const seatsaeroDestinationInput = document.getElementById("seatsaero-destination");
 const seatsaeroCabinSelect = document.getElementById("seatsaero-cabin");
 const seatsaeroRoundTripCheckbox = document.getElementById("seatsaero-round-trip");
+const seatsaeroConnectionsCheckbox = document.getElementById("seatsaero-connections");
 const seatsaeroCarrierSelect = document.getElementById("seatsaero-carrier");
 const seatsaeroCeilingInput = document.getElementById("seatsaero-ceiling");
 const seatsaeroMaxAgeSelect = document.getElementById("seatsaero-max-age");
@@ -668,7 +669,7 @@ function historyCabins(item) {
   if (item.program === "SMILES") return [["Econômica", "cabin-economy"], ["Conforto", "cabin-premium"], ["Executiva", "cabin-business"]];
   if (item.program === "SEATSAERO") {
     const programs = item.request?.programs?.length ?? 0;
-    const label = (SEATSAERO_CABIN_LABELS[item.cabin] || "Cabine n/d") + (item.request?.carrier ? `, ${item.request.carrier}` : "");
+    const label = (SEATSAERO_CABIN_LABELS[item.cabin] || "Cabine n/d") + (item.request?.carrier ? `, ${item.request.carrier}` : "") + (item.request?.connections ? ", com conexão" : "");
     return [[label + (programs ? `, ${programs} ${programs === 1 ? "programa" : "programas"}` : ""), AA_CABIN_CLASSES[item.cabin] || "cabin-economy"]];
   }
   if (item.program === "AA") {
@@ -4441,7 +4442,7 @@ function recipeNotice(recipe) {
 
 // `recipe` is the portal's saved search for the route; without it the programs
 // come from the airline map and there is no ceiling.
-async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier, programs, ceiling, maxAgeHours, recipe }) {
+async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier, programs, ceiling, maxAgeHours, connections, recipe }) {
   activateTab("seatsaero");
   try {
     await loadSeatsAeroOptions();
@@ -4453,6 +4454,7 @@ async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier
   seatsaeroOriginInput.value = origin;
   seatsaeroDestinationInput.value = destination;
   seatsaeroRoundTripCheckbox.checked = Boolean(roundTrip);
+  seatsaeroConnectionsCheckbox.checked = Boolean(connections);
   if (cabin) seatsaeroCabinSelect.value = cabin;
   seatsaeroCarrierSelect.value = seatsAeroCarrier(carrier) ? carrier : "";
   const recipePrograms = recipe?.programs.length ? recipe.programs : null;
@@ -4471,7 +4473,7 @@ async function startSeatsAeroSearch(origin, destination, options, roundTrip, ses
   const cabinLabel = SEATSAERO_CABIN_LABELS[options.cabin] || options.cabin;
   const card = createJobCard(seatsaeroQueue, {
     program: "Seats Aero",
-    detail: [cabinLabel, options.carrier].filter(Boolean).join(", "),
+    detail: [cabinLabel, options.carrier, options.connections && "com conexão"].filter(Boolean).join(", "),
     origin,
     destination,
     roundTrip,
@@ -4531,6 +4533,13 @@ function seatsaeroArgs() {
   }
   const options = { cabin: seatsaeroCabinSelect.value, programs, maxAgeHours: Number(seatsaeroMaxAgeSelect.value) };
   if (seatsaeroCarrierSelect.value) options.carrier = seatsaeroCarrierSelect.value;
+  if (seatsaeroConnectionsCheckbox.checked) {
+    if (!options.carrier) {
+      showNotice(seatsaeroNotice, "Para buscar com conexão, escolha a companhia que opera: sem ela o preço do dia pode ser de outra companhia.");
+      return null;
+    }
+    options.connections = true;
+  }
   const ceilingK = parseFloat(seatsaeroCeilingInput.value);
   if (Number.isFinite(ceilingK) && ceilingK > 0) options.ceiling = ceilingK * 1000;
   return [origin, destination, options, seatsaeroRoundTripCheckbox.checked];
