@@ -13,7 +13,7 @@ import { SeatsAeroSearchDto } from "./seatsaero-search.dto.ts";
 export const SEATSAERO_POOL = Symbol("SEATSAERO_POOL");
 
 export const DEFAULT_MAX_AGE_HOURS = 48;
-const SEARCH_DAYS = 365;
+export const SEARCH_DAYS = 365;
 const LOW_QUOTA = 100;
 
 const CABIN_LABELS: Record<SeatsAeroCabin, { label: string; colorClass: string }> = {
@@ -23,7 +23,7 @@ const CABIN_LABELS: Record<SeatsAeroCabin, { label: string; colorClass: string }
   first: { label: "Primeira Classe", colorClass: "cabin-first" },
 };
 
-function saoPauloDay(offsetDays: number): string {
+export function saoPauloDay(offsetDays: number): string {
   const date = new Date(Date.now() + offsetDays * 86_400_000);
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(date);
 }

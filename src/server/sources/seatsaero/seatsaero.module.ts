@@ -3,6 +3,7 @@ import type { SeatsAeroSession } from "../../../scrapers/seatsaero/seatsaero.scr
 import { config } from "../../config.ts";
 import { JobsModule } from "../../jobs/jobs.module.ts";
 import { sessionPoolProvider } from "../session-pool.provider.ts";
+import { SeatsAeroPartnerValues } from "./partner-values.service.ts";
 import { SeatsAeroController } from "./seatsaero.controller.ts";
 import { SEATSAERO_POOL, SeatsAeroSource } from "./seatsaero.source.ts";
 
@@ -21,6 +22,7 @@ import { SEATSAERO_POOL, SeatsAeroSource } from "./seatsaero.source.ts";
       closeSession: async (session) => session.controller.abort(),
     }),
     SeatsAeroSource,
+    SeatsAeroPartnerValues,
   ],
   exports: [SeatsAeroSource],
 })

@@ -2,6 +2,7 @@ import "reflect-metadata";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { validateBody } from "../../validation.ts";
+import { PartnerValuesDto } from "./partner-values.dto.ts";
 import { SeatsAeroSearchDto } from "./seatsaero-search.dto.ts";
 import { SeatsAeroSource } from "./seatsaero.source.ts";
 
@@ -31,3 +32,19 @@ describe("seats aero request", () => {
     assert.equal(a.maxAgeHours, 48);
   });
 });
+
+describe("partner values request", () => {
+  const partners = { origin: "gru", destination: "doh", cabin: "economy", carrier: "Qatar Airways", programs: ["british", "finnair"] };
+
+  test("accepts the airline and the partner programs", async () => {
+    const request = await validateBody(PartnerValuesDto, partners);
+    assert.equal(request.destination, "DOH");
+    assert.equal(request.carrier, "Qatar Airways");
+  });
+
+  test("refuses a request without the airline, since other airlines' flights would set the value", async () => {
+    const { carrier: _carrier, ...withoutCarrier } = partners;
+    await assert.rejects(validateBody(PartnerValuesDto, withoutCarrier), /companhia que o bot conhece/);
+  });
+});
+
