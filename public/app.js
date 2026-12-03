@@ -3084,7 +3084,7 @@ async function fetchPartnerPrograms(source, origin, destination, option) {
   const response = await apiFetch(`/api/portal/programs?${params}`);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.message || body?.error || `o servidor respondeu HTTP ${response.status}`);
-  return { cabin: option.cabinClass, origin, destination, airlines: body.airlines };
+  return { cabin: option.cabinClass, origin, destination, roundTrip: hasDays(option.inbound), airlines: body.airlines };
 }
 
 const CABIN_BY_PORTAL_NAME = { "Econômica": "economy", "Premium Economy": "premium", Executiva: "business", "Primeira Classe": "first" };
@@ -3163,6 +3163,12 @@ function partnerPick(card, program, cabin, labelCabin, portalValue) {
   return {
     pick,
     cabin,
+    name: program.name,
+    fill(k) {
+      input.value = String(k);
+      checkbox.checked = true;
+      changed();
+    },
     read() {
       if (!checkbox.checked) return null;
       const k = parseFloat(input.value);
@@ -3170,6 +3176,39 @@ function partnerPick(card, program, cabin, labelCabin, portalValue) {
       return { name: program.name, miles: Math.round(k * 1000), unit: program.unit };
     },
   };
+}
+
+// Seats Aero only knows direct flights, so a route with a connection comes back
+// empty for every program and says so instead of filling anything.
+async function fillFromSeatsAero(results, airline, names, seatsAeroIds, picks) {
+  const lines = [];
+  let quota = null;
+  for (const result of results) {
+    const directions = [[result.origin, result.destination], ...(result.roundTrip ? [[result.destination, result.origin]] : [])];
+    const lowest = new Map();
+    for (const [origin, destination] of directions) {
+      const response = await apiFetch("/api/seatsaero/partner-values", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ origin, destination, cabin: CABIN_BY_PORTAL_NAME[result.cabin], carrier: airline, programs: names.map((name) => seatsAeroIds.get(name)) }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(body?.message || body?.error || `O Seats Aero não respondeu (HTTP ${response.status}).`);
+      quota = body.quotaRemaining ?? quota;
+      for (const value of body.values) {
+        if (value.minK == null) continue;
+        const known = lowest.get(value.name);
+        if (!known || value.minK < known.minK) lowest.set(value.name, value);
+      }
+    }
+    for (const name of names) {
+      const found = lowest.get(name);
+      const entry = picks.find((candidate) => candidate.cabin === result.cabin && candidate.name === name);
+      if (found && entry) entry.fill(found.minK);
+      lines.push(found ? `${name} ${found.minK}K` : `${name} sem vaga direta`);
+    }
+  }
+  return `${lines.join(" · ")}.${quota != null ? ` Restam ${quota} buscas hoje no Seats Aero.` : ""}`;
 }
 
 function renderPartnerPrograms(card, bar, holder, results) {
@@ -3233,6 +3272,34 @@ function renderPartnerPrograms(card, bar, holder, results) {
     }
     holder.append(title, list);
   }
+  const seatsAeroIds = new Map((seatsAeroOptions?.programs ?? []).map((program) => [program.name, program.id]));
+  const carriers = new Set((seatsAeroOptions?.carriers ?? []).map((carrier) => carrier.name));
+  for (const airline of byAirline.keys()) {
+    const askable = [...byAirline.get(airline).keys()].filter((name) => seatsAeroIds.has(name));
+    if (askable.length === 0 || !carriers.has(airline)) continue;
+    const row = document.createElement("p");
+    row.className = "partner-programs-fetch";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    button.textContent = `Buscar valores no Seats Aero${byAirline.size > 1 ? ` (${airline})` : ""}`;
+    button.title = "Uma busca da cota do Seats Aero por trecho. Só acha voo direto.";
+    const status = document.createElement("span");
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "Buscando…";
+      try {
+        status.textContent = await fillFromSeatsAero(results, airline, askable, seatsAeroIds, picks);
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    row.append(button, status);
+    holder.appendChild(row);
+  }
+
   bar.partnersFor = (cabin) => {
     const chosen = new Map();
     for (const entry of picks.filter((candidate) => candidate.cabin === cabin)) {
@@ -3349,8 +3416,8 @@ function appendMarkSent(block, request) {
       setIconLabel(button, "check", "Enviado");
       status.textContent =
         body.matchedRoutes > 0
-          ? body.warning || "Registrado no portal de alertas."
-          : "Registrado no histórico do portal. Esse trecho, com essa companhia e cabine, não está cadastrado lá, então não aparece em Reenvios.";
+          ? body.warning || (body.programsUpdated ? "Registrado no portal de alertas, com os valores dos programas atualizados no trecho." : "Registrado no portal de alertas.")
+          : "Registrado no histórico do portal. Esse trecho, com essa companhia e cabine, não está cadastrado lá, então não aparece em Reenvios nem teve os valores atualizados.";
     } catch (err) {
       button.disabled = false;
       status.textContent = err.message;

@@ -1164,6 +1164,14 @@ input[type="number"] {
   color: var(--ink);
 }
 
+.partner-programs-fetch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  margin: var(--e2) 0 0;
+}
+
 .partner-programs-note {
   margin: var(--e1) 0 0;
   font-size: var(--text-xs);
