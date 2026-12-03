@@ -78,6 +78,27 @@ describe("portal endpoints", () => {
     assert.equal(body.neverSent.length, 1);
   });
 
+  test("lists the programs that book the airline, with the route's portal value", async () => {
+    const response = await server.call("/api/portal/programs?source=aa&origin=GIG&destination=DFW&cabin=Executiva");
+    assert.equal(response.status, 200);
+    const { airlines } = await response.json();
+    assert.equal(airlines[0].airline, "American Airlines");
+    const programs = airlines[0].programs;
+    assert.equal(programs[0].thisRoute.reversed, false);
+    assert.ok(programs.some((program: { name: string; inPartnerMap: boolean }) => program.name === "Etihad Guest" && program.inPartnerMap));
+  });
+
+  test("names one airline per operator when the source says who flies", async () => {
+    const response = await server.call("/api/portal/programs?source=SMILES&operators=AA,LA&origin=GRU&destination=SCL&cabin=Executiva");
+    const { airlines } = await response.json();
+    assert.deepEqual(airlines.map((entry: { airline: string }) => entry.airline), ["American Airlines", "LATAM"]);
+  });
+
+  test("refuses a programs query without a valid route", async () => {
+    const response = await server.call("/api/portal/programs?source=aa&origin=GI&destination=DFW&cabin=Executiva");
+    assert.equal(response.status, 400);
+  });
+
   test("refuses a number of days out of range", async () => {
     const response = await server.call("/api/portal/resend?days=0");
     assert.equal(response.status, 400);

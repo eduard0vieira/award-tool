@@ -1,9 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { portalRoute } from "../../outputs/alerts.ts";
+import { portalAirlines, portalRoute, sourceProgram } from "../../outputs/alerts.ts";
 import { alertRequestFrom } from "../alerts/alert-request.ts";
 import { CreateAlertDto } from "../alerts/create-alert.dto.ts";
 import type { Actor } from "../auth/actor.ts";
 import { PrismaService } from "../db/prisma.service.ts";
+import { partnerPrograms, type PartnerProgram } from "./partner-programs.ts";
 import { routeKey } from "./portal-rows.ts";
 import { PORTAL_STORE, PortalError, PortalNotConfiguredError, type PortalGroup, type PortalStore } from "./portal-store.ts";
 import { buildResendList, type ResendList } from "./resend-list.ts";
@@ -59,6 +60,21 @@ export class PortalService {
         }),
       ]);
       return buildResendList(routes, log, botSearches, new Date(), days, recipes);
+    });
+  }
+
+  partnerPrograms(
+    search: { source: string; operators: string[]; origin: string; destination: string; cabin: string },
+  ): Promise<PortalResult<{ airline: string; programs: PartnerProgram[] }[]>> {
+    const airlines = portalAirlines(search.source, search.operators);
+    return this.attempt(async () => {
+      if (airlines.length === 0) return [];
+      const routes = await this.store.readRoutes();
+      const searched = sourceProgram(search.source);
+      return airlines.map((airline) => ({
+        airline,
+        programs: partnerPrograms(routes, { ...search, airline }).filter((program) => program.name !== searched),
+      }));
     });
   }
 

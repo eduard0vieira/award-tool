@@ -140,6 +140,20 @@ export function operatorsAirline(operators: Operator[]): string {
   return names.join(" + ");
 }
 
+// The portal airlines behind a search, named as an alert from it would name
+// them; one per operator when the source knows who flies (Smiles). "Outra"
+// stands for a program with no airline of its own, and it is left out.
+export function portalAirlines(source: string, operatorCodes: string[] = []): string[] {
+  const named = operatorCodes.map((code) => PORTAL_AIRLINE_BY_CODE[code.toUpperCase()]).filter((name): name is string => name != null);
+  const airlines = operatorCodes.length > 0 ? named : [SOURCE_INFO[source]?.airline ?? "Outra"];
+  return [...new Set(airlines)].filter((airline) => airline !== "Outra");
+}
+
+// The program the source itself searches, so a list of other programs can leave it out.
+export function sourceProgram(source: string): string | null {
+  return SOURCE_INFO[source]?.program ?? null;
+}
+
 export function portalRoute(request: AlertRequest) {
   const info = SOURCE_INFO[request.source] ?? { airline: "Outra", program: request.source, unit: "milhas" };
   const miles = request.minK != null ? String(Math.round(request.minK * 1000)) : "";
