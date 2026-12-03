@@ -1,4 +1,4 @@
-import { SEATS_AERO_CARRIERS, seatsAeroProgram } from "../../scrapers/seatsaero/seatsaero-programs.ts";
+import { SEATS_AERO_CARRIERS, SEATS_AERO_PROGRAMS, seatsAeroProgram } from "../../scrapers/seatsaero/seatsaero-programs.ts";
 import type { PortalRoute } from "./portal-rows.ts";
 
 // The partners come from the map of which programs find seats on each airline
@@ -13,6 +13,8 @@ export type PartnerProgramQuery = { airline: string; origin: string; destination
 
 export type PartnerProgram = {
   name: string;
+  // Avios, milhas or pontos: how the portal writes this program's values.
+  unit: string;
   // Portal routes of this airline that list the program: how often the team used it.
   routesInPortal: number;
   // The value the portal has for this exact route and cabin, as typed there.
@@ -44,6 +46,8 @@ export function partnerPrograms(routes: PortalRoute[], query: PartnerProgramQuer
   const reverse = routeValues(airlineRoutes, query, true);
   const partners = mappedPrograms(query.airline);
 
+  const units = new Map<string, string>();
+  for (const route of routes) for (const program of route.programs) if (program.name && program.unit && !units.has(program.name)) units.set(program.name, program.unit);
   const counts = new Map<string, number>();
   for (const route of airlineRoutes) {
     for (const name of new Set(route.programs.map((program) => program.name).filter(Boolean))) counts.set(name, (counts.get(name) ?? 0) + 1);
@@ -54,6 +58,7 @@ export function partnerPrograms(routes: PortalRoute[], query: PartnerProgramQuer
     const value = exact.get(name) ?? reverse.get(name);
     return {
       name,
+      unit: value?.unit ?? units.get(name) ?? SEATS_AERO_PROGRAMS.find((program) => program.name === name)?.unit ?? "milhas",
       routesInPortal: counts.get(name) ?? 0,
       thisRoute: value ? { ...value, reversed: !exact.has(name) } : null,
       inPartnerMap: partners.includes(name),

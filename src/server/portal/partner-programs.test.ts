@@ -25,7 +25,8 @@ describe("partner programs", () => {
   });
 
   test("fills in the partner map's programs the portal never used", () => {
-    assert.deepEqual(programs.get("Etihad Guest"), { name: "Etihad Guest", routesInPortal: 0, thisRoute: null, inPartnerMap: true });
+    assert.deepEqual(programs.get("Etihad Guest"), { name: "Etihad Guest", unit: "milhas", routesInPortal: 0, thisRoute: null, inPartnerMap: true });
+    assert.equal(programs.get("Finnair Plus")!.unit, "Avios");
     assert.equal(programs.get("Finnair Plus")!.inPartnerMap, false);
   });
 
