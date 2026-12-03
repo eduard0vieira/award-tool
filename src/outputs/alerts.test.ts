@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { mirrorCaption, operatorsAirline } from "./alerts.ts";
+import { mirrorCaption, operatorsAirline, portalAirlines, portalRoute } from "./alerts.ts";
 
 describe("return caption", () => {
   // The outbound caption exactly as the portal's ?render page wrote it.
@@ -45,3 +45,34 @@ describe("return caption", () => {
     assert.equal(operatorsAirline([{ code: "MK", name: "Air Mauritius" }]), "Air Mauritius");
   });
 });
+
+describe("portal route of an alert", () => {
+  const request = {
+    source: "QR",
+    origin: "GRU",
+    destination: "DOH",
+    cabinClass: "Econômica",
+    minK: 35,
+    maxK: 47.5,
+    outboundText: "Mar 2027: 28",
+    returnText: "",
+  };
+
+  test("lists the searched program first and the partners after it, as the portal stores them", () => {
+    const route = portalRoute({ ...request, partners: [{ name: "Iberia Club", miles: 35000, unit: "Avios" }] });
+    assert.deepEqual(
+      route.programas.map((program) => [program.name, program.miles, program.milesMax, program.unit]),
+      [
+        ["Qatar Privilege Club", "35000", "47500", "Avios"],
+        ["Iberia Club", "35000", "", "Avios"],
+      ],
+    );
+  });
+
+  test("names the airline from the source, or one per operator", () => {
+    assert.deepEqual(portalAirlines("QR"), ["Qatar Airways"]);
+    assert.deepEqual(portalAirlines("SMILES", ["AA", "G3", "AA"]), ["American Airlines", "GOL"]);
+    assert.deepEqual(portalAirlines("VIR"), []);
+  });
+});
+

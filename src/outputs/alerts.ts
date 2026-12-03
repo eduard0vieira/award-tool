@@ -50,6 +50,8 @@ export type AlertRequest = {
   outboundText: string; // "Mmm YYYY: DD, DD", the format the portal parses
   returnText: string;
   tip?: string;
+  // Other programs for the same flight, in absolute miles or Avios.
+  partners?: { name: string; miles: number; unit: string }[];
 };
 
 export type GeneratedAlert = {
@@ -165,7 +167,10 @@ export function portalRoute(request: AlertRequest) {
     destinoSigla: request.destination.toUpperCase(),
     companhia: request.operators?.length ? operatorsAirline(request.operators) : info.airline,
     classe: request.cabinClass,
-    programas: [{ name: info.program, miles, milesMax, unit: info.unit, taxas: "" }],
+    programas: [
+      { name: info.program, miles, milesMax, unit: info.unit, taxas: "" },
+      ...(request.partners ?? []).map((partner) => ({ name: partner.name, miles: String(Math.round(partner.miles)), milesMax: "", unit: partner.unit, taxas: "" })),
+    ],
     datasIdaText: request.outboundText || "",
     datasVoltaText: request.returnText || "",
     ...(request.tip && { puloDoGato: request.tip }),

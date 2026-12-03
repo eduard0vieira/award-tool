@@ -4,8 +4,10 @@ import {
   ArrayMinSize,
   IsArray,
   IsNotEmpty,
+  IsIn,
   IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
   Matches,
   MaxLength,
@@ -19,6 +21,20 @@ export class OperatorDto {
   @IsString({ message: "Cada companhia em operators deve ter um nome." })
   @IsNotEmpty({ message: "Cada companhia em operators deve ter um nome." })
   name!: string;
+}
+
+export class PartnerValueDto {
+  @IsString({ message: "Cada programa em programs deve ter um nome." })
+  @IsNotEmpty({ message: "Cada programa em programs deve ter um nome." })
+  @MaxLength(60, { message: "O nome de um programa em programs aceita no máximo 60 caracteres." })
+  name!: string;
+
+  @IsNumber({}, { message: "O valor de cada programa em programs deve ser um número de milhas ou Avios." })
+  @IsPositive({ message: "O valor de cada programa em programs deve ser maior que zero." })
+  miles!: number;
+
+  @IsIn(["Avios", "milhas", "pontos"], { message: "A unidade de cada programa em programs deve ser Avios, milhas ou pontos." })
+  unit!: string;
 }
 
 export class CreateAlertDto {
@@ -70,4 +86,13 @@ export class CreateAlertDto {
   @ValidateNested({ each: true })
   @Type(() => OperatorDto)
   operators?: OperatorDto[];
+
+  // Other programs that issue the same flight, with the value typed in the
+  // card; they join the alert's "Quanto cada programa cobra" after the searched one.
+  @IsOptional()
+  @IsArray({ message: "O campo programs deve ser uma lista de programas." })
+  @ArrayMaxSize(8, { message: "O alerta aceita no máximo 8 programas parceiros." })
+  @ValidateNested({ each: true })
+  @Type(() => PartnerValueDto)
+  programs?: PartnerValueDto[];
 }
