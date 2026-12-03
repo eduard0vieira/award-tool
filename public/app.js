@@ -3091,6 +3091,7 @@ async function fetchPartnerPrograms(source, origin, destination, option) {
     destination,
     roundTrip: hasDays(option.inbound),
     searchMinK: mins.length > 0 ? Math.min(...mins) : null,
+    checkDates: cheapestDates(option.outbound, 3),
     airlines: body.airlines,
   };
 }
@@ -3135,6 +3136,15 @@ function openProgramSearch(search, origin, destination) {
   originInput.scrollIntoView({ block: "center" });
 }
 
+// The dates of the section's lowest value, spread across the year.
+function cheapestDates(section, count) {
+  if (!hasDays(section)) return [];
+  const cheapest = section.days.filter((day) => day.valueK === section.min);
+  const pool = cheapest.length > 0 ? cheapest : section.days;
+  if (pool.length <= count) return pool.map((day) => day.date);
+  return Array.from({ length: count }, (_, i) => pool[Math.round((i * (pool.length - 1)) / (count - 1))].date);
+}
+
 function formatPortalMiles(miles, unit) {
   const value = Number(miles);
   if (!Number.isFinite(value)) return `${miles} ${unit}`;
@@ -3162,7 +3172,7 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
   unit.textContent = `K ${program.unit}`;
   if (Number.isFinite(value) && value >= 1000) {
     input.value = String(value / 1000);
-  } else if (estimate) {
+  } else if (estimate && !(estimate.kind === "same_as_search" && program.name === "Iberia Club")) {
     const estimatedK = estimate.kind === "fixed" ? estimate.miles / 1000 : searchMinK;
     if (estimatedK != null) {
       input.value = String(estimatedK);
@@ -3194,6 +3204,50 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
       return { name: program.name, miles: Math.round(k * 1000), unit: program.unit };
     },
   };
+}
+
+// Before trusting "Iberia charges what Qatar charges", three of the card's dates
+// on Iberia's own search: some routes Iberia does not sell at all (GRU → AKL).
+// Iberia's search shows flights and seats, not prices, so a match fills the
+// value from the card's own search, the rule the estimate's note explains.
+function iberiaCheckButton(airline, result, entry, estimate) {
+  const wrap = document.createElement("span");
+  wrap.className = "partner-iberia-check";
+  const carriers = (seatsAeroOptions?.carriers ?? []).find((carrier) => carrier.name === airline)?.codes ?? [];
+  if (carriers.length === 0 || result.checkDates.length === 0) return wrap;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "partner-check-button";
+  button.textContent = `Conferir na Iberia (${plural(result.checkDates.length, "data", "datas")})`;
+  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia, com o login do Chrome do bot.`;
+  const status = document.createElement("span");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.textContent = " Conferindo na Iberia, pode levar alguns minutos…";
+    try {
+      const response = await apiFetch("/api/iberia/route-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ origin: result.origin, destination: result.destination, dates: result.checkDates, carriers, cabin: IBERIA_CABIN_BY_PORTAL_NAME[result.cabin] }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body) throw new Error(body?.message || body?.error || `HTTP ${response.status}`);
+      const lines = body.days.map((day) => {
+        const when = day.date.split("-").reverse().slice(0, 2).join("/");
+        if (day.error) return `${when}: a Iberia não mostrou (${day.error.slice(0, 80)})`;
+        if (day.matching === 0) return `${when}: sem voo da ${airline}`;
+        return `${when}: ${plural(day.matching, "voo", "voos")} da ${airline}${day.seats ? `, até ${plural(day.seats, "assento", "assentos")}` : ""}`;
+      });
+      const confirmed = body.days.some((day) => day.matching > 0);
+      if (confirmed && result.searchMinK != null) entry.fill(result.searchMinK);
+      status.textContent = ` ${lines.join(" · ")}. ${confirmed ? "Preenchido com o valor da Qatar." : "Não preenchi."}`;
+    } catch (err) {
+      status.textContent = ` A conferência falhou: ${err.message}`;
+      button.disabled = false;
+    }
+  });
+  wrap.append(button, status);
+  return wrap;
 }
 
 // Seats Aero only knows direct flights, so a route with a connection comes back
@@ -3273,9 +3327,13 @@ function renderPartnerPrograms(card, bar, holder, results) {
       item.append(name, detail);
       for (const result of results) {
         const portalValue = program.values.find((value) => value.cabin === result.cabin && !value.reversed) ?? program.values.find((value) => value.cabin === result.cabin);
-        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, program.estimates?.[result.cabin], result.searchMinK);
+        const estimate = program.estimates?.[result.cabin];
+        const entry = partnerPick(card, program, result.cabin, severalCabins, portalValue, estimate, result.searchMinK);
         picks.push(entry);
         item.appendChild(entry.pick);
+        if (program.name === "Iberia Club" && estimate?.kind === "same_as_search" && !portalValue) {
+          item.appendChild(iberiaCheckButton(airline, result, entry, estimate));
+        }
       }
       const search = programSearch(program.name, results[0].cabin);
       if (search) {
