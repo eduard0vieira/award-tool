@@ -569,6 +569,26 @@ button[type="submit"]:hover:not(:disabled) {
   font-weight: 600;
 }
 
+/* Sources on the left, the team's own tools on the right: one tab list, two kinds of place. */
+.tab-tool {
+  font-size: var(--text-sm);
+}
+
+.tab-button:not(.tab-tool) + .tab-tool {
+  position: relative;
+  margin-left: auto;
+}
+
+.tab-button:not(.tab-tool) + .tab-tool::before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: calc(var(--e3) * -1);
+  width: 1px;
+  background: var(--line);
+}
+
 .tab-button:disabled {
   background: transparent;
   color: var(--line-strong);
