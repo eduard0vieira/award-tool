@@ -304,12 +304,15 @@
             <input id="qatar-ceiling" name="ceiling" type="number" min="1" step="0.5" value="70" placeholder="ex.: 70" autocomplete="off" />
           </div>
         </div>
-        <p class="hint">
-          Calendário de prêmios do Privilege Club, na Econômica: o menor valor do dia em Avios, só nos voos operados
-          pela própria Qatar. Sem teto, entram só as tarifas off-peak e peak (passe o mouse na data para ver qual é);
-          a Flexi, que custa perto do dobro, só entra com teto. Precisa da sessão logada no Chrome do bot; se ela
-          cair, a busca pede o login com o código do e-mail e espera.
-        </p>
+        <p class="hint">Econômica, só voos operados pela própria Qatar. Precisa da sessão logada no Chrome do bot.</p>
+        <details class="form-help card-fold">
+          <summary class="card-fold-title">Como funciona</summary>
+          <p class="hint">
+            Calendário de prêmios do Privilege Club: o menor valor do dia em Avios. Sem teto, entram só as tarifas
+            off-peak e peak (passe o mouse na data para ver qual é); a Flexi, que custa perto do dobro, só entra com
+            teto. Se a sessão cair, a busca pede o login com o código do e-mail e espera.
+          </p>
+        </details>
       </form>
 
       <p id="qatar-notice" class="notice" hidden></p>
@@ -375,14 +378,17 @@
           <div id="seatsaero-program-list" class="seatsaero-program-list" role="group" aria-label="Programas"></div>
         </details>
 
-        <p class="hint">
-          Disponibilidade guardada pelo Seats Aero, um ano à frente, só voos diretos. "Com conexão" inclui escalas e
-          precisa da companhia: quando um dia mistura companhias, o bot abre o detalhe dele para achar o preço só dela,
-          uma busca a mais da cota por dia (até 30 por trecho). Escolher a companhia marca os
-          programas que acham vaga nela (o mesmo mapa do portal) e deixa só as datas voadas por ela. Cada trecho gasta
-          uma busca da cota diária de 1.000, dividida com o portal. O dado não é ao vivo: datas com dado mais velho que
-          o limite saem do resultado, e o aviso conta quantas.
-        </p>
+        <p class="hint">Dado guardado pelo Seats Aero, não ao vivo. Cada trecho gasta uma busca da cota diária de 1.000, dividida com o portal.</p>
+        <details class="form-help card-fold">
+          <summary class="card-fold-title">Como funciona</summary>
+          <p class="hint">
+            Disponibilidade de um ano à frente, só voos diretos. "Com conexão" inclui escalas e precisa da companhia:
+            quando um dia mistura companhias, o bot abre o detalhe dele para achar o preço só dela, uma busca a mais da
+            cota por dia (até 30 por trecho). Escolher a companhia marca os programas que acham vaga nela (o mesmo mapa
+            do portal) e deixa só as datas voadas por ela. Datas com dado mais velho que o limite saem do resultado, e
+            o aviso conta quantas.
+          </p>
+        </details>
       </form>
 
       <p id="seatsaero-notice" class="notice" hidden></p>
@@ -446,15 +452,15 @@
             </select>
           </div>
         </div>
-        <small class="hint">
-          <strong>O preço de cada data é o mais barato do dia, em qualquer cabine e
-          qualquer roteamento</strong>, inclusive com escala em parceiras: a Iberia
-          não publica preço por cabine. Para saber o voo e a companhia de cada
-          data, detalhe as datas: cada uma leva cerca de 15 segundos e entra na
-          planilha por voo, com escalas, companhia e vagas. Cabine e conexões só
-          filtram as datas detalhadas, exceto no modo <em>TODAS as datas</em>,
-          em que filtram a lista inteira.
-        </small>
+        <p class="hint"><strong>O preço de cada data é o mais barato do dia, em qualquer cabine e qualquer roteamento</strong>, inclusive com escala em parceiras.</p>
+        <details class="form-help card-fold">
+          <summary class="card-fold-title">Como funciona</summary>
+          <p class="hint">
+            A Iberia não publica preço por cabine. Para saber o voo e a companhia de cada data, detalhe as datas: cada
+            uma leva cerca de 15 segundos e entra na planilha por voo, com escalas, companhia e vagas. Cabine e conexões
+            só filtram as datas detalhadas, exceto no modo <em>TODAS as datas</em>, em que filtram a lista inteira.
+          </p>
+        </details>
       </form>
 
       <p id="iberia-notice" class="notice" hidden></p>

@@ -673,6 +673,25 @@ button[type="submit"]:hover:not(:disabled) {
   color: var(--ink-soft);
 }
 
+.panel > form > .form-help {
+  flex-basis: 100%;
+  margin-top: calc(var(--e3) * -1);
+}
+
+.form-help.card-fold > .card-fold-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.form-help > .hint {
+  max-width: 80ch;
+  margin: var(--e1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
 .panel > form > .hint strong {
   color: var(--ink);
   font-weight: 600;
