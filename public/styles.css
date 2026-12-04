@@ -636,6 +636,7 @@ button[type="submit"]:hover:not(:disabled) {
    the row; controls without a label drop by one label height to line up with
    the inputs. */
 .panel > form > .checkbox,
+.ceilings-row > .checkbox,
 .panel > form > button[type="submit"] {
   margin-top: calc(var(--text-sm) * 1.5 + var(--e1));
 }

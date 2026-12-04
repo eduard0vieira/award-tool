@@ -231,38 +231,9 @@
             <option value="first">Primeira Classe</option>
           </select>
         </div>
-        <div class="field">
-          <label for="aa-stops">Conexões</label>
-          <select id="aa-stops" name="stops">
-            <option value="">Todos os voos</option>
-            <option value="0">Só voo direto</option>
-            <option value="1">Até 1 conexão</option>
-          </select>
-        </div>
-        <!-- With more than one adult, a day only shows up if the flight has award
-             seats for everyone together: pickier, and what a family actually needs. -->
-        <div class="field">
-          <label for="aa-passengers">Passageiros</label>
-          <select id="aa-passengers" name="passengers">
-            <option value="1" selected>1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-          </select>
-        </div>
         <label class="checkbox">
           <input type="checkbox" id="aa-round-trip" name="round-trip" checked />
           Ida e volta
-        </label>
-        <!-- AA shows no seats: the bot asks again with 2, 3… adults and keeps the most that still found the day. -->
-        <label class="checkbox" title="Busca de novo com 2, 3… passageiros para saber quantos assentos cada data tem. Leva alguns minutos a mais.">
-          <input type="checkbox" id="aa-count-seats" name="count-seats" />
-          Contar assentos
         </label>
         <button type="button" class="action-button queue-button" data-queue-source="aa">Adicionar à fila</button>
         <button type="submit">Buscar</button>
@@ -273,6 +244,35 @@
             <label for="aa-ceiling">Teto de milhas (K) por passageiro</label>
             <input id="aa-ceiling" name="ceiling" type="number" min="1" step="0.5" placeholder="ex.: 110" autocomplete="off" />
           </div>
+          <div class="field">
+            <label for="aa-stops">Conexões</label>
+            <select id="aa-stops" name="stops">
+              <option value="">Todos os voos</option>
+              <option value="0">Só voo direto</option>
+              <option value="1">Até 1 conexão</option>
+            </select>
+          </div>
+          <!-- With more than one adult, a day only shows up if the flight has award
+               seats for everyone together: pickier, and what a family actually needs. -->
+          <div class="field">
+            <label for="aa-passengers">Passageiros</label>
+            <select id="aa-passengers" name="passengers">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+            </select>
+          </div>
+          <!-- AA shows no seats: the bot asks again with 2, 3… adults and keeps the most that still found the day. -->
+          <label class="checkbox" title="Busca de novo com 2, 3… passageiros para saber quantos assentos cada data tem. Leva alguns minutos a mais.">
+            <input type="checkbox" id="aa-count-seats" name="count-seats" />
+            Contar assentos
+          </label>
         </div>
       </form>
 
