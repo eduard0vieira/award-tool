@@ -1088,6 +1088,24 @@ input[type="number"] {
   margin-top: var(--e3);
 }
 
+.alert-operator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.alert-operator select {
+  height: 32px;
+  font-size: var(--text-sm);
+}
+
+.alert-operator-hint {
+  font-size: var(--text-xs);
+}
+
 /* As a strip right under the header, generating the alert is the first thing at
    hand when a search ends. */
 .search-job > .alert-actions {
@@ -1287,6 +1305,27 @@ input[type="number"] {
 .partner-check-days li[data-state="failed"],
 .partner-check-days li[data-state="warn"] {
   opacity: 0.8;
+}
+
+.partner-row[hidden] {
+  display: none;
+}
+
+.partner-more {
+  margin-top: var(--e2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.partner-more:hover {
+  color: var(--ink);
 }
 
 .partner-programs-fetch {

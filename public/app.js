@@ -2991,6 +2991,46 @@ function operatorsOf(sections) {
   return { operators: [...byCode.values()] };
 }
 
+// AAdvantage also sells its partners' flights, and AA's calendar never says
+// whose they are. Whoever makes the alert picks the airline; a hub AA does not
+// fly to only preselects it, shown as a suggestion.
+const AA_OPERATORS = [
+  { code: "AA", name: "American Airlines" },
+  { code: "EY", name: "Etihad Airways" },
+  { code: "QR", name: "Qatar Airways" },
+  { code: "BA", name: "British Airways" },
+  { code: "IB", name: "Iberia" },
+  { code: "JL", name: "Japan Airlines" },
+  { code: "CX", name: "Cathay Pacific" },
+  { code: "QF", name: "Qantas" },
+  { code: "AY", name: "Finnair" },
+  { code: "AT", name: "Royal Air Maroc" },
+];
+const AA_PARTNER_HUBS = { AUH: "EY", DOH: "QR" };
+
+function aaOperatorPicker(origin, destination, onChange) {
+  const hub = [origin, destination].find((airport) => AA_PARTNER_HUBS[airport]);
+  const suggested = hub ? AA_OPERATORS.find((operator) => operator.code === AA_PARTNER_HUBS[hub]) : null;
+  const field = document.createElement("label");
+  field.className = "alert-operator";
+  field.append("Voo operado por");
+  const select = document.createElement("select");
+  for (const operator of AA_OPERATORS) select.add(new Option(operator.name, operator.code));
+  select.value = suggested?.code ?? "AA";
+  const hint = document.createElement("span");
+  hint.className = "alert-operator-hint";
+  const describe = () => {
+    hint.textContent = suggested && select.value === suggested.code ? `sugerido: a American não voa de ${hub}` : "";
+  };
+  describe();
+  select.addEventListener("change", () => {
+    describe();
+    onChange(select.value === "AA" ? null : AA_OPERATORS.find((operator) => operator.code === select.value));
+  });
+  field.append(select, hint);
+  return { field, initial: suggested };
+}
+
 function showAlertButtons(card, source, origin, destination, options) {
   const withData = options.filter((option) => hasDays(option.outbound) || hasDays(option.inbound));
   if (withData.length === 0) return;
@@ -3001,6 +3041,7 @@ function showAlertButtons(card, source, origin, destination, options) {
   label.className = "alert-label";
   label.textContent = "Alerta pro grupo:";
   bar.appendChild(label);
+  bar.operator = null;
 
   for (const option of withData) {
     const button = document.createElement("button");
@@ -3025,7 +3066,7 @@ function showAlertButtons(card, source, origin, destination, options) {
           ...milesRange(outbound, inbound),
           outboundText: hasDays(outbound) ? outbound.text : "",
           returnText: hasDays(inbound) ? inbound.text : "",
-          ...operatorsOf([outbound, inbound]),
+          ...(bar.operator ? { operators: [bar.operator] } : operatorsOf([outbound, inbound])),
           ...(option.tip && { tip: option.tip }),
         };
         const partners = bar.partnersFor?.(option.cabinClass) ?? [];
@@ -3048,6 +3089,15 @@ function showAlertButtons(card, source, origin, destination, options) {
   // At the top, right under the header: generating the alert is what happens as
   // soon as the search ends, and at the bottom it sat behind months of results.
   card.root.querySelector(".job-header").after(bar);
+  if (source === "aa") {
+    const picker = aaOperatorPicker(origin, destination, (operator) => {
+      bar.operator = operator;
+      card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
+      showPartnerPrograms(card, bar, source, origin, destination, withData);
+    });
+    bar.operator = picker.initial;
+    bar.appendChild(picker.field);
+  }
   showPartnerPrograms(card, bar, source, origin, destination, withData);
   return bar;
 }
@@ -3057,6 +3107,8 @@ function showAlertButtons(card, source, origin, destination, options) {
 // very route) and the ones in its partner map. Inside the alert bar, so it goes
 // away with it.
 async function showPartnerPrograms(card, bar, source, origin, destination, options) {
+  bar.querySelector(".partner-programs")?.remove();
+  bar.partnersFor = undefined;
   const holder = document.createElement("div");
   holder.className = "partner-programs";
   holder.hidden = true;
@@ -3064,7 +3116,8 @@ async function showPartnerPrograms(card, bar, source, origin, destination, optio
   try {
     // The Seats Aero programs decide which partners get a "Conferir" button.
     await loadSeatsAeroOptions().catch((err) => console.debug("Programas do Seats Aero não carregaram:", err));
-    const results = await Promise.all(options.map((option) => fetchPartnerPrograms(option.source ?? source, origin, destination, option)));
+    const results = await Promise.all(options.map((option) => fetchPartnerPrograms(option.source ?? source, origin, destination, option, bar.operator)));
+    if (!holder.isConnected) return;
     renderPartnerPrograms(card, bar, holder, results.filter(Boolean));
   } catch (err) {
     holder.hidden = false;
@@ -3072,10 +3125,10 @@ async function showPartnerPrograms(card, bar, source, origin, destination, optio
   }
 }
 
-async function fetchPartnerPrograms(source, origin, destination, option) {
+async function fetchPartnerPrograms(source, origin, destination, option, chosenOperator = null) {
   let operators;
   try {
-    operators = operatorsOf([option.outbound, option.inbound]).operators ?? [];
+    operators = chosenOperator ? [chosenOperator] : (operatorsOf([option.outbound, option.inbound]).operators ?? []);
   } catch {
     // Days without a known operator: naming the airline would be a guess.
     return null;
@@ -3220,6 +3273,7 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
       input.value = String(k);
       maxInput.value = maxK != null && maxK > k ? String(maxK) : "";
       checkbox.checked = true;
+      pick.closest(".partner-row")?.removeAttribute("hidden");
       changed();
     },
     read() {
@@ -3361,6 +3415,9 @@ async function fillFromSeatsAero(results, airline, names, seatsAeroIds, picks) {
   return `${lines.join(" · ")}.${quota != null ? ` Restam ${quota} buscas hoje no Seats Aero.` : ""}`;
 }
 
+// The programs the team uses most stay in view; the long tail waits behind a button.
+const PARTNERS_SHOWN = 4;
+
 function renderPartnerPrograms(card, bar, holder, results) {
   const picks = [];
   const byAirline = new Map();
@@ -3437,9 +3494,23 @@ function renderPartnerPrograms(card, bar, holder, results) {
         actions.appendChild(check);
       }
       item.append(head, values, actions, ...panels);
+      item.classList.toggle("is-secondary", list.children.length >= PARTNERS_SHOWN && program.values.length === 0 && !Object.values(program.estimates ?? {}).some(Boolean));
       list.appendChild(item);
     }
     holder.append(title, list);
+    const secondary = [...list.querySelectorAll(".partner-row.is-secondary")];
+    if (secondary.length > 0) {
+      for (const row of secondary) row.hidden = true;
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "partner-more";
+      more.textContent = `Mostrar mais ${plural(secondary.length, "programa", "programas")}`;
+      more.addEventListener("click", () => {
+        for (const row of secondary) row.hidden = false;
+        more.remove();
+      });
+      holder.appendChild(more);
+    }
   }
   const seatsAeroIds = new Map((seatsAeroOptions?.programs ?? []).map((program) => [program.name, program.id]));
   const carriers = new Set((seatsAeroOptions?.carriers ?? []).map((carrier) => carrier.name));
