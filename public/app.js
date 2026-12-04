@@ -3109,8 +3109,8 @@ function showAlertButtons(card, source, origin, destination, options) {
 async function showPartnerPrograms(card, bar, source, origin, destination, options) {
   bar.querySelector(".partner-programs")?.remove();
   bar.partnersFor = undefined;
-  const holder = document.createElement("div");
-  holder.className = "partner-programs";
+  const holder = document.createElement("details");
+  holder.className = "partner-programs card-fold";
   holder.hidden = true;
   bar.appendChild(holder);
   try {
@@ -3120,8 +3120,10 @@ async function showPartnerPrograms(card, bar, source, origin, destination, optio
     if (!holder.isConnected) return;
     renderPartnerPrograms(card, bar, holder, results.filter(Boolean));
   } catch (err) {
-    holder.hidden = false;
-    holder.textContent = `Programas parceiros indisponíveis: ${err.message}`;
+    const failure = document.createElement("p");
+    failure.className = "partner-programs";
+    failure.textContent = `Programas parceiros indisponíveis: ${err.message}`;
+    holder.replaceWith(failure);
   }
 }
 
@@ -3274,8 +3276,16 @@ function partnerPick(card, program, cabin, labelCabin, portalValue, estimate, se
       maxInput.value = maxK != null && maxK > k ? String(maxK) : "";
       checkbox.checked = true;
       pick.closest(".partner-row")?.removeAttribute("hidden");
+      pick.closest("details")?.setAttribute("open", "");
       changed();
     },
+    // What the summary line shows, so a closed section never hides what goes into the alert.
+    peek() {
+      if (!checkbox.checked) return null;
+      const range = maxInput.value ? `${input.value || "?"} a ${maxInput.value}` : input.value || "?";
+      return `${program.name} ${range}K`;
+    },
+    prefilled: () => checkbox.checked || input.value !== "",
     read() {
       if (!checkbox.checked) return null;
       const k = parseFloat(input.value);
@@ -3437,11 +3447,21 @@ function renderPartnerPrograms(card, bar, holder, results) {
   const severalCabins = new Set(results.map((result) => result.cabin)).size > 1;
 
   holder.innerHTML = "";
+  const airlines = [...byAirline].filter(([, programs]) => programs.size > 0).map(([airline]) => airline);
+  const summary = document.createElement("summary");
+  summary.className = "card-fold-title";
+  const summaryLabel = document.createElement("span");
+  summaryLabel.textContent = `Outros programas que emitem ${airlines.join(" e ")}`;
+  const summaryState = document.createElement("span");
+  summaryState.className = "card-fold-state";
+  summary.append(summaryLabel, summaryState);
+  holder.appendChild(summary);
   for (const [airline, programs] of byAirline) {
     if (programs.size === 0) continue;
     const title = document.createElement("p");
     title.className = "partner-programs-title";
-    title.textContent = `Outros programas que emitem ${airline}`;
+    title.textContent = airline;
+    title.hidden = airlines.length < 2;
     const list = document.createElement("ul");
     list.className = "partner-programs-list";
     const ordered = [...programs.values()].sort(
@@ -3553,6 +3573,15 @@ function renderPartnerPrograms(card, bar, holder, results) {
   note.textContent =
     "Os valores vêm do portal, como foram digitados. Marque \"no alerta\" para o programa sair no alerta. O parceiro emite a companhia, mas pode não ver o mesmo assento: confira antes de anunciar.";
   holder.appendChild(note);
+  const refreshSummary = () => {
+    if (!holder.isConnected) return;
+    const inAlert = picks.map((entry) => entry.peek()).filter(Boolean);
+    summaryState.textContent = inAlert.length > 0 ? `no alerta: ${inAlert.join(", ")}` : `${plural(new Set(picks.map((entry) => entry.name)).size, "programa", "programas")}, nenhum no alerta`;
+    summaryState.classList.toggle("is-on", inAlert.length > 0);
+  };
+  card.root.addEventListener("alert-dates-changed", refreshSummary);
+  refreshSummary();
+  holder.open = picks.some((entry) => entry.prefilled());
   holder.hidden = false;
 }
 
@@ -3694,12 +3723,17 @@ function showAaBookingShortcut(card, legs) {
   const rows = legs.map(({ label, section }) => ({ label, day: cheapestDayWithLink(section) })).filter(({ day }) => day);
   if (rows.length === 0) return;
 
-  const block = document.createElement("div");
-  block.className = "aa-booking-shortcut";
+  const block = document.createElement("details");
+  block.className = "aa-booking-shortcut card-fold";
 
-  const title = document.createElement("div");
-  title.className = "alert-title";
-  title.textContent = "Ir direto pra emissão";
+  const title = document.createElement("summary");
+  title.className = "card-fold-title";
+  const titleLabel = document.createElement("span");
+  titleLabel.textContent = "Ir direto pra emissão";
+  const titleState = document.createElement("span");
+  titleState.className = "card-fold-state";
+  titleState.textContent = rows.map(({ label, day }) => `${day.valueK}K ${label} ${formatShortDate(day.date)}`).join(", ");
+  title.append(titleLabel, titleState);
   block.appendChild(title);
 
   for (const { label, day } of rows) {

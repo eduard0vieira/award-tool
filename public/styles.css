@@ -1116,6 +1116,62 @@ input[type="number"] {
 }
 
 /* A full row under the alert buttons, quieter than them. */
+/* A section of the card that folds away; its summary always says what is inside
+   that goes into the alert, so closing it never hides a choice. */
+.card-fold > .card-fold-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e1) var(--e3);
+  padding: var(--e1) 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.card-fold > .card-fold-title::-webkit-details-marker {
+  display: none;
+}
+
+.card-fold > .card-fold-title::before {
+  content: "›";
+  display: inline-block;
+  color: var(--ink-soft);
+  transition: transform var(--transition);
+}
+
+.card-fold[open] > .card-fold-title::before {
+  transform: rotate(90deg);
+}
+
+.card-fold > .card-fold-title:focus-visible {
+  outline: 2px solid var(--sign);
+  outline-offset: 2px;
+}
+
+.card-fold-state {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.card-fold-state.is-on {
+  color: var(--ink);
+}
+
+.card-fold-state.is-on::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--e2);
+  background: var(--sign);
+}
+
 .partner-programs {
   flex-basis: 100%;
   font-size: var(--text-sm);
