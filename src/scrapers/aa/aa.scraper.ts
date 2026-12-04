@@ -210,6 +210,11 @@ async function openResultsPage(page: Page, params: AaSearchParams, firstDate: st
 
   onLog(`Abrindo busca de prêmios ${params.origin} → ${params.destination}...`);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  // The deep link redirects on its own before the results: reading the page
+  // in the middle of that ("Execution context was destroyed") failed a search.
+  await page.waitForURL(/choose-flights/, { timeout: 30_000 }).catch((error: Error) => {
+    onLog(`A AA não chegou à página de resultados em 30s (${error.message.split("\n")[0]}).`);
+  });
   await page.waitForTimeout(8000);
 
   if (/access denied/i.test(await page.title())) {
@@ -219,6 +224,7 @@ async function openResultsPage(page: Page, params: AaSearchParams, firstDate: st
   }
   if (!page.url().includes("choose-flights")) {
     // Never reached the results: invalid route or a form error.
+    await page.waitForLoadState("domcontentloaded");
     const pageText = await page.evaluate(() => document.body.innerText.slice(0, 400));
     throw new Error(
       `A busca não chegou à página de resultados (URL: ${page.url()}). Confira se a rota ${params.origin} → ${params.destination} existe. Texto da página: ${pageText.slice(0, 150)}`,
