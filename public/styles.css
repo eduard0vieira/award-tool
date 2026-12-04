@@ -3140,12 +3140,8 @@ input[type="number"] {
   border: 0;
 }
 
-.seatsaero-programs legend {
+.seatsaero-programs[open] > .card-fold-title {
   margin-bottom: var(--e2);
-  padding: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink-soft);
 }
 
 .seatsaero-program-list {

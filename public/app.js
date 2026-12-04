@@ -4575,6 +4575,7 @@ function fillSeatsAeroOptions(options) {
       return label;
     }),
   );
+  refreshSeatsAeroProgramsState();
   seatsaeroCarrierSelect.replaceChildren(
     new Option("Qualquer", ""),
     ...[...options.carriers].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")).map((carrier) => new Option(carrier.name, carrier.name)),
@@ -4600,6 +4601,15 @@ function seatsAeroCarrier(name) {
 
 function checkSeatsAeroPrograms(programs) {
   for (const input of seatsaeroProgramList.querySelectorAll("input")) input.checked = programs.includes(input.value);
+  refreshSeatsAeroProgramsState();
+}
+
+function refreshSeatsAeroProgramsState() {
+  const names = [...seatsaeroProgramList.querySelectorAll("input:checked")].map((input) => input.parentElement.textContent.trim());
+  const state = document.getElementById("seatsaero-programs-state");
+  state.classList.toggle("is-on", names.length > 0);
+  state.textContent =
+    names.length === 0 ? "nenhum marcado: escolha a companhia ou marque aqui" : names.length <= 3 ? names.join(", ") : `${names.length} marcados`;
 }
 
 function recipeNotice(recipe) {
@@ -4699,6 +4709,7 @@ function seatsaeroArgs() {
   }
   const programs = [...seatsaeroProgramList.querySelectorAll("input:checked")].map((input) => input.value);
   if (programs.length === 0) {
+    seatsaeroProgramList.closest("details").open = true;
     showNotice(seatsaeroNotice, "Marque pelo menos um programa, ou escolha a companhia para marcar os dela.");
     return null;
   }
@@ -4721,6 +4732,7 @@ seatsaeroForm.addEventListener("submit", (event) => {
   const args = seatsaeroArgs();
   if (args) startSeatsAeroSearch(...args);
 });
+seatsaeroProgramList.addEventListener("change", refreshSeatsAeroProgramsState);
 seatsaeroCarrierSelect.addEventListener("change", () => {
   const carrier = seatsAeroCarrier(seatsaeroCarrierSelect.value);
   if (carrier) checkSeatsAeroPrograms(carrier.programs);
