@@ -10,6 +10,8 @@ import {
   iberiaBookingLink,
   searchIberiaYear,
   type FlightFilters,
+  type IberiaResult,
+  type IberiaSearchParams,
   type IberiaSession,
 } from "../../../scrapers/iberia/iberia.scraper.ts";
 import { JobRunner } from "../../jobs/job-runner.service.ts";
@@ -28,6 +30,22 @@ export function pickDatesToDetail(dates: string[], aviosByDate: Map<string, numb
 
 // A date that failed or was never reached has no flights either, so narrowing
 // would present it as "no matching flight" instead of "not looked at".
+// Measured on 2026-12-05: the grid priced GRU→MAD and MAD→FCO but came back
+// empty for GRU→FCO and GRU→BCN, while the site's day search for GRU→FCO had
+// British Airways via London with seats. Empty here is "not covered", not "none".
+export const GRID_NOT_COVERED =
+  "Iberia: calendário sem prêmio nesse trecho. O calendário só cobre voos diretos da Iberia; trechos com conexão " +
+  "(ex.: GRU→FCO via Londres) saem vazios mesmo com assento. Confira o trecho no site da Iberia.";
+
+type GridSection = ReturnType<typeof buildIberiaReport> & { label: string; emptyReason?: string };
+
+export function gridSection(result: Exclude<IberiaResult, { kind: "error" }>, ceiling: number | null, route: IberiaSearchParams): GridSection {
+  if (result.kind === "no_availability") {
+    return { label: "Avios", min: null, max: null, days: [], text: GRID_NOT_COVERED, emptyReason: GRID_NOT_COVERED };
+  }
+  return { label: "Avios", ...buildIberiaReport(result.days, ceiling, route) };
+}
+
 export function narrowingBlocker(detail: { failedDates: number; stopped: boolean }): string | null {
   if (detail.stopped) return "detalhamento interrompido antes de todas as datas";
   if (detail.failedDates > 0) return `${detail.failedDates} data(s) sem detalhamento`;
@@ -77,7 +95,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
       if (result.kind === "error") throw new Error(result.reason);
 
       const days = result.kind === "no_availability" ? [] : result.days;
-      let section = { label: "Avios", ...buildIberiaReport(days, ceiling, route) };
+      let section = gridSection(result, ceiling, route);
       const partialNotice = result.kind === "partial" ? `Cobertura parcial: ${result.reason.replace(/\.$/, "")}.` : undefined;
 
       // The per-flight sheet says which flight and airline operate each day; the
