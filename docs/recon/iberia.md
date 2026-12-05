@@ -569,8 +569,8 @@ out. The number probably comes one step later in the booking flow. It was
 not followed, to keep the logins on the real account down (four that day,
 each run started with "sessão expirada").
 
-**The quota is still the limit for a day-by-day search.** On 2026-11-05 the
-detail was cut on the 26th `/availability` call (`net::ERR_FAILED`, then the
+**The quota is still the limit for a day-by-day search.** On 2026-11-05, 22
+`/availability` calls passed and the 23rd was cut (`net::ERR_FAILED`, then the
 error screen), with no new token. A route without a calendar costs one call per
 day, so a year of GRU→FCO does not fit in one window. A period of a few weeks
 does.
