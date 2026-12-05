@@ -31,7 +31,7 @@ describe("narrowingBlocker", () => {
   });
 
   test("blocks narrowing when a date failed to be detailed", () => {
-    assert.match(narrowingBlocker({ failedDates: 2, stopped: false })!, /2 data\(s\) não puderam ser detalhadas/);
+    assert.match(narrowingBlocker({ failedDates: 2, stopped: false })!, /2 data\(s\) sem detalhamento/);
   });
 
   test("blocks narrowing when the detail was stopped before the last date", () => {

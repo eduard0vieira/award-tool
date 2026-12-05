@@ -29,8 +29,8 @@ export function pickDatesToDetail(dates: string[], aviosByDate: Map<string, numb
 // A date that failed or was never reached has no flights either, so narrowing
 // would present it as "no matching flight" instead of "not looked at".
 export function narrowingBlocker(detail: { failedDates: number; stopped: boolean }): string | null {
-  if (detail.stopped) return "o detalhe foi interrompido antes de olhar todas as datas";
-  if (detail.failedDates > 0) return `${detail.failedDates} data(s) não puderam ser detalhadas`;
+  if (detail.stopped) return "detalhamento interrompido antes de todas as datas";
+  if (detail.failedDates > 0) return `${detail.failedDates} data(s) sem detalhamento`;
   return null;
 }
 
@@ -78,7 +78,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
 
       const days = result.kind === "no_availability" ? [] : result.days;
       let section = { label: "Avios", ...buildIberiaReport(days, ceiling, route) };
-      const partialNotice = result.kind === "partial" ? `Cobertura parcial: ${result.reason}` : undefined;
+      const partialNotice = result.kind === "partial" ? `Cobertura parcial: ${result.reason.replace(/\.$/, "")}.` : undefined;
 
       // The per-flight sheet says which flight and airline operate each day; the
       // grid only gives date and price. Failing here never drops the date result.
@@ -95,8 +95,8 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
         const detailAll = daysToDetail === -1;
         if (section.days.length > chosenDates.length) {
           spreadsheetNotices.push(
-            `A planilha de voos traz os ${chosenDates.length} dia(s) mais baratos; ` +
-              `os outros ${section.days.length - chosenDates.length} ficaram sem detalhe.`,
+            `Planilha de voos com os ${chosenDates.length} dia(s) mais baratos; ` +
+              `${section.days.length - chosenDates.length} dia(s) sem detalhamento.`,
           );
         }
 
@@ -112,14 +112,14 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
         const firstFailure = failedDays[0];
         if (firstFailure) {
           spreadsheetNotices.push(
-            `${failedDays.length} dia(s) não puderam ser detalhados. ` +
+            `${failedDays.length} dia(s) sem detalhamento. ` +
               `Primeira falha (${firstFailure.date}): ${firstFailure.error}`,
           );
         }
 
         const filtered = filterFlights(flights, filters);
         if (flights.length > filtered.length) {
-          spreadsheetNotices.push(`${flights.length - filtered.length} voo(s) ficaram fora pelos filtros pedidos.`);
+          spreadsheetNotices.push(`${flights.length - filtered.length} voo(s) excluídos pelos filtros.`);
         }
 
         // With every date detailed the filter can also narrow the date list. With
@@ -128,7 +128,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
         const blocker = narrowingBlocker({ failedDates: failedDays.length, stopped: job.shouldStop() });
         if (detailAll && hasFilter && blocker) {
           spreadsheetNotices.push(
-            `A lista de datas não foi filtrada pelo detalhe porque ${blocker}; as datas sem detalhe continuam na lista.`,
+            `Lista de datas não filtrada pelo detalhamento (${blocker}). Datas sem detalhamento mantidas na lista.`,
           );
         } else if (detailAll && hasFilter) {
           const datesWithFlight = new Set(filtered.map((flight) => flight.date));
@@ -142,8 +142,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
             ),
           };
           spreadsheetNotices.push(
-            `As datas foram filtradas pelo que o detalhe encontrou: ${section.days.length} de ${before} têm voo ` +
-              `dentro do que você pediu.`,
+            `Datas filtradas pelo detalhamento: ${section.days.length} de ${before} com voo dentro dos filtros.`,
           );
         }
 
@@ -179,12 +178,12 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
             localFile = `spreadsheets/${fileName}`;
           } catch (err) {
             spreadsheetNotices.push(
-              `Não consegui gravar o CSV de voos: ${err instanceof Error ? err.message : String(err)}`,
+              `Falha ao gravar o CSV de voos: ${err instanceof Error ? err.message : String(err)}`,
             );
           }
           spreadsheetUrl = await createSearchSheet({ title: `Iberia ${origin}-${destination} ${stamp}`, rows }, job.log);
         } else {
-          spreadsheetNotices.push("Nenhum voo sobrou depois dos filtros — a planilha de voos não foi gerada.");
+          spreadsheetNotices.push("Nenhum voo após os filtros. Planilha de voos não gerada.");
         }
       }
 
@@ -192,9 +191,8 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
       // return identical responses). Without this, "Executiva" next to 18.000
       // Avios becomes a wrong promise to the client.
       const cabinNotice = filters.cabins?.length
-        ? `Atenção: o valor de cada data é o mais barato do dia em QUALQUER cabine — ` +
-          `a Iberia não dá preço por cabine no calendário. O filtro de ` +
-          `${filters.cabins.join("/")} agiu só sobre a planilha de voos.`
+        ? `Atenção: o valor de cada data é o menor do dia em qualquer cabine; o calendário da Iberia não separa preço por cabine. ` +
+          `O filtro de ${filters.cabins.join("/")} vale apenas para a planilha de voos.`
         : undefined;
       const notices = [cabinNotice, ...spreadsheetNotices].filter((notice): notice is string => Boolean(notice));
 

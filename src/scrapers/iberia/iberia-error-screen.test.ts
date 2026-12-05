@@ -31,13 +31,13 @@ describe("Iberia error screen", () => {
 
     assert.equal(visits(), 2);
     assert.match(page.url(), /#!\/availability$/);
-    assert.ok(notices.some((m) => m.includes("Esperando")));
+    assert.ok(notices.some((m) => m.includes("Nova tentativa em")));
   });
 
   test("fails when the second try lands on the error screen again", async () => {
     const { page } = fakePage(["ibbkerror"]);
 
-    await assert.rejects(openResultsPage(page, route, "2027-02-10", () => {}), /continuou na tela de erro/);
+    await assert.rejects(openResultsPage(page, route, "2027-02-10", () => {}), /tela de erro "não podemos mostrar os voos" persiste/);
   });
 
 });

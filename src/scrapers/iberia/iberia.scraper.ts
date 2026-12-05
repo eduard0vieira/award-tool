@@ -210,7 +210,7 @@ async function declineCookies(page: Page, onLog: OnLog) {
     for (const element of filters) element.remove();
     return filters.length;
   })()`);
-  onLog(`Aviso de cookies da Iberia: recusei os não essenciais${removed ? " e tirei a cobertura que ficou" : ""}.`);
+  onLog(`Iberia: cookies não essenciais recusados${removed ? "; sobreposição do aviso removida" : ""}.`);
 }
 
 // How long a login that stopped for a person (a code, a captcha, a refused
@@ -234,19 +234,19 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
   const password = process.env.IBERIA_PASSWORD;
   if (!email || !password) {
     throw new Error(
-      "A Iberia pediu login e não há IBERIA_EMAIL/IBERIA_PASSWORD no .env. " +
-        "Preencha lá, ou rode `npx tsx scripts/recon-iberia.ts GRU MAD` e faça o login na janela.",
+      "Iberia: login exigido e IBERIA_EMAIL/IBERIA_PASSWORD ausentes no .env. " +
+        "Preencha as variáveis ou rode `npx tsx scripts/recon-iberia.ts GRU MAD` e conclua o login na janela.",
     );
   }
 
-  onLog("A sessão caiu; logando de novo pelo login do iberia.com.");
+  onLog("Iberia: sessão expirada. Novo login em iberia.com.");
   await page.goto(LOGIN_URL, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch((error: Error) => {
     if (!/ERR_ABORTED/.test(error.message)) throw error;
   });
   // The cookie notice arrives seconds after the form and re-renders it, erasing
   // whatever was already typed; let it come and decline it first.
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch((error: Error) => {
-    onLog(`A tela de login da Iberia não terminou de carregar em 15s (${error.message.split("\n")[0]}); seguindo assim mesmo.`);
+    onLog(`Iberia: tela de login não carregou por completo em 15 s (${error.message.split("\n")[0]}). Login prossegue.`);
   });
   await declineCookies(page, onLog);
   const EMAIL_SELECTOR = 'input[name="loginPage:theForm:loginEmailInput"], input[type="email"], input[name*="mail" i]';
@@ -257,7 +257,7 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     // With login.iberia.com still signed in, the entry hands the code straight
     // back to iberia.com and no form ever shows: the session is renewed.
     if (/^https:\/\/www\.iberia\.com\//.test(page.url())) {
-      onLog("A Iberia renovou a sessão sem pedir a senha.");
+      onLog("Iberia: sessão renovada sem senha.");
       return;
     }
     for (const context of [page, ...page.frames()]) {
@@ -268,7 +268,7 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     }
     if (!form) await page.waitForTimeout(1500);
   }
-  if (!form) throw new Error("A tela de login apareceu, mas não achei o campo de e-mail em nenhum frame.");
+  if (!form) throw new Error("Iberia: campo de e-mail não encontrado na tela de login.");
   await declineCookies(page, onLog);
 
   // Type and check, not type and hope: the login form is Visualforce and
@@ -279,7 +279,7 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
       await field.fill(value).catch(() => {});
       await page.waitForTimeout(600);
       if ((await field.inputValue().catch(() => "")).length === value.length) return true;
-      onLog(`o campo de ${label} não segurou o valor (tentativa ${attempt}); reescrevendo.`);
+      onLog(`Iberia: campo de ${label} perdeu o valor (tentativa ${attempt}). Valor digitado novamente.`);
       await field.click({ timeout: 5000 }).catch(() => {});
       await field.type(value, { delay: 60 }).catch(() => {});
       await page.waitForTimeout(600);
@@ -290,7 +290,7 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
 
   const emailField = form.locator(EMAIL_SELECTOR).first();
   if (!(await typeInto(emailField, email, "e-mail"))) {
-    throw new Error("O campo de e-mail do login não aceitou o valor — a página deve estar se re-renderizando.");
+    throw new Error("Iberia: campo de e-mail do login não reteve o valor (página em nova renderização).");
   }
   const passwordField = form.locator('input[type="password"]').first();
   if (!(await passwordField.isVisible().catch(() => false))) {
@@ -298,10 +298,10 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     await passwordField.waitFor({ state: "visible", timeout: 15_000 }).catch(() => {});
   }
   if (!(await passwordField.isVisible().catch(() => false))) {
-    throw new Error("O campo de senha não apareceu na tela de login da Iberia.");
+    throw new Error("Iberia: campo de senha não encontrado na tela de login.");
   }
   if (!(await typeInto(passwordField, password, "senha"))) {
-    throw new Error("O campo de senha do login não aceitou o valor.");
+    throw new Error("Iberia: campo de senha do login não reteve o valor.");
   }
   // One last check before submitting: if a field emptied in between, submitting
   // now would only bring the clean screen back.
@@ -309,10 +309,10 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
   const passwordOk = (await passwordField.inputValue().catch(() => "")).length === password.length;
   if (!emailOk || !passwordOk) {
     throw new Error(
-      `Os campos do login esvaziaram antes do envio (e-mail ${emailOk ? "ok" : "vazio"}, senha ${passwordOk ? "ok" : "vazia"}).`,
+      `Iberia: campos do login vazios no envio (e-mail ${emailOk ? "ok" : "vazio"}, senha ${passwordOk ? "ok" : "vazia"}).`,
     );
   }
-  if (!(await submitLogin(form))) throw new Error("Não achei o botão de enviar na tela de login da Iberia.");
+  if (!(await submitLogin(form))) throw new Error("Iberia: botão de envio não encontrado na tela de login.");
 
   const onLoginPage = () => /login\.iberia\.com/.test(page.url());
   const automaticDeadline = Date.now() + 30_000;
@@ -320,8 +320,8 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
   if (onLoginPage()) {
     const minutes = Math.round(LOGIN_WAIT_MS / 60000);
     const notice =
-      "A Iberia pediu algo além de e-mail e senha no login (código, captcha ou senha recusada). " +
-      `Termine na janela do Chrome do bot; a busca continua sozinha. Tempo limite: ${minutes} min.`;
+      "Iberia: login exige etapa adicional (código, captcha ou senha recusada). " +
+      `Conclua o login na janela do Chrome do bot; a busca continua em seguida. Tempo limite: ${minutes} min.`;
     await page.bringToFront().catch(() => {});
     onNotice(notice);
     onLog(notice);
@@ -330,12 +330,12 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     onNotice("");
     if (onLoginPage()) {
       throw new Error(
-        `O login da Iberia continuou parado por ${minutes} min. Confira IBERIA_EMAIL e IBERIA_PASSWORD no .env ` +
-          "ou rode `npm run login:iberia` e termine na janela.",
+        `Iberia: login não concluído em ${minutes} min. Confira IBERIA_EMAIL e IBERIA_PASSWORD no .env ` +
+          "ou rode `npm run login:iberia` e conclua o login na janela.",
       );
     }
   }
-  onLog("Login refeito.");
+  onLog("Iberia: login concluído.");
 }
 
 async function submitLogin(form: Page | Frame): Promise<boolean> {
@@ -351,7 +351,7 @@ async function submitLogin(form: Page | Frame): Promise<boolean> {
     // A click that never lands (the cookie notice's dark layer took it on
     // 2026-12-03) used to pass as a submitted login and end in a 5 min wait.
     await button.click({ timeout: 10_000 }).catch((err: Error) => {
-      throw new Error(`O clique em "Fazer login" não chegou ao botão: ${err.message.split("\n")[0]}`);
+      throw new Error(`Iberia: falha ao clicar em "Fazer login" (${err.message.split("\n")[0]}).`);
     });
     return true;
   }
@@ -374,7 +374,7 @@ export async function openResultsPage(
   onNotice: OnNotice = () => {},
 ) {
   const url = iberiaBookingLink(params, date);
-  onLog(`Abrindo busca em Avios ${params.origin} → ${params.destination}...`);
+  onLog(`Iberia: abrindo busca em Avios ${params.origin} → ${params.destination}.`);
   await gotoIgnoringHashAbort(page, url);
   await waitForScreenToSettle(page);
 
@@ -389,7 +389,7 @@ export async function openResultsPage(
   ] as const) {
     const actual = new RegExp(`${field}=([A-Z]{3})`).exec(finalUrl)?.[1];
     if (actual && actual !== expected) {
-      throw new Error(`A Iberia abriu a busca com ${field}=${actual} em vez de ${expected}.`);
+      throw new Error(`Iberia: busca aberta com ${field}=${actual} em vez de ${expected}.`);
     }
   }
 
@@ -401,7 +401,7 @@ export async function openResultsPage(
     await gotoIgnoringHashAbort(page, url);
     await waitForScreenToSettle(page);
     if (/login\.iberia\.com/.test(page.url())) {
-      throw new Error("Mesmo depois de logar, a Iberia devolveu a busca pro login.");
+      throw new Error("Iberia: busca redirecionada para o login mesmo após login concluído.");
     }
   }
 
@@ -411,7 +411,7 @@ export async function openResultsPage(
   // before giving up.
   if (/ibbkerror/.test(page.url())) {
     const minutes = Math.round(ERROR_SCREEN_PAUSE_MS / 60_000);
-    const message = `A Iberia mostrou a tela de erro ('não podemos mostrar os voos'), que é o limite de consultas dela. Esperando ${minutes} min para tentar de novo.`;
+    const message = `Iberia: tela de erro "não podemos mostrar os voos" (limite de consultas). Nova tentativa em ${minutes} min.`;
     onNotice(message);
     onLog(message);
     await page.waitForTimeout(ERROR_SCREEN_PAUSE_MS);
@@ -421,8 +421,8 @@ export async function openResultsPage(
   }
   if (/ibbkerror/.test(page.url())) {
     throw new Error(
-      `A Iberia continuou na tela de erro ('não podemos mostrar os voos') depois de ${Math.round(ERROR_SCREEN_PAUSE_MS / 60_000)} min de espera. ` +
-        "É o limite de consultas dela: espere uns 15 min e busque de novo.",
+      `Iberia: tela de erro "não podemos mostrar os voos" persiste após ${Math.round(ERROR_SCREEN_PAUSE_MS / 60_000)} min de espera (limite de consultas). ` +
+        "Tente novamente em cerca de 15 min.",
     );
   }
 }
@@ -452,35 +452,35 @@ async function fetchGrid(
 
   if (response.status === 401 || response.status === 403) {
     throw new Error(
-      `A Iberia recusou a autorização (${response.status}). A sessão do perfil do Chrome provavelmente caiu — ` +
-        "rode `npx tsx scripts/recon-iberia.ts GRU MAD` uma vez pra logar de novo.",
+      `Iberia: autorização recusada (HTTP ${response.status}), provável sessão expirada no perfil do Chrome. ` +
+        "Rode `npx tsx scripts/recon-iberia.ts GRU MAD` para refazer o login.",
     );
   }
 
   // -1 is the third state: the request never came back. It never becomes "no
   // availability"; it is a failed search and goes up as an error.
   if (response.status === -1) {
-    throw new Error(`A chamada do calendário não chegou a responder (${response.text.slice(0, 120)}).`);
+    throw new Error(`Iberia: calendário sem resposta (${response.text.slice(0, 120)}).`);
   }
   if (response.status === 404) {
     // This 404 is semantic ("Disponibilidade não encontrada"), not a wrong route.
     return { days: [], lastDate: null, locked: 0 };
   }
   if (response.status !== 200) {
-    throw new Error(`O calendário respondeu ${response.status} (a partir de ${date}).`);
+    throw new Error(`Iberia: calendário respondeu HTTP ${response.status} (a partir de ${date}).`);
   }
 
   let body: GridResponse;
   try {
     body = JSON.parse(response.text) as GridResponse;
   } catch {
-    throw new Error(`O calendário devolveu algo que não é JSON (a partir de ${date}).`);
+    throw new Error(`Iberia: calendário em formato diferente de JSON (a partir de ${date}).`);
   }
 
   const calendar = body.outbound?.availabilityCalendar;
   if (!calendar) {
     throw new Error(
-      `A resposta do calendário não trouxe 'outbound.availabilityCalendar' (a partir de ${date}). ` +
+      `Iberia: campo 'outbound.availabilityCalendar' ausente no calendário (a partir de ${date}). ` +
         `Início do corpo: ${response.text.slice(0, 200)}`,
     );
   }
@@ -531,8 +531,8 @@ export async function searchIberiaYear(
     return {
       kind: "error",
       reason:
-        "A página de resultados não fez nenhuma chamada com Authorization — sem o token do próprio site " +
-        "a busca não sai. Verifique se a sessão da Iberia Club ainda está válida no perfil do Chrome.",
+        "Iberia: página de resultados sem chamada com Authorization; busca impossível sem o token do site. " +
+        "Confira se a sessão da Iberia Club está válida no perfil do Chrome.",
     };
   }
   onProgress(0.15);
@@ -545,7 +545,7 @@ export async function searchIberiaYear(
 
   for (let call = 1; call <= MAX_GRID_CALLS; call++) {
     if (shouldStop()) {
-      partialReason = "busca cancelada pela tela";
+      partialReason = "busca cancelada";
       break;
     }
 
@@ -556,21 +556,21 @@ export async function searchIberiaYear(
       grid = await fetchGrid(page, params, cursor, currentAuthorization(page) ?? authorization);
     } catch (error) {
       partialReason = error instanceof Error ? error.message : String(error);
-      onLog(`Calendário falhou a partir de ${cursor}: ${partialReason}`);
+      onLog(`Iberia: falha no calendário a partir de ${cursor}: ${partialReason}`);
       break;
     }
 
     for (const day of grid.days) byDate.set(day.date, day);
     totalLocked += grid.locked;
     onLog(
-      `Calendário a partir de ${cursor}: ${grid.days.length} dia(s) com prêmio` +
-        (grid.lastDate ? `, cobrindo até ${grid.lastDate}.` : "."),
+      `Iberia: calendário a partir de ${cursor}, ${grid.days.length} dia(s) com prêmio` +
+        (grid.lastDate ? ` até ${grid.lastDate}.` : "."),
     );
 
     // The window did not advance: insisting would only repeat the same answer.
     // It is also the sign that the body's `date` does not move the grid's start.
     if (!grid.lastDate || (reach && grid.lastDate <= reach)) {
-      if (call > 1) onLog("A grade não avançou além do que já veio; encerrando a varredura.");
+      if (call > 1) onLog("Iberia: calendário sem datas novas. Varredura encerrada.");
       reach = grid.lastDate ?? reach;
       break;
     }
@@ -591,7 +591,7 @@ export async function searchIberiaYear(
 
   if (totalLocked > 0) {
     partialReason =
-      `${totalLocked} dia(s) tinham preço mas vieram com lock e ficaram de fora` + (partialReason ? `; ${partialReason}` : "");
+      `${totalLocked} dia(s) com preço bloqueado (lock) excluídos` + (partialReason ? `; ${partialReason}` : "");
   }
 
   if (partialReason) return { kind: "partial", days, window, reason: partialReason };
@@ -732,15 +732,15 @@ export async function fetchDayFlights(
     // Where the page was matters: "Failed to fetch" with the tab on an error
     // screen is a different story from "Failed to fetch" with the search open.
     throw new Error(
-      `A disponibilidade de ${date} não chegou a responder (${response.text.slice(0, 100)}). ` +
-        `A aba estava em ${page.url().slice(0, 120)}`,
+      `Iberia: disponibilidade de ${date} sem resposta (${response.text.slice(0, 100)}). ` +
+        `Aba em ${page.url().slice(0, 120)}`,
     );
   }
   if (response.status === 401 || response.status === 403) {
-    throw new Error(`A Iberia recusou a autorização em ${date} (${response.status}).`);
+    throw new Error(`Iberia: autorização recusada em ${date} (HTTP ${response.status}).`);
   }
   if (response.status !== 200) {
-    throw new Error(`A disponibilidade de ${date} respondeu ${response.status}.`);
+    throw new Error(`Iberia: disponibilidade de ${date} respondeu HTTP ${response.status}.`);
   }
 
   return readFlights(response.text, date);
@@ -751,10 +751,10 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
   try {
     body = JSON.parse(text) as AvailabilityResponse;
   } catch {
-    throw new Error(`A disponibilidade de ${date} devolveu algo que não é JSON.`);
+    throw new Error(`Iberia: disponibilidade de ${date} em formato diferente de JSON.`);
   }
   if (!body.originDestinations) {
-    throw new Error(`A resposta de ${date} não trouxe 'originDestinations'.`);
+    throw new Error(`Iberia: campo 'originDestinations' ausente na resposta de ${date}.`);
   }
 
   const flights: IberiaFlight[] = [];
@@ -814,7 +814,7 @@ export async function ensureLoggedIn(page: Page, onLog: OnLog, onNotice: OnNotic
   await page.waitForTimeout(4000);
 
   if (!/login\.iberia\.com/.test(page.url())) {
-    onLog("Sessão da Iberia Club já válida.");
+    onLog("Iberia: sessão da Iberia Club válida.");
     return;
   }
   const hasForm = await page
@@ -823,7 +823,7 @@ export async function ensureLoggedIn(page: Page, onLog: OnLog, onNotice: OnNotic
     .isVisible()
     .catch(() => false);
   if (!hasForm) {
-    onLog("Sessão da Iberia Club já válida.");
+    onLog("Iberia: sessão da Iberia Club válida.");
     return;
   }
   await logIn(page, onLog, onNotice);
@@ -835,7 +835,7 @@ export async function ensureLoggedIn(page: Page, onLog: OnLog, onNotice: OnNotic
 // the source blocking and was not. Reopening the search fixes it.
 async function ensureOnSearchPage(page: Page, params: IberiaSearchParams, date: string, onLog: OnLog, onNotice: OnNotice) {
   if (/^https:\/\/www\.iberia\.com\/flights\//.test(page.url())) return;
-  onLog("A aba saiu da página de busca; reabrindo antes de continuar.");
+  onLog("Iberia: aba fora da página de busca. Reabrindo a busca.");
   await openResultsPage(page, params, date, onLog, onNotice);
 }
 
@@ -891,7 +891,7 @@ export async function detailDays(
     await openResultsPage(page, params, dates[0]!, onLog, onNotice);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    onLog(`Não consegui abrir a busca logada da Iberia: ${reason}`);
+    onLog(`Iberia: falha ao abrir a busca com login: ${reason}`);
     return { flights, failedDays: dates.map((date) => ({ date, error: reason })) };
   }
 
@@ -899,7 +899,7 @@ export async function detailDays(
     await ensureOnSearchPage(page, params, batch[0]!, onLog, onNotice);
     await iberiaRateLimiter.waitTurn();
     const authorization = currentAuthorization(page);
-    if (!authorization) throw new Error("a página de busca não fez nenhuma chamada com Authorization");
+    if (!authorization) throw new Error("página de busca sem chamada com Authorization");
     return Promise.all(
       batch.map(async (date) => {
         try {
@@ -913,18 +913,18 @@ export async function detailDays(
 
   for (let i = 0; i < dates.length; i += DETAIL_BATCH_SIZE) {
     if (shouldStop()) {
-      onLog("Detalhamento cancelado; devolvendo os dias já consultados.");
+      onLog("Detalhamento cancelado. Resultado com os dias já consultados.");
       break;
     }
     let pending = dates.slice(i, i + DETAIL_BATCH_SIZE);
     for (let attempt = 1; attempt <= 2 && pending.length > 0; attempt++) {
       if (attempt === 2) {
-        onLog(`${pending.length} dia(s) do lote falharam; reabrindo a busca e tentando de novo.`);
+        onLog(`${pending.length} dia(s) do lote com falha. Nova tentativa após reabrir a busca.`);
         await page.waitForTimeout(PAUSE_AFTER_FAILURE_MS);
         try {
           await openResultsPage(page, params, pending[0]!, onLog, onNotice);
         } catch (error) {
-          onLog(`Reabrir a busca falhou: ${error instanceof Error ? error.message : String(error)}`);
+          onLog(`Falha ao reabrir a busca: ${error instanceof Error ? error.message : String(error)}`);
         }
       }
       const batchPending = pending;
@@ -942,8 +942,8 @@ export async function detailDays(
         }
       }
       if (attempt === 2 && results.every((result) => "error" in result)) {
-        const reason = `a Iberia cortou as consultas (lote inteiro falhou duas vezes: ${failedDays.at(-1)!.error.slice(0, 100)})`;
-        onLog(`Parando o detalhe: ${reason}`);
+        const reason = `consultas bloqueadas pela Iberia (lote inteiro com falha em duas tentativas: ${failedDays.at(-1)!.error.slice(0, 100)})`;
+        onLog(`Detalhamento interrompido: ${reason}`);
         for (const date of dates.slice(i + DETAIL_BATCH_SIZE)) failedDays.push({ date, error: reason });
         return { flights, failedDays };
       }
