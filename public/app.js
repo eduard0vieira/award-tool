@@ -2232,7 +2232,17 @@ const REQUEST_FIELD_NAMES = {
   premium: "teto",
   business: "teto",
   ceiling: "teto",
+  first: "teto",
+  maxReais: "teto",
   period: "período",
+  detailDays: "dias detalhados",
+  cabins: "cabines",
+  roundTrip: "ida e volta",
+  showSeats: "vagas",
+  lowestFareOnly: "só menor tarifa",
+  confirmMiles: "confirmação em milhas",
+  outboundMarginReais: "margem",
+  returnMarginReais: "margem",
   programs: "programas",
   connections: "conexões",
   maxAgeHours: "idade do dado",
@@ -2592,14 +2602,15 @@ async function startSeatspySearch(program, origin, destination, roundTrip, showS
 
   try {
     const [body] = LEG_BODIES_BY_SOURCE.seatspy([program, origin, destination, roundTrip, showSeats]);
-    const { result: legs } = await runOnServer(
+    const { result: legs, searchId } = await runOnServer(
       card,
       { source: "seatspy", ...body },
       roundTrip ? "Buscando ida e volta…" : "Buscando…",
       session,
     );
-    for (const leg of legs) {
-      renderLegSections(card.resultEl, leg.label, leg.sections);
+    for (const [index, leg] of legs.entries()) {
+      // One job holds both legs, so its previous search shows once, under the last.
+      renderLegSections(card.resultEl, leg.label, leg.sections, index === legs.length - 1 ? searchId : undefined);
       recordLegForCopy(card, leg.sections);
     }
 
@@ -4133,14 +4144,14 @@ async function startLatamSearch(origin, destination, ceilings, confirmMiles, ses
   const card = createJobCard(latamQueue, { program: "LATAM", origin, destination, roundTrip: true });
 
   try {
-    const { result: legs, partialNotice, confirmation } = await runOnServer(
+    const { result: legs, partialNotice, confirmation, searchId } = await runOnServer(
       card,
       { source: "latam", ...LEG_BODIES_BY_SOURCE.latam([origin, destination, ceilings, confirmMiles])[0] },
       "Buscando ida e volta…",
       session,
     );
-    for (const leg of legs) {
-      renderLegSections(card.resultEl, leg.label, leg.sections);
+    for (const [index, leg] of legs.entries()) {
+      renderLegSections(card.resultEl, leg.label, leg.sections, index === legs.length - 1 ? searchId : undefined);
       recordLegForCopy(card, leg.sections);
     }
     if (confirmation) showMilesConfirmation(card, confirmation);
@@ -4510,9 +4521,12 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
     );
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
     notices.push(...(outbound.notices || []).map((notice) => (roundTrip ? `Ida: ${notice}` : notice)));
-    renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, [
-      { ...outbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" },
-    ]);
+    renderLegSections(
+      card.resultEl,
+      roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`,
+      [{ ...outbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" }],
+      outbound.searchId,
+    );
     recordLegForCopy(card, [outbound.result]);
 
     let inbound = null;
@@ -4525,7 +4539,12 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
       );
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
       notices.push(...(inbound.notices || []).map((notice) => `Volta: ${notice}`));
-      renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, [{ ...inbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" }]);
+      renderLegSections(
+        card.resultEl,
+        `Volta: ${destination} → ${origin}`,
+        [{ ...inbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" }],
+        inbound.searchId,
+      );
       recordLegForCopy(card, [inbound.result]);
     }
 
@@ -4608,7 +4627,7 @@ async function startQatarSearch(origin, destination, ceiling, roundTrip, session
       const label = !roundTrip ? `${origin} → ${destination}` : index === 0 ? `Ida: ${origin} → ${destination}` : `Volta: ${destination} → ${origin}`;
       const leg = await runOnServer(card, { source: "qatar", ...body }, !roundTrip ? "Buscando…" : index === 0 ? "Buscando ida…" : "Buscando volta…", session);
       if (leg.partialNotice) partialNotices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${leg.partialNotice}` : leg.partialNotice);
-      renderLegSections(card.resultEl, label, [{ ...leg.result, colorClass: "cabin-economy" }]);
+      renderLegSections(card.resultEl, label, [{ ...leg.result, colorClass: "cabin-economy" }], leg.searchId);
       recordLegForCopy(card, [leg.result]);
       sections.push(leg.result);
     }
