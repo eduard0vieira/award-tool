@@ -55,7 +55,7 @@ describe("smiles guided by seats aero", () => {
     serve(load("seatsaero-search-empty"));
     await assert.rejects(
       seatsAeroGuide({ controller: new AbortController() }, "key", { origin: "GIG", destination: "NRT" }, { business: 300000 }, period, () => {}),
-      (err) => err instanceof SmilesGuideError && /não tem dado da Smiles em GIG → NRT/.test(err.message),
+      (err) => err instanceof SmilesGuideError && /sem dados da Smiles em GIG → NRT/.test(err.message),
     );
   });
 

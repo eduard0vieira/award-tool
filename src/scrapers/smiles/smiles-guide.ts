@@ -47,7 +47,7 @@ export async function seatsAeroGuide(
   onLog: OnLog,
 ): Promise<SmilesGuide> {
   const cabins = CABINS.filter((cabin) => ceilings[cabin] != null);
-  if (cabins.length === 0) throw new SmilesGuideError("A busca guiada precisa de pelo menos um teto: é ele que escolhe os dias.");
+  if (cabins.length === 0) throw new SmilesGuideError("Busca guiada exige pelo menos um teto.");
 
   // One query for every cabin, without the cabin filter: it hides days only the raw fields mark available.
   const { rows, calls, quotaRemaining } = await fetchSeatsAeroRows(
@@ -66,9 +66,9 @@ export async function seatsAeroGuide(
   // GRU-TPA, GRU-BOS on 2026-12-05), never proof of no availability.
   if (guide.seen === 0) {
     throw new SmilesGuideError(
-      `O Seats Aero não tem dado da Smiles em ${route.origin} → ${route.destination} nessas cabines, então não há o que guiar. Use a busca completa.`,
+      `Seats Aero: sem dados da Smiles em ${route.origin} → ${route.destination} nas cabines pedidas. Busca guiada indisponível; use a busca completa.`,
     );
   }
-  onLog(`Seats Aero: a Smiles tinha vaga em ${guide.seen} dia(s); ${guide.dates.length} dentro do teto vão ser conferidos na Smiles.`);
+  onLog(`Seats Aero: ${guide.seen} dia(s) com vaga na Smiles, ${guide.dates.length} dentro do teto para conferência.`);
   return { ...guide, calls, quotaRemaining };
 }

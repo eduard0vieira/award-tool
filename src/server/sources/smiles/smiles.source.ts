@@ -24,9 +24,9 @@ export const SMILES_POOL = Symbol("SMILES_POOL");
 function guideNotice(guide: SmilesGuide): string {
   const age = guide.oldestUpdate ? Math.round((Date.now() - Date.parse(guide.oldestUpdate)) / 3_600_000) : null;
   return (
-    `Busca guiada: conferidos na Smiles só os ${guide.dates.length} dia(s) em que o Seats Aero via vaga dentro do teto` +
-    `${age !== null ? ` (dado dele de até ${age}h atrás)` : ""}, de ${guide.seen} com vaga. ` +
-    "O Seats Aero não enxerga todo roteiro (um trecho GOL até o hub da parceira, por exemplo), então um dia barato pode ter ficado de fora; a busca completa cobre o ano todo."
+    `Busca guiada: ${guide.dates.length} de ${guide.seen} dia(s) com vaga no Seats Aero dentro do teto, conferidos na Smiles` +
+    `${age !== null ? ` (dado do Seats Aero com até ${age}h)` : ""}. ` +
+    "Roteiros fora da cobertura do Seats Aero, como um trecho GOL até o hub da parceira, não entram. A busca completa cobre o ano todo."
   );
 }
 
@@ -88,7 +88,7 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
       let guide: SmilesGuide | null = null;
       if (request.guided) {
         if (!config.seatsAeroKey) {
-          throw new SmilesGuideError("A busca guiada usa o Seats Aero, e a chave dele não está configurada neste servidor. Falta SEATS_AERO_API_KEY no .env.");
+          throw new SmilesGuideError("Busca guiada indisponível: SEATS_AERO_API_KEY não configurada no .env.");
         }
         guide = await seatsAeroGuide({ controller: new AbortController() }, config.seatsAeroKey, { origin, destination }, ceilings, periodBounds(period), job.log);
       }
@@ -119,14 +119,14 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
       const notices = [...gaps];
       const firstFailure = failedDays[0];
       if (firstFailure) {
-        notices.push(`${failedDays.length} dia(s) falharam. O primeiro foi ${firstFailure.date}: ${firstFailure.error}`);
+        notices.push(`${failedDays.length} dia(s) com falha (primeiro: ${firstFailure.date}, ${firstFailure.error.replace(/\.$/, "")})`);
       }
       // Cached data is not data from this hour; counting it is what separates
       // saving a request from showing a stale price without saying so.
       if (fromCache > 0) {
-        notices.push(`${fromCache} dia(s) vieram de consulta recente reaproveitada, não de agora`);
+        notices.push(`${fromCache} dia(s) obtidos de consulta recente em cache`);
       }
-      const partialNotice = notices.length > 0 ? `Cobertura parcial. ${notices.join("; ")}.` : undefined;
+      const partialNotice = notices.length > 0 ? `Cobertura parcial: ${notices.join("; ")}.` : undefined;
 
       const rows: FlightRow[] = days.flatMap((day) =>
         day.flights.map((flight) => ({

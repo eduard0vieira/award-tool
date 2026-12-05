@@ -26,7 +26,7 @@ export class SmilesPeriodDto {
 
 export class SmilesSearchDto extends RouteRequestDto {
   @ValidateIf((request: SmilesSearchDto) => request.guided === true)
-  @IsDefined({ message: "A busca guiada precisa de pelo menos um teto: é ele que escolhe os dias." })
+  @IsDefined({ message: "Busca guiada exige pelo menos um teto." })
   @OptionalNestedField("ceilings", () => SmilesCeilingsDto)
   ceilings?: SmilesCeilingsDto;
 

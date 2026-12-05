@@ -68,14 +68,14 @@ function setSmilesInterval(ms: number) {
 
 function slowDownAfterBlock(onLog: OnLog) {
   setSmilesInterval(Math.min(smilesInterval * 2, SMILES_MAX_INTERVAL_MS));
-  onLog(`Daqui em diante, 1 consulta a cada ${formatSeconds(smilesInterval)} para o bloqueio não voltar.`);
+  onLog(`Smiles: ritmo reduzido para 1 consulta a cada ${formatSeconds(smilesInterval)}.`);
 }
 
 function noteCleanCall(onLog: OnLog) {
   if (smilesInterval <= SMILES_MIN_INTERVAL_MS) return;
   if (++cleanCallsAtThisPace < CLEAN_CALLS_TO_SPEED_UP) return;
   setSmilesInterval(Math.max(Math.round(smilesInterval / 2), SMILES_MIN_INTERVAL_MS));
-  onLog(`${CLEAN_CALLS_TO_SPEED_UP} consultas sem bloqueio: acelerando para 1 a cada ${formatSeconds(smilesInterval)}.`);
+  onLog(`Smiles: ${CLEAN_CALLS_TO_SPEED_UP} consultas sem bloqueio. Ritmo aumentado para 1 consulta a cada ${formatSeconds(smilesInterval)}.`);
 }
 
 function formatSeconds(ms: number): string {
@@ -174,7 +174,7 @@ export type SmilesDayResponse = {
 // the previous (Python) project started announcing "4 seats" for everything.
 class SmilesFieldError extends Error {
   constructor(field: string, context: string) {
-    super(`Resposta do Smiles sem o campo "${field}" (${context}). O formato da API pode ter mudado.`);
+    super(`Smiles: campo "${field}" ausente na resposta (${context}). Possível mudança no formato da API.`);
   }
 }
 
@@ -301,7 +301,7 @@ function extractFlight(raw: RawFlight, date: string, onLog: OnLog): SmilesFlight
   if (!cabin) {
     if (!unknownCabins.has(cabinCode)) {
       unknownCabins.add(cabinCode);
-      onLog(`Atenção: cabine "${cabinCode}" não mapeada no Smiles. Os voos dela ficam fora do relatório.`);
+      onLog(`Smiles: cabine "${cabinCode}" não mapeada. Voos dessa cabine excluídos do relatório.`);
     }
     return null;
   }
@@ -355,7 +355,7 @@ function feeOf(fare: RawFare, dataSource: string, context: string, onLog: OnLog)
   }
   if (dataSource === "G3" && !warnedAboutGolFee) {
     warnedAboutGolFee = true;
-    onLog(`Atenção: voo da GOL sem g3.costTax (${context}). O formato da API pode ter mudado.`);
+    onLog(`Smiles: voo da GOL sem g3.costTax (${context}). Possível mudança no formato da API.`);
   }
   return null;
 }
@@ -379,9 +379,9 @@ export class SmilesBlockedError extends Error {
 export class SmilesBudgetError extends SmilesBlockedError {
   constructor() {
     super(
-      "Smiles bloqueou as consultas deste IP (406) e o bloqueio não passou dentro do tempo de espera " +
-        "(SMILES_MAX_BLOCK_WAIT_MS). Ele vale para o IP inteiro e só passa com o tempo. O que já veio está no resultado.",
-      "o bloqueio por IP do Smiles não passou dentro do tempo de espera",
+      "Smiles: IP bloqueado (HTTP 406) além do tempo máximo de espera (SMILES_MAX_BLOCK_WAIT_MS). " +
+        "O bloqueio vale para o IP inteiro e expira com o tempo. Resultado parcial com os dias já consultados.",
+      "bloqueio por IP do Smiles (HTTP 406) além do tempo máximo de espera",
     );
   }
 }
@@ -393,14 +393,11 @@ export class SmilesBudgetError extends SmilesBlockedError {
 export class SmilesAccessDeniedError extends SmilesBlockedError {
   constructor(reference: string | null) {
     super(
-      "Smiles negou o acesso na borda (403): a resposta é uma página de bloqueio, não a API. " +
-        (rootStatusOnOpen === 403
-          ? "A raiz da API já respondia 403 quando a sessão abriu, então o bloqueio vale para este IP inteiro. "
-          : "") +
-        "Não há tempo medido de espera para esse caso. Aguarde antes de repetir e, se voltar logo, " +
-        "vale trocar de IP ou reduzir o ritmo (SMILES_MAX_DETAILS)." +
+      "Smiles: acesso negado pela borda (HTTP 403, página de bloqueio do Akamai). " +
+        (rootStatusOnOpen === 403 ? "A raiz da API já respondia 403 na abertura da sessão: bloqueio do IP inteiro. " : "") +
+        "Sem tempo de liberação conhecido. Aguarde antes de repetir; se persistir, troque de IP ou reduza o ritmo (SMILES_MAX_DETAILS)." +
         (reference ? ` Referência Akamai: ${reference}.` : ""),
-      "a borda do Smiles passou a negar as chamadas (403); o resto do período não chegou a ser consultado",
+      "acesso negado pela borda do Smiles (HTTP 403); restante do período não consultado",
     );
   }
 }
@@ -412,7 +409,7 @@ function summarizeBody(text: string): string {
   const trimmed = text.trim();
   if (trimmed.startsWith("<")) {
     const reference = akamaiReference(trimmed);
-    return reference ? `a resposta veio em HTML, referência ${reference}` : "a resposta veio em HTML, não em JSON";
+    return reference ? `resposta em HTML, referência ${reference}` : "resposta em HTML em vez de JSON";
   }
   return trimmed.slice(0, 200);
 }
@@ -428,7 +425,7 @@ export class SmilesOutOfSaleWindowError extends Error {
   readonly date: string;
 
   constructor(date: string) {
-    super(`O Smiles não vende passagem para ${date}: a data está fora da janela de venda.`);
+    super(`Smiles: ${date} fora da janela de venda.`);
     this.date = date;
   }
 }
@@ -440,7 +437,7 @@ export class SmilesOutOfSaleWindowError extends Error {
 // that cookie alone was cleared.
 export class SmilesUpstreamError extends Error {
   constructor(date: string) {
-    super(`O servidor de busca do Smiles respondeu 503 para ${date}.`);
+    super(`Smiles: servidor de busca respondeu 503 em ${date}.`);
   }
 }
 
@@ -449,7 +446,7 @@ export class SmilesUpstreamError extends Error {
 // same dates answered 200 when asked again later.
 export class SmilesTransientError extends Error {
   constructor(date: string, detail: string) {
-    super(`O Smiles falhou do lado dele para ${date}, mesmo tentando de novo (452: ${detail}).`);
+    super(`Smiles: erro 452 em ${date} após ${TRANSIENT_RETRIES} novas tentativas (${detail}).`);
   }
 }
 
@@ -458,9 +455,9 @@ export class SmilesTransientError extends Error {
 export class SmilesUpstreamDownError extends SmilesBlockedError {
   constructor() {
     super(
-      "O servidor de busca do Smiles está respondendo 503, mesmo depois de trocar de servidor. " +
-        "Não é bloqueio do IP: o problema é do lado deles. Tente de novo mais tarde.",
-      "o servidor de busca do Smiles passou a responder 503; o resto do período não chegou a ser consultado",
+      "Smiles: servidor de busca indisponível (HTTP 503), mesmo após troca de servidor. " +
+        "Falha do Smiles, não bloqueio do IP. Tente novamente mais tarde.",
+      "servidor de busca do Smiles indisponível (HTTP 503); restante do período não consultado",
     );
   }
 }
@@ -482,7 +479,7 @@ export function error452(text: string, route: SmilesRoute, date: string): Error 
     body = JSON.parse(text);
   } catch (err) {
     if (!(err instanceof SyntaxError)) throw err;
-    return new Error(`O Smiles respondeu 452 para ${date}. ${summarizeBody(text)}`);
+    return new Error(`Smiles: erro 452 em ${date}. ${summarizeBody(text)}`);
   }
 
   if (body.errorMessage === "data não permitida") return new SmilesOutOfSaleWindowError(date);
@@ -492,11 +489,11 @@ export function error452(text: string, route: SmilesRoute, date: string): Error 
   }
   if (typeof body.error === "string" && body.error.includes("Falha ao obter os dados do aeroporto")) {
     return new Error(
-      `O Smiles não reconheceu um dos aeroportos de ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}. ` +
-        "Confira as siglas IATA.",
+      `Smiles: aeroporto não reconhecido em ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}. ` +
+        "Confira os códigos IATA.",
     );
   }
-  return new Error(`O Smiles respondeu 452 para ${date}. ${summarizeBody(text)}`);
+  return new Error(`Smiles: erro 452 em ${date}. ${summarizeBody(text)}`);
 }
 
 // A fetch without a deadline once hung for over an hour (2026-10-06) and froze
@@ -515,7 +512,7 @@ async function callApi(page: Page, route: SmilesRoute, date: string, partners = 
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error(`O Smiles não respondeu em ${Math.round(SEARCH_TIMEOUT_MS / 1000)} s para ${date}.`)),
+      () => reject(new Error(`Smiles: sem resposta em ${Math.round(SEARCH_TIMEOUT_MS / 1000)} s para ${date}.`)),
       SEARCH_TIMEOUT_MS + 10_000,
     );
   });
@@ -545,7 +542,7 @@ export function readSmilesResponse(text: string, date: string, onLog: OnLog = ()
   try {
     body = JSON.parse(text) as RawResponse;
   } catch {
-    throw new Error(`O Smiles devolveu uma resposta que não é JSON para ${date}.`);
+    throw new Error(`Smiles: resposta em formato diferente de JSON para ${date}.`);
   }
 
   const segment = body.requestedFlightSegmentList?.[0];
@@ -576,8 +573,8 @@ export function readSmilesResponse(text: string, date: string, onLog: OnLog = ()
   if (calendar.length > 0 && calendar.every((day) => day.miles === null)) {
     warnOnce(
       onLog,
-      `Atenção: nenhum dia do calendário de ${date} veio com "miles". ` +
-        "Pode ser período sem disponibilidade, mas também pode ser mudança de formato da API.",
+      `Smiles: calendário de ${date} sem "miles" em nenhum dia. ` +
+        "Pode indicar período sem disponibilidade ou mudança no formato da API.",
     );
   }
 
@@ -620,14 +617,14 @@ export async function fetchSmilesDay(
 
   let result = await callApi(page, route, date);
   if (isUpstream503(result, route, date)) {
-    onLog(`O Smiles respondeu 503 para ${date}. Trocando de servidor e tentando de novo.`);
+    onLog(`Smiles: erro 503 em ${date}. Nova tentativa em outro servidor.`);
     await page.context().clearCookies({ name: /^akaalb_/ });
     await refreshSmilesSession(page);
     result = await callApi(page, route, date);
     if (isUpstream503(result, route, date)) throw new SmilesUpstreamDownError();
   }
   for (let attempt = 1; attempt <= TRANSIENT_RETRIES && isTransient452(result, route, date); attempt++) {
-    onLog(`O Smiles falhou do lado dele em ${date}. Tentando de novo (${attempt}/${TRANSIENT_RETRIES}).`);
+    onLog(`Smiles: erro 452 em ${date}. Nova tentativa (${attempt}/${TRANSIENT_RETRIES}).`);
     await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_MS));
     result = await callApi(page, route, date);
   }
@@ -636,7 +633,7 @@ export async function fetchSmilesDay(
   if (result.status === 403) throw new SmilesAccessDeniedError(akamaiReference(result.text));
   if (result.status === 452) throw error452(result.text, route, date);
   if (result.status !== 200) {
-    throw new Error(`O Smiles respondeu ${result.status} para ${date}. ${summarizeBody(result.text)}`);
+    throw new Error(`Smiles: erro ${result.status} em ${date}. ${summarizeBody(result.text)}`);
   }
 
   noteCleanCall(onLog);
@@ -652,7 +649,7 @@ export async function fetchSmilesDay(
 async function callPartners(page: Page, route: SmilesRoute, date: string, onLog: OnLog): Promise<SmilesFlight[]> {
   let result = await callApi(page, route, date, true);
   for (let attempt = 1; attempt <= TRANSIENT_RETRIES && isTransient452(result, route, date); attempt++) {
-    onLog(`O Smiles falhou do lado dele nas parceiras de ${date}. Tentando de novo (${attempt}/${TRANSIENT_RETRIES}).`);
+    onLog(`Smiles: erro 452 nas parceiras em ${date}. Nova tentativa (${attempt}/${TRANSIENT_RETRIES}).`);
     await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_MS));
     result = await callApi(page, route, date, true);
   }
@@ -660,7 +657,7 @@ async function callPartners(page: Page, route: SmilesRoute, date: string, onLog:
   if (result.status === 403) throw new SmilesAccessDeniedError(akamaiReference(result.text));
   if (result.status === 452) throw error452(result.text, route, date);
   if (result.status !== 200) {
-    throw new Error(`O Smiles respondeu ${result.status} para as parceiras de ${date}. ${summarizeBody(result.text)}`);
+    throw new Error(`Smiles: erro ${result.status} nas parceiras em ${date}. ${summarizeBody(result.text)}`);
   }
   noteCleanCall(onLog);
   return readSmilesResponse(result.text, date, onLog)?.flights ?? [];
@@ -716,7 +713,7 @@ export function periodBounds(period: SmilesPeriod = {}): { start: string; end: s
 
   const lastDayOnSale = todayPlus(SALE_WINDOW_DAYS - 1);
   if (start > lastDayOnSale) {
-    throw new Error(`O período pedido começa em ${start}, mas o Smiles só vende até ${lastDayOnSale}.`);
+    throw new Error(`Smiles: período começa em ${start}, após o último dia à venda (${lastDayOnSale}).`);
   }
   if (end > lastDayOnSale) end = lastDayOnSale;
   return { start, end };
@@ -844,7 +841,7 @@ export async function searchSmilesYear(
   const reportCancel = (gap: string) => {
     if (cancelReported) return;
     cancelReported = true;
-    onLog("Busca cancelada. Devolvendo o que já veio.");
+    onLog("Busca cancelada. Resultado parcial com os dias já consultados.");
     gaps.push(gap);
   };
 
@@ -863,9 +860,8 @@ export async function searchSmilesYear(
         const blockedMs = Date.now() - blockedSince;
         if (blockedMs >= MAX_BLOCK_WAIT_MS) throw err;
         onLog(
-          `O Smiles bloqueou as consultas deste IP (406). Esperando ${Math.round(BLOCK_RECHECK_MS / 60000)} min ` +
-            `para tentar ${date} de novo (${Math.round(blockedMs / 60000)} de no máximo ` +
-            `${Math.round(MAX_BLOCK_WAIT_MS / 60000)} min de espera neste bloqueio).`,
+          `Smiles: IP bloqueado (HTTP 406). Nova tentativa de ${date} em ${Math.round(BLOCK_RECHECK_MS / 60000)} min ` +
+            `(${Math.round(blockedMs / 60000)} de ${Math.round(MAX_BLOCK_WAIT_MS / 60000)} min de espera máxima).`,
         );
         await waitUnlessStopped(BLOCK_RECHECK_MS, shouldStop);
         if (shouldStop()) throw new SearchCancelledError(date);
@@ -894,7 +890,11 @@ export async function searchSmilesYear(
         if (withinSaleWindow(date)) saleWindow.rejectedFrom = date;
         return null;
       }
-      const message = err instanceof Error ? err.message : String(err);
+      const message = !(err instanceof Error)
+        ? String(err)
+        : /Target page, context or browser has been closed/.test(err.message)
+          ? "janela do Chrome do bot fechada durante a consulta"
+          : err.message;
       failedDays.push({ date, error: message });
       consecutiveDayFailures++;
       onLog(`Falha em ${date}: ${message}`);
@@ -923,10 +923,10 @@ export async function searchSmilesYear(
       return true;
     });
     if (stopReason === "cancel") {
-      reportCancel(`a busca foi cancelada: ${notStarted} dia(s) do período não chegaram a ser consultados`);
+      reportCancel(`busca cancelada; ${notStarted} dia(s) do período não consultados`);
     } else if (stopReason === "failures") {
-      onLog(`${consecutiveDayFailures} dias seguidos falharam. Parando com o que já veio.`);
-      if (notStarted > 0) gaps.push(`a varredura parou cedo: ${notStarted} dia(s) do período não chegaram a ser consultados`);
+      onLog(`${consecutiveDayFailures} dias seguidos com falha. Varredura interrompida.`);
+      if (notStarted > 0) gaps.push(`varredura interrompida; ${notStarted} dia(s) do período não consultados`);
     }
   };
 
@@ -934,10 +934,10 @@ export async function searchSmilesYear(
   // explained instead of losing a whole sweep to a block at its end.
   const keepWhatCame = (err: unknown) => {
     if (err instanceof SearchCancelledError) {
-      reportCancel(`a busca foi cancelada durante a espera do bloqueio do Smiles, em ${err.date}`);
+      reportCancel(`busca cancelada durante a espera do bloqueio do Smiles, em ${err.date}`);
     } else if (err instanceof SmilesBlockedError) {
       onLog(err.message);
-      gaps.push(`a busca foi interrompida pelo bloqueio do Smiles depois de ${days.length} dia(s): ${err.gapSummary}`);
+      gaps.push(`busca interrompida após ${days.length} dia(s): ${err.gapSummary}`);
     } else {
       throw err;
     }
@@ -945,7 +945,7 @@ export async function searchSmilesYear(
 
   if (guideDates) {
     const dates = guideDates.filter((date) => date >= start && date <= end);
-    onLog(`Busca guiada em ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ${dates.length} dia(s) de ${start} a ${end}.`);
+    onLog(`Busca guiada ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ${dates.length} dia(s) entre ${start} e ${end}.`);
     try {
       await fetchDays(dates, 0);
     } catch (err) {
@@ -958,8 +958,8 @@ export async function searchSmilesYear(
   for (let date = start; date <= end; date = addDays(date, SAMPLING_STEP_DAYS)) samples.push(date);
 
   onLog(
-    `Varrendo ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ` +
-      `${samples.length} sondagens cobrem ${daysInPeriod(start, end)} dias (${start} a ${end}).`,
+    `Varredura ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ` +
+      `${samples.length} sondagens para ${daysInPeriod(start, end)} dias (${start} a ${end}).`,
   );
 
   let consecutiveFailures = 0;
@@ -985,19 +985,19 @@ export async function searchSmilesYear(
       return true;
     });
     if (stopReason === "cancel") {
-      reportCancel(`a busca foi cancelada: ${notSampled} sondagem(ns) do período não chegaram a ser feitas`);
+      reportCancel(`busca cancelada; ${notSampled} sondagem(ns) do período não realizadas`);
     } else if (stopReason === "failures") {
-      onLog(`${consecutiveFailures} sondagens seguidas falharam. Parando com o que já veio.`);
-      if (notSampled > 0) gaps.push(`a varredura parou cedo: ${notSampled} sondagem(ns) do período não chegaram a ser feitas`);
+      onLog(`${consecutiveFailures} sondagens seguidas com falha. Varredura interrompida.`);
+      if (notSampled > 0) gaps.push(`varredura interrompida; ${notSampled} sondagem(ns) do período não realizadas`);
     }
 
     if (shouldStop()) {
-      reportCancel("a busca foi cancelada antes de detalhar os dias do período");
+      reportCancel("busca cancelada antes do detalhamento dos dias");
     } else if (days.length === 0) {
       // An empty calendar only means "no calendar" when some probe answered.
       // With none, it is just the failure again, and filling day by day would
       // spend requests on that false evidence.
-      onLog("Nenhuma sondagem respondeu, então não há como saber se a rota tem calendário. Nada mais foi consultado.");
+      onLog("Nenhuma sondagem respondeu. Disponibilidade de calendário desconhecida; varredura encerrada.");
     } else if (calendar.size === 0) {
       // A route without a calendar (usually partner-only): no cheap probe says
       // which days are worth it, so fill the gaps between samples day by day.
@@ -1010,11 +1010,11 @@ export async function searchSmilesYear(
       const cut = missing.length - toFetch.length;
       if (cut > 0) {
         gaps.push(
-          `esta rota não devolve o calendário de 7 dias, então cada dia custa uma consulta; ` +
-            `${cut} dia(s) do período ficaram sem verificação (limite de ${MAX_DETAILED_DAYS} por busca)`,
+          `rota sem calendário de 7 dias (uma consulta por dia); ` +
+            `${cut} dia(s) do período não verificados (limite de ${MAX_DETAILED_DAYS} por busca)`,
         );
       }
-      onLog(`Esta rota não devolve calendário. Consultando os ${toFetch.length} dia(s) restantes, um a um.`);
+      onLog(`Rota sem calendário. Consulta individual de ${toFetch.length} dia(s) restantes.`);
       await fetchDays(toFetch);
     } else {
       const candidates = Array.from(calendar.entries())
@@ -1026,13 +1026,12 @@ export async function searchSmilesYear(
       const cut = candidates.length - chosen.length;
       if (cut > 0) {
         // The limit exists, but never silently.
-        onLog(`${candidates.length} dias passaram no teto; detalhando os ${chosen.length} mais baratos.`);
+        onLog(`${candidates.length} dia(s) dentro do teto. Detalhamento dos ${chosen.length} mais baratos.`);
         gaps.push(
-          `${cut} dia(s) dentro do teto não foram detalhados (limite de ${MAX_DETAILED_DAYS} por busca). ` +
-            `os mais baratos entraram primeiro`,
+          `${cut} dia(s) dentro do teto não detalhados (limite de ${MAX_DETAILED_DAYS} por busca, priorizados os mais baratos)`,
         );
       } else if (chosen.length > 0) {
-        onLog(`${chosen.length} dia(s) passaram no teto. Buscando cabine e assentos de cada um.`);
+        onLog(`${chosen.length} dia(s) dentro do teto. Consulta de cabine e assentos.`);
       }
       await fetchDays(chosen.map(([date]) => date));
     }
@@ -1044,13 +1043,13 @@ export async function searchSmilesYear(
 
   function finishSweep(): SmilesYearResult {
     if (saleWindow.rejectedFrom) {
-      onLog(`O Smiles só vende até ${addDays(saleWindow.rejectedFrom, -1)}. A varredura parou aí.`);
+      onLog(`Smiles: venda até ${addDays(saleWindow.rejectedFrom, -1)}. Varredura encerrada nessa data.`);
       // `end` is already cut at the known window. A rejection before it means the
       // window shrank, and the days in between were never queried.
       if (saleWindow.rejectedFrom < end) {
         gaps.push(
-          `o Smiles recusou as datas a partir de ${saleWindow.rejectedFrom} como fora da venda, antes do fim esperado ` +
-            `(${end}); os dias entre elas não foram consultados`,
+          `datas a partir de ${saleWindow.rejectedFrom} recusadas pelo Smiles como fora da venda, antes do fim esperado ` +
+            `(${end}); dias entre as duas datas não consultados`,
         );
       }
     }
@@ -1058,7 +1057,7 @@ export async function searchSmilesYear(
     onProgress(1);
     days.sort((a, b) => a.date.localeCompare(b.date));
     if (daysFromCache > 0) {
-      onLog(`${daysFromCache} dia(s) vieram do cache (validade de ${Math.round(CACHE_TTL_MS / 60000)} min).`);
+      onLog(`${daysFromCache} dia(s) obtidos do cache (validade de ${Math.round(CACHE_TTL_MS / 60000)} min).`);
     }
     return { days, failedDays, gaps, fromCache: daysFromCache };
   }

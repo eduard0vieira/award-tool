@@ -18,10 +18,10 @@ export class SmilesFlightsController {
       select: { source: true, flights: true, origin: true, destination: true, request: true },
     });
     if (!row) throw new NotFoundException("Busca não encontrada no histórico.");
-    if (row.source !== "smiles") throw new BadRequestException("O filtro de voos só existe para buscas da Smiles.");
+    if (row.source !== "smiles") throw new BadRequestException("Filtro de voos disponível apenas para buscas da Smiles.");
     if (row.flights === null) {
       throw new NotFoundException(
-        "Os voos dessa busca não foram guardados: ela é de antes do filtro ou tem mais de 30 dias. Busque de novo para filtrar.",
+        "Voos desta busca não armazenados (busca anterior ao filtro ou com mais de 30 dias). Refaça a busca para filtrar.",
       );
     }
     const request = JSON.parse(row.request) as SmilesCeilings & { guided?: boolean };

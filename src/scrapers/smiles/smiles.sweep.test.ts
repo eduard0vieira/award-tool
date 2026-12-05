@@ -60,7 +60,7 @@ describe("Smiles sweep on a route without calendar", () => {
     assert.deepEqual(result.gaps, []);
     assert.equal(asked[3], asked[4]);
     assert.equal(asked[4], asked[5]);
-    assert.ok(logs.some((m) => m.includes("(406). Esperando")));
+    assert.ok(logs.some((m) => m.includes("(HTTP 406). Nova tentativa")));
   });
 
   test("slows down after a 406 and speeds up again after a clean run", async () => {
@@ -71,8 +71,8 @@ describe("Smiles sweep on a route without calendar", () => {
     const result = await searchSmilesYear(page, { origin: "QQQ", destination: "RRR" }, {}, (m) => logs.push(m), () => {}, () => false, fortyDays);
 
     assert.equal(result.days.length, 40);
-    const slowedAt = logs.findIndex((m) => m.startsWith("Daqui em diante, 1 consulta a cada"));
-    const spedUpAt = logs.findIndex((m) => m.includes("consultas sem bloqueio: acelerando"));
+    const slowedAt = logs.findIndex((m) => m.startsWith("Smiles: ritmo reduzido para 1 consulta a cada"));
+    const spedUpAt = logs.findIndex((m) => m.includes("consultas sem bloqueio. Ritmo aumentado"));
     assert.ok(slowedAt >= 0);
     assert.ok(spedUpAt > slowedAt);
   });
@@ -94,7 +94,7 @@ describe("Smiles sweep on a route without calendar", () => {
 
     assert.equal(result.failedDays.length, 3);
     assert.equal(asked.length, 5);
-    assert.ok(result.gaps.some((gap) => gap.includes("parou cedo: 5 dia(s)")));
+    assert.ok(result.gaps.some((gap) => gap.includes("varredura interrompida; 5 dia(s)")));
   });
 
   test("turns a call that never answers into a failed day", async () => {
@@ -103,7 +103,7 @@ describe("Smiles sweep on a route without calendar", () => {
     const result = await searchSmilesYear(page, { origin: "III", destination: "JJJ" }, {}, () => {}, () => {}, () => false, tenDays);
 
     assert.equal(result.failedDays.length, 3);
-    assert.match(result.failedDays[0]!.error, /não respondeu/);
+    assert.match(result.failedDays[0]!.error, /sem resposta/);
   });
 
   test("reports a cancel during the block wait as a cancel", async () => {
@@ -130,7 +130,7 @@ describe("Smiles sweep on a route without calendar", () => {
     assert.equal(result.days.length, 2);
     assert.deepEqual(result.failedDays, []);
     assert.equal(result.gaps.length, 1);
-    assert.match(result.gaps[0]!, /bloqueio por IP do Smiles não passou/);
+    assert.match(result.gaps[0]!, /bloqueio por IP do Smiles \(HTTP 406\) além/);
   });
 });
 
@@ -203,7 +203,7 @@ describe("Smiles guided sweep", () => {
     const result = await searchSmilesYear(page, { origin: "GDC", destination: "GDD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [tomorrowPlus(1), tomorrowPlus(3)]);
 
     assert.equal(result.days.length, 1);
-    assert.match(result.gaps[0]!, /bloqueio do Smiles depois de 1 dia/);
+    assert.match(result.gaps[0]!, /busca interrompida após 1 dia/);
   });
 });
 
