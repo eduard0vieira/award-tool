@@ -2345,12 +2345,24 @@ input[type="number"] {
 /* Fixed left columns so every row's facts start on the same line; only where
    they leave room for the facts and the button on the same line. */
 @media (min-width: 1100px) {
+  .resend-item {
+    flex-wrap: nowrap;
+  }
+
   .resend-item .history-item-main {
     flex: 0 0 250px;
   }
 
   .resend-item .history-item-cabins {
     flex: 0 0 190px;
+  }
+
+  /* A third button stacks inside the column instead of pushing the whole row
+     onto a second line. */
+  .resend-item .resend-actions {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    max-width: 320px;
   }
 }
 
@@ -2376,6 +2388,7 @@ input[type="number"] {
 
 .resend-actions {
   min-width: 150px;
+  margin-left: auto;
 }
 
 @media (max-width: 560px) {
