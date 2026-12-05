@@ -2227,6 +2227,26 @@ function previousSectionText(section, label) {
   return `${name} ${range} (${plural(section.days, "dia", "dias")})`;
 }
 
+const REQUEST_FIELD_NAMES = {
+  economy: "teto",
+  premium: "teto",
+  business: "teto",
+  ceiling: "teto",
+  period: "período",
+  programs: "programas",
+  connections: "conexões",
+  maxAgeHours: "idade do dado",
+  maxStops: "paradas",
+  passengers: "passageiros",
+  countSeats: "contagem de vagas",
+};
+
+function differencesText(differences) {
+  if (!differences?.length) return "";
+  const names = [...new Set(differences.map((key) => REQUEST_FIELD_NAMES[key] ?? key))];
+  return `, mudou: ${names.join(", ")}`;
+}
+
 // The same pair's last finished search, so a result reads against the one before
 // it without opening the Histórico. Informational: a failure only logs.
 async function showPreviousSearch(legEl, searchId) {
@@ -2244,7 +2264,7 @@ async function showPreviousSearch(legEl, searchId) {
     const label = legEl.querySelector(".column-title")?.textContent.trim() ?? "";
     line.textContent =
       `Busca anterior (${when}${previous.user ? `, ${previous.user === currentUser ? "você" : previous.user}` : ""}` +
-      `${previous.status === "partial" ? ", parcial" : ""}${previous.sameRequest ? "" : ", com outro teto ou período"}): ` +
+      `${previous.status === "partial" ? ", parcial" : ""}${differencesText(previous.differences)}): ` +
       `${previous.sections.map((section) => previousSectionText(section, label)).join("; ")}.`;
     line.hidden = false;
   } catch (err) {

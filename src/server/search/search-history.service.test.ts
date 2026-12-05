@@ -4,7 +4,7 @@ import { createTestDatabase } from "../db/test-database.ts";
 import type { PrismaService } from "../db/prisma.service.ts";
 import { JobStore } from "../jobs/job-store.service.ts";
 import { SearchFeed } from "./search-feed.service.ts";
-import { SearchHistory, sectionSummaries } from "./search-history.service.ts";
+import { requestDifferences, SearchHistory, sectionSummaries } from "./search-history.service.ts";
 
 const row = (id: string, status: string, createdAt = new Date()) => ({
   id,
@@ -63,12 +63,21 @@ describe("previous search of a pair", () => {
 
       const { previous } = await history.previous("current");
       assert.equal(previous!.id, "older");
-      assert.equal(previous!.sameRequest, true);
+      assert.deepEqual(previous!.differences, []);
       assert.deepEqual(previous!.sections, [{ label: "Econômica", min: 90, max: 90, days: 2 }]);
       assert.deepEqual(await history.previous("older"), { previous: null });
     } finally {
       await cleanup();
     }
+  });
+});
+
+describe("request differences", () => {
+  test("names every key a seats aero request changed", () => {
+    const current = { origin: "GRU", destination: "FCO", cabin: "business", programs: ["aeroplan", "united"], carrier: null, connections: false, ceiling: 90000, maxAgeHours: 48 };
+    const other = { ...current, programs: ["aeroplan"], ceiling: 120000 };
+    assert.deepEqual(requestDifferences(current, other), ["programs", "ceiling"]);
+    assert.deepEqual(requestDifferences(current, { ...current }), []);
   });
 });
 

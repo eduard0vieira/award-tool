@@ -68,6 +68,11 @@ function emptyReasonOf(section: StoredSection, days: number): string | undefined
   return section.emptyReason || section.text || undefined;
 }
 
+export function requestDifferences(current: Record<string, unknown>, other: Record<string, unknown>): string[] {
+  const keys = new Set([...Object.keys(current), ...Object.keys(other)]);
+  return [...keys].filter((key) => JSON.stringify(current[key] ?? null) !== JSON.stringify(other[key] ?? null));
+}
+
 export function sectionSummaries(result: Record<string, unknown>): SectionSummary[] | null {
   const sections = storedSections(result);
   if (!sections) return null;
@@ -239,7 +244,7 @@ export class SearchHistory implements OnModuleInit {
         request: JSON.parse(previous.request) as Record<string, unknown>,
         // Another ceiling or period changes what "no availability" means, so the
         // comparison has to say it was not like for like.
-        sameRequest: previous.request === row.request,
+        differences: requestDifferences(request, JSON.parse(previous.request) as Record<string, unknown>),
         sections: sectionSummaries(JSON.parse(previous.result!) as Record<string, unknown>),
       },
     };
