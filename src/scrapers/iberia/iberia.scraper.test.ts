@@ -3,10 +3,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
-import { buildIberiaReport, filterFlights, iberiaBookingLink, readFlights } from "./iberia.scraper.ts";
+import { buildIberiaReport, filterFlights, iberiaBookingLink, readFlights, readIberiaCalendar } from "./iberia.scraper.ts";
 
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8");
 const route = { origin: "GRU", destination: "MAD", passengers: 1 };
+
+describe("Iberia calendar parser", () => {
+  test("keeps only the days that carry avios and the last day covered", () => {
+    const { days, lastDate, locked } = readIberiaCalendar(fixture("iberia-monthly-0.json"), "2026-09-22");
+    assert.equal(days.length, 93);
+    assert.deepEqual(days[0], { date: "2026-10-18", avios: 28150 });
+    assert.equal(lastDate, "2027-03-31");
+    assert.equal(locked, 0);
+  });
+
+  test("a day without its date or with avios of another type is an error", () => {
+    const withDay = (change: (day: Record<string, unknown>) => void) => {
+      const body = JSON.parse(fixture("iberia-monthly-0.json")) as { outbound: { availabilityCalendar: Record<string, unknown>[] } };
+      change(body.outbound.availabilityCalendar.find((day) => "avios" in day)!);
+      return JSON.stringify(body);
+    };
+    assert.throws(() => readIberiaCalendar(withDay((day) => delete day.date), "2026-09-22"), /'date'/);
+    assert.throws(() => readIberiaCalendar(withDay((day) => (day.avios = "28150")), "2026-09-22"), /'avios' de 2026-10-18/);
+  });
+});
 
 describe("Iberia availability parser", () => {
   test("reads each offer of the day as a flight", () => {

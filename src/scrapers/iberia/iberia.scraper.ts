@@ -470,9 +470,13 @@ async function fetchGrid(
     throw new Error(`Iberia: calendário respondeu HTTP ${response.status} (a partir de ${date}).`);
   }
 
+  return readIberiaCalendar(response.text, date);
+}
+
+export function readIberiaCalendar(text: string, date: string): { days: IberiaDay[]; lastDate: string | null; locked: number } {
   let body: GridResponse;
   try {
-    body = JSON.parse(response.text) as GridResponse;
+    body = JSON.parse(text) as GridResponse;
   } catch {
     throw new Error(`Iberia: calendário em formato diferente de JSON (a partir de ${date}).`);
   }
@@ -481,7 +485,7 @@ async function fetchGrid(
   if (!calendar) {
     throw new Error(
       `Iberia: campo 'outbound.availabilityCalendar' ausente no calendário (a partir de ${date}). ` +
-        `Início do corpo: ${response.text.slice(0, 200)}`,
+        `Início do corpo: ${text.slice(0, 200)}`,
     );
   }
 
@@ -490,9 +494,14 @@ async function fetchGrid(
   let lastDate: string | null = null;
 
   for (const item of calendar) {
-    if (!item.date) continue;
+    if (typeof item.date !== "string") throw new Error(`Iberia: dia do calendário sem o campo 'date' (a partir de ${date}).`);
     if (!lastDate || item.date > lastDate) lastDate = item.date;
-    if (typeof item.avios !== "number") continue; // no award that day
+    // Absent avios is a day without award (recon, iberia.md); present with
+    // another type is a changed format.
+    if (item.avios === undefined) continue;
+    if (typeof item.avios !== "number") {
+      throw new Error(`Iberia: campo 'avios' de ${item.date} não é um número (${JSON.stringify(item.avios)}).`);
+    }
     if (item.lock === true) {
       // `lock: true` only showed up later, with an unconfirmed meaning. The day
       // stays out, but only counts as a loss when it HAD a price: a locked day
