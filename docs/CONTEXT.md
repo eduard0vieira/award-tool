@@ -365,6 +365,13 @@ What bit while building it:
 - **"Buscar de novo" opens the program's tab prefilled; it does not queue.**
   Queueing would mean picking ceilings and periods for the person. Airlines no
   tab searches (Azul, JAL, Lufthansa…) get "Sem aba no bot".
+- **The Smiles queue is the exception** (decided on 2026-12-05): a route whose
+  last alert had a Smiles value gets "Smiles na fila", and the tab can queue
+  every shown stale route at once. Each is a guided Smiles search with that
+  value as the ceiling of the route's cabin (the top of the range when the
+  alert showed one, `milesMax`), at the Fila tab's hour. A route already
+  waiting in the Smiles queue is not queued twice. On 2026-12-05, 166 active
+  routes had a readable Smiles value; one was in Avios and is left out.
 
 **Is it worth resending?** Each entry carries a verdict on its dates
 (`src/server/portal/route-dates.ts`), and the tab filters by it, by airline,
