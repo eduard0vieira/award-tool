@@ -136,8 +136,11 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
         }
 
         const filtered = filterFlights(flights, filters);
-        if (flights.length > filtered.length) {
-          spreadsheetNotices.push(`${flights.length - filtered.length} voo(s) excluídos pelos filtros.`);
+        // Each itinerary comes once per combination of leg cabins; the notice counts itineraries.
+        const itineraries = (list: typeof flights) => new Set(list.map((flight) => `${flight.date}#${flight.itinerary}`)).size;
+        const excluded = itineraries(flights) - itineraries(filtered);
+        if (excluded > 0) {
+          spreadsheetNotices.push(`${excluded} voo(s) excluídos pelos filtros.`);
         }
 
         // With every date detailed the filter can also narrow the date list. With

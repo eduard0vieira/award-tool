@@ -11,7 +11,8 @@ const flights = readFlights(fs.readFileSync(path.join(FIXTURES_DIR, "iberia-real
 describe("Iberia route check", () => {
   test("counts only itineraries flown entirely by the airline, in the cabin", () => {
     const [day] = summarizeRouteCheck(["2026-12-15"], flights, [], ["AT"], "ECONOMY");
-    assert.deepEqual(day, { date: "2026-12-15", flights: 5, matching: 1, seats: 2 });
+    // Business had 2 seats on the second leg only; economy, the cabin asked, had 4 end to end.
+    assert.deepEqual(day, { date: "2026-12-15", flights: 5, matching: 1, seats: 4 });
   });
 
   test("an airline Iberia does not show that day is no match, not an error", () => {

@@ -1,4 +1,4 @@
-import type { FailedDay, IberiaFlight } from "../../../scrapers/iberia/iberia.scraper.ts";
+import { flightInCabins, type FailedDay, type IberiaFlight } from "../../../scrapers/iberia/iberia.scraper.ts";
 
 export type RouteCheckDay = { date: string; flights: number; matching: number; seats: number | null; error?: string };
 
@@ -20,9 +20,10 @@ export function summarizeRouteCheck(
     const matching = ofDay.filter(
       (flight) =>
         flight.airlines.split(",").every((code) => carriers.includes(code.trim())) &&
-        flight.cabins.split(",").some((value) => value.trim() === cabin),
+        flightInCabins(flight, [cabin]),
     );
-    const seats = matching.map((flight) => flight.seats).filter((value): value is number => value !== null);
-    return { date, flights: ofDay.length, matching: matching.length, seats: seats.length > 0 ? Math.max(...seats) : null };
+    const seats = matching.map((flight) => flight.seats);
+    const itineraries = (list: IberiaFlight[]) => new Set(list.map((flight) => flight.itinerary)).size;
+    return { date, flights: itineraries(ofDay), matching: itineraries(matching), seats: seats.length > 0 ? Math.max(...seats) : null };
   });
 }

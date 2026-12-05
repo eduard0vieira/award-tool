@@ -649,6 +649,7 @@ export function buildIberiaReport(
 // so it only runs on the days that matter.
 
 export type IberiaFlight = {
+  itinerary: number; // position in the day's answer, shared by its cabin combinations
   date: string; // departure date, YYYY-MM-DD
   departureTime: string; // HH:MM
   arrivalDate: string;
@@ -658,12 +659,14 @@ export type IberiaFlight = {
   stops: number;
   connectingAirports: string; // "CMN, BCN"
   durationMinutes: number;
-  cabins: string; // "ECONOMY" or "ECONOMY, BUSINESS"
+  // One cabin for the whole trip ("BUSINESS"), or one per leg in order when
+  // they differ ("ECONOMY + BUSINESS"): each combination is its own flight.
+  cabins: string;
   airlines: string; // "AT, IB"
   serviceClasses: string; // rbd per segment
   aircraft: string;
-  seats: number | null; // the itinerary's lowest: the bottleneck decides
-  fare: string; // fareBasis
+  seats: number; // the lowest leg in this combination: the bottleneck decides
+  fare: string; // fareBasis per segment
 };
 
 export type FlightFilters = {
@@ -696,6 +699,36 @@ type AvailabilityResponse = {
 };
 
 const unique = (values: (string | undefined)[]) => [...new Set(values.filter(Boolean) as string[])];
+
+type CabinPick = { cabin: string; seats: number; rbd: string; fare: string };
+
+// Buckets of one cabin on a leg (economy G and X) are alternatives, so the
+// fullest one is what that cabin offers there.
+function cabinsOfSegment(segment: RawSegment, date: string): CabinPick[] {
+  if (!Array.isArray(segment.offers)) throw new Error(`Iberia: campo 'offers' ausente num trecho de ${date}.`);
+  const byCabin = new Map<string, CabinPick>();
+  for (const offer of segment.offers) {
+    for (const field of ["bookingClass", "rbd", "fareBasis"] as const) {
+      if (typeof offer[field] !== "string" || offer[field] === "") throw new Error(`Iberia: campo '${field}' ausente numa oferta de ${date}.`);
+    }
+    if (typeof offer.remainingSeats !== "number") throw new Error(`Iberia: campo 'remainingSeats' ausente numa oferta de ${date}.`);
+    const current = byCabin.get(offer.bookingClass!);
+    if (!current || offer.remainingSeats > current.seats) {
+      byCabin.set(offer.bookingClass!, { cabin: offer.bookingClass!, seats: offer.remainingSeats, rbd: offer.rbd!, fare: offer.fareBasis! });
+    }
+  }
+  return [...byCabin.values()];
+}
+
+function combinations<T>(lists: T[][]): T[][] {
+  return lists.reduce<T[][]>((acc, list) => acc.flatMap((prefix) => list.map((item) => [...prefix, item])), [[]]);
+}
+
+// GRU→FCO on 2026-12-12 had business only on the short LHR→FCO leg; counting
+// the itinerary as business because one leg had it sold economy as business.
+export function flightInCabins(flight: IberiaFlight, cabins: string[]): boolean {
+  return flight.cabins.split(" + ").every((cabin) => cabins.includes(cabin));
+}
 
 export async function fetchDayFlights(
   page: Page,
@@ -773,6 +806,7 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
   }
 
   const flights: IberiaFlight[] = [];
+  let itineraries = 0;
   for (const originDestination of body.originDestinations) {
     if (!Array.isArray(originDestination.slices)) throw new Error(`Iberia: campo 'slices' ausente na resposta de ${date}.`);
     for (const slice of originDestination.slices) {
@@ -784,10 +818,8 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
       const [arrivalDate, arrivalTime] = dateTime(slice.arrivalDateTime, "arrivalDateTime", date);
       if (typeof slice.duration !== "number") throw new Error(`Iberia: campo 'duration' ausente num itinerário de ${date}.`);
 
-      const offers = segments.flatMap((segment) => segment.offers ?? []);
-      const seats = offers.map((offer) => offer.remainingSeats).filter((n): n is number => typeof n === "number");
-
-      flights.push({
+      const itinerary = {
+        itinerary: ++itineraries,
         date: departureDate,
         departureTime,
         arrivalDate,
@@ -802,14 +834,20 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
           .filter(Boolean)
           .join(", "),
         durationMinutes: slice.duration,
-        cabins: unique(offers.map((offer) => offer.bookingClass)).join(", "),
         airlines: unique(segments.map((segment) => segment.flight?.operationalCarrier?.code)).join(", "),
-        serviceClasses: unique(offers.map((offer) => offer.rbd)).join(", "),
         aircraft: unique(segments.map((segment) => segment.flight?.aircraft?.description)).join(", "),
-        // The itinerary's bottleneck: 8 seats on the first leg are useless if the second has 2.
-        seats: seats.length > 0 ? Math.min(...seats) : null,
-        fare: unique(offers.map((offer) => offer.fareBasis)).join(", "),
-      });
+      };
+      // A leg without offers leaves no combination: the trip has no award seat.
+      for (const picks of combinations(segments.map((segment) => cabinsOfSegment(segment, date)))) {
+        const legCabins = picks.map((pick) => pick.cabin);
+        flights.push({
+          ...itinerary,
+          cabins: new Set(legCabins).size === 1 ? legCabins[0]! : legCabins.join(" + "),
+          serviceClasses: picks.map((pick) => pick.rbd).join(", "),
+          seats: Math.min(...picks.map((pick) => pick.seats)),
+          fare: picks.map((pick) => pick.fare).join(", "),
+        });
+      }
     }
   }
   return flights;
@@ -865,12 +903,7 @@ export function filterFlights(flights: IberiaFlight[], filters: FlightFilters): 
       const flightAirlines = flight.airlines.split(", ").filter(Boolean);
       if (!flightAirlines.every((code) => filters.airlines!.includes(code))) return false;
     }
-    if (filters.cabins?.length) {
-      // ONE offer in the requested cabin is enough: the itinerary works if it
-      // can be booked in that class, even when it has others too.
-      const flightCabins = flight.cabins.split(", ").filter(Boolean);
-      if (!flightCabins.some((cabin) => filters.cabins!.includes(cabin))) return false;
-    }
+    if (filters.cabins?.length && !flightInCabins(flight, filters.cabins)) return false;
     return true;
   });
 }

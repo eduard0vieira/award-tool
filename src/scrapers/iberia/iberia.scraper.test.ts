@@ -29,10 +29,12 @@ describe("Iberia calendar parser", () => {
 });
 
 describe("Iberia availability parser", () => {
-  test("reads each offer of the day as a flight", () => {
+  test("reads each itinerary as one flight per combination of leg cabins, with that combination's seats", () => {
     const flights = readFlights(fixture("iberia-real.json"), "2026-12-15");
-    assert.equal(flights.length, 5);
+    // 1 leg cabin × 2 on the first itinerary; 1 × 2 × 2 on each of the other four.
+    assert.equal(flights.length, 18);
     assert.deepEqual(flights[0], {
+      itinerary: 1,
       date: "2026-12-15",
       departureTime: "00:25",
       arrivalDate: "2026-12-15",
@@ -42,13 +44,37 @@ describe("Iberia availability parser", () => {
       stops: 1,
       connectingAirports: "CMN",
       durationMinutes: 820,
-      cabins: "ECONOMY, BUSINESS",
+      cabins: "ECONOMY + BUSINESS",
       airlines: "AT",
       serviceClasses: "E, Z",
       aircraft: "Boeing 787-9, Boeing 737",
       seats: 2,
       fare: "EATFF, ZATFF",
     });
+    assert.deepEqual(
+      { cabins: flights[1]!.cabins, seats: flights[1]!.seats, serviceClasses: flights[1]!.serviceClasses },
+      { cabins: "ECONOMY", seats: 4, serviceClasses: "E, E" },
+    );
+  });
+
+  test("a connection is business only when every leg is", () => {
+    const flights = readFlights(fixture("iberia-availability-gru-fco-connection.json"), "2026-12-12");
+    assert.equal(new Set(flights.map((flight) => flight.itinerary)).size, 3);
+    assert.equal(flights[0]!.connectingAirports, "LHR");
+    assert.equal(filterFlights(flights, { cabins: ["BUSINESS"] }).length, 0);
+    const economy = filterFlights(flights, { cabins: ["ECONOMY"] });
+    assert.deepEqual(economy.map((flight) => [flight.itinerary, flight.seats]), [[1, 9]]);
+    assert.ok(flights.some((flight) => flight.cabins === "PREMIUMTOURIST + BUSINESS" && flight.seats === 8));
+  });
+
+  test("an offer without its cabin or seats is an error naming the field", () => {
+    const withOffer = (change: (offer: Record<string, unknown>) => void) => {
+      const body = JSON.parse(fixture("iberia-real.json")) as { originDestinations: { slices: { segments: { offers: Record<string, unknown>[] }[] }[] }[] };
+      change(body.originDestinations[0]!.slices[0]!.segments[0]!.offers[0]!);
+      return JSON.stringify(body);
+    };
+    assert.throws(() => readFlights(withOffer((offer) => delete offer.bookingClass), "2026-12-15"), /'bookingClass'/);
+    assert.throws(() => readFlights(withOffer((offer) => delete offer.remainingSeats), "2026-12-15"), /'remainingSeats'/);
   });
 
   test("a slice without its date or duration is an error naming the field", () => {
@@ -64,10 +90,12 @@ describe("Iberia availability parser", () => {
 
   test("filters flights by stops and by cabin", () => {
     const flights = readFlights(fixture("iberia-real-plus1.json"), "2026-12-16");
-    assert.equal(flights.length, 9);
+    assert.equal(new Set(flights.map((flight) => flight.itinerary)).size, 9);
     assert.equal(filterFlights(flights, { maxStops: 0 }).length, 0);
-    assert.equal(filterFlights(flights, { maxStops: 1 }).length, 1);
-    assert.equal(filterFlights(flights, { cabins: ["BUSINESS"] }).length, 9);
+    assert.equal(new Set(filterFlights(flights, { maxStops: 1 }).map((flight) => flight.itinerary)).size, 1);
+    // Every itinerary starts with GRU→CMN in economy only.
+    assert.equal(filterFlights(flights, { cabins: ["BUSINESS"] }).length, 0);
+    assert.equal(new Set(filterFlights(flights, { cabins: ["ECONOMY"] }).map((flight) => flight.itinerary)).size, 9);
   });
 
   test("builds the date report in K with a booking link per day", () => {
