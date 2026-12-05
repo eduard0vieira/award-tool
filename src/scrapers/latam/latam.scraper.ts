@@ -159,7 +159,8 @@ async function fetchCalendar(
     throw new Error(`LATAM: calendário em formato diferente de JSON (${month}/${year}).`);
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  // Brazil's date: in UTC, from 21:00 on tomorrow already counted as past.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const outbound: LatamDay[] = [];
   const inbound: LatamDay[] = [];
 
