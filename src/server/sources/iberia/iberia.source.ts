@@ -169,7 +169,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
         }));
 
         if (rows.length > 0) {
-          const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+          const stamp = new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 16);
           const fileName = `iberia-${origin}-${destination}-${stamp.replace(/[: ]/g, "-")}.csv`;
           try {
             writeFlightsCsv(rows, path.join(SPREADSHEETS_DIR, fileName));
