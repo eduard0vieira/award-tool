@@ -1073,7 +1073,7 @@ const SMILES_CABINS = [
 // `carriers`: who flies the flight quoted that day, null when a leg did not say.
 // Absent only when the flights came without operators.
 export type SmilesSectionDay = { date: string; valueK: number; seats: number; carriers?: SmilesCarrier[] | null; link?: string };
-export type SmilesSection = LabeledSection<SmilesSectionDay>;
+export type SmilesSection = LabeledSection<SmilesSectionDay> & { emptyReason?: string };
 
 type ReportFlight = { cabin: SmilesCabin; miles: number; seats: number; carriers?: SmilesCarrier[] | null };
 
@@ -1092,12 +1092,24 @@ export function smilesBookingLink(route: SmilesRoute, date: string): string {
   return `https://www.smiles.com.br/mfe/emissao-passagem/?${query}`;
 }
 
+// A guided search details only the days picked for the cabins with a ceiling;
+// whatever the other cabins show on those days is a sample, not their availability.
+export function searchedSmilesCabins(ceilings: SmilesCeilings, guided: boolean): SmilesCabin[] {
+  const all = SMILES_CABINS.map(({ field }) => field);
+  return guided ? all.filter((cabin) => ceilings[cabin] != null) : all;
+}
+
 export function buildSmilesReport(
   days: { date: string; flights: ReportFlight[] }[],
   ceilings: SmilesCeilings = {},
   route?: SmilesRoute,
+  searched: readonly SmilesCabin[] = SMILES_CABINS.map(({ field }) => field),
 ): SmilesSection[] {
   return SMILES_CABINS.map(({ field, label, colorClass }) => {
+    if (!searched.includes(field)) {
+      const reason = "Cabine não pesquisada: a busca guiada consulta apenas as cabines com teto.";
+      return { label, colorClass, min: null, max: null, days: [], text: reason, emptyReason: reason };
+    }
     const ceiling = ceilings[field];
 
     // A day enters a cabin when it has a flight of that cabin under the

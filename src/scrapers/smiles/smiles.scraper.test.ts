@@ -103,6 +103,19 @@ describe("Smiles response parser", () => {
     );
   });
 
+  test("a guided search reports the cabins without a ceiling as not searched, not as empty", async () => {
+    const { searchedSmilesCabins } = await import("./smiles.scraper.ts");
+    const response = readSmilesResponse(fixture("smiles-real.json"), "2026-10-13")!;
+    const ceilings = { economy: 140000, premium: null, business: null };
+    const searched = searchedSmilesCabins(ceilings, true);
+    assert.deepEqual(searched, ["economy"]);
+    assert.deepEqual(searchedSmilesCabins(ceilings, false), ["economy", "premium", "business"]);
+    const [economy, premium] = buildSmilesReport([response], ceilings, undefined, searched);
+    assert.equal(economy!.min, 138);
+    assert.deepEqual(premium!.days, []);
+    assert.match(premium!.emptyReason!, /não pesquisada/);
+  });
+
   test("links each date to the site's search for that day", () => {
     const response = readSmilesResponse(fixture("smiles-real.json"), "2026-10-13")!;
     const [economy] = buildSmilesReport([response], {}, { origin: "GRU", destination: "MIA" });

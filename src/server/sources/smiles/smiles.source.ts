@@ -8,6 +8,7 @@ import {
   periodBounds,
   smilesBookingLink,
   searchSmilesYear,
+  searchedSmilesCabins,
   type SmilesPeriod,
   type SmilesSession,
 } from "../../../scrapers/smiles/smiles.scraper.ts";
@@ -104,8 +105,9 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
 
       // From the stored flights, so each quoted day says who flies it: the alert
       // names that airline instead of assuming GOL.
-      const stored = storedSmilesDays(days);
-      const legs: Leg[] = [{ label: `${origin} → ${destination}`, sections: buildSmilesReport(stored, ceilings, { origin, destination }) }];
+      const searched = searchedSmilesCabins(ceilings, request.guided ?? false);
+      const stored = storedSmilesDays(days).map((day) => ({ ...day, flights: day.flights.filter((flight) => searched.includes(flight.cabin)) }));
+      const legs: Leg[] = [{ label: `${origin} → ${destination}`, sections: buildSmilesReport(stored, ceilings, { origin, destination }, searched) }];
 
       // The gaps come already worded by the scraper, which knows what it left uncovered.
       const notices = [...gaps];
