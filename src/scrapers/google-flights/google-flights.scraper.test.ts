@@ -16,7 +16,7 @@ describe("Google Flights calendar", () => {
   });
 
   test("says when Google refused the request instead of returning no prices", () => {
-    assert.throws(() => readCalendarResponse(fixture("google-flights-calendar-refused.txt")), /recusou o pedido/);
+    assert.throws(() => readCalendarResponse(fixture("google-flights-calendar-refused.txt")), /pedido do calendário recusado/);
     assert.throws(() => readCalendarResponse("<html>"), /formato inesperado/);
   });
 

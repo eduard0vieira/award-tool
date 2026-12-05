@@ -84,7 +84,7 @@ export class LatamPairsSource implements SearchSource<LatamPairsSearchDto> {
       job.log(`Pares sorteados: ${pairs.map((pair) => `${pair.outbound} → ${pair.return}`).join(", ")}.`);
       const { confirmed, withoutOffer, failed } = await confirmPairList(jobId, page, job, { origin, destination, cabin }, pairs);
       if (confirmed.length === 0 && withoutOffer.length === 0) {
-        throw new Error(`Nenhum par pôde ser conferido na LATAM: ${failed.join(" · ")}`);
+        throw new Error(`LATAM: nenhum par conferido (${failed.join(" · ")}).`);
       }
 
       const { label, colorClass } = CABINS[cabin];

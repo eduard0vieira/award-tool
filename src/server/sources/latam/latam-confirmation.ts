@@ -37,7 +37,7 @@ export async function confirmPairList(
 
   const result: PairListResult = { confirmed: [], withoutOffer: [], failed: [] };
   for (const [index, pair] of pairs.entries()) {
-    job.notice(`Confirmando par ${index + 1}/${pairs.length}. ${pair.outbound} → ${pair.return}...`);
+    job.notice(`Confirmando par ${index + 1}/${pairs.length}: ${pair.outbound} → ${pair.return}.`);
     const file = `par-${index + 1}.png`;
     try {
       const offer = await confirmWithRetry(page, job, {
@@ -78,7 +78,7 @@ async function confirmWithRetry(page: Page, job: JobCallbacks, pair: PairToConfi
       return await confirmPairInMiles(page, pair, job.log, job.notice);
     } catch (err) {
       if (!(err instanceof LatamFlowError) || attempt >= PAIR_ATTEMPTS) throw err;
-      job.log(`Par ${pair.outboundDate} → ${pair.returnDate} falhou (${err.message}). Tentando de novo.`);
+      job.log(`Falha no par ${pair.outboundDate} → ${pair.returnDate} (${err.message}). Nova tentativa.`);
     }
   }
 }

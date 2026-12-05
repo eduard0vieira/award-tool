@@ -36,7 +36,7 @@ export type CalendarQuery = {
 export type RoundTripPrice = { outbound: string; return: string; priceReais: number };
 
 function fail(detail: string): never {
-  throw new Error(`O calendário do Google Flights veio num formato inesperado: ${detail}.`);
+  throw new Error(`Google Flights: calendário em formato inesperado (${detail}).`);
 }
 
 // The response is Google's batch format: an anti-JSON prefix, then length-prefixed
@@ -52,13 +52,13 @@ export function readCalendarResponse(text: string): RoundTripPrice[] {
     const refused = JSON.stringify(entry).includes("ErrorResponse");
     throw new Error(
       refused
-        ? "O Google Flights recusou o pedido do calendário (período ou duração fora do que ele aceita)."
-        : "O Google Flights devolveu o calendário vazio.",
+        ? "Google Flights: pedido do calendário recusado (período ou duração fora do aceito)."
+        : "Google Flights: calendário vazio.",
     );
   }
   const payload = JSON.parse(entry[2] as string) as unknown[];
   const days = payload[1];
-  if (!Array.isArray(days)) fail("falta a lista de dias");
+  if (!Array.isArray(days)) fail("lista de dias ausente");
   const prices: RoundTripPrice[] = [];
   for (const day of days as unknown[][]) {
     const [outbound, back, offer] = day;
@@ -76,10 +76,10 @@ type CalendarCall = { airlines: unknown; cabin: unknown; stay: unknown; range: [
 
 function readCalendarCall(postData: string | null, text: string): CalendarCall {
   const raw = new URLSearchParams(postData ?? "").get("f.req");
-  if (!raw) fail("o pedido da página não tem f.req");
+  if (!raw) fail("pedido da página sem f.req");
   const search = JSON.parse((JSON.parse(raw) as string[])[1]!) as any[];
   const range = search[2];
-  if (!Array.isArray(range) || typeof range[0] !== "string" || typeof range[1] !== "string") fail("o pedido não tem o período");
+  if (!Array.isArray(range) || typeof range[0] !== "string" || typeof range[1] !== "string") fail("pedido sem período");
   return {
     airlines: search[1]?.[13]?.[0]?.[4],
     cabin: search[1]?.[5],
@@ -93,11 +93,11 @@ function readCalendarCall(postData: string | null, text: string): CalendarCall {
 // wrong prices in the band, so each call is checked against what was asked.
 function checkCall(call: CalendarCall, query: CalendarQuery) {
   if (JSON.stringify(call.airlines) !== JSON.stringify([query.airline])) {
-    throw new Error(`O filtro de companhia do Google Flights não ficou só em ${AIRLINE_NAMES[query.airline]} (veio ${JSON.stringify(call.airlines)}).`);
+    throw new Error(`Google Flights: filtro de companhia diferente de ${AIRLINE_NAMES[query.airline]} (recebido ${JSON.stringify(call.airlines)}).`);
   }
-  if (call.cabin !== CABIN_CODES[query.cabin]) throw new Error(`O Google Flights buscou outra cabine (código ${call.cabin}).`);
+  if (call.cabin !== CABIN_CODES[query.cabin]) throw new Error(`Google Flights: busca em outra cabine (código ${call.cabin}).`);
   if (JSON.stringify(call.stay) !== JSON.stringify([query.stayDays, query.stayDays])) {
-    throw new Error(`O Google Flights buscou viagens de ${JSON.stringify(call.stay)} dias, não de ${query.stayDays}.`);
+    throw new Error(`Google Flights: busca com viagens de ${JSON.stringify(call.stay)} dias em vez de ${query.stayDays}.`);
   }
 }
 
@@ -148,7 +148,7 @@ async function openSearch(page: Page, query: CalendarQuery, firstOutbound: strin
     .first()
     .waitFor({ timeout: 30_000 })
     .catch(() => {
-      throw new Error(`O Google Flights não abriu a busca ${query.origin} ⇄ ${query.destination} filtrada só pela ${name}.`);
+      throw new Error(`Google Flights: falha ao abrir a busca ${query.origin} ⇄ ${query.destination} filtrada pela ${name}.`);
     });
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
 }
@@ -162,7 +162,7 @@ export async function searchGoogleCalendar(
   onLog: OnLog = () => {},
 ): Promise<GoogleCalendar> {
   await googleRateLimiter.waitTurn();
-  onLog(`Google Flights: ${query.origin} ⇄ ${query.destination}, ${AIRLINE_NAMES[query.airline]}, ida e volta de ${query.stayDays} dias...`);
+  onLog(`Google Flights: ${query.origin} ⇄ ${query.destination}, ${AIRLINE_NAMES[query.airline]}, ida e volta de ${query.stayDays} dias.`);
   await openSearch(page, query, period.from);
   // The bot's Chrome is often behind other windows, where Chrome slows the page down.
   await page.bringToFront();
@@ -174,7 +174,7 @@ export async function searchGoogleCalendar(
     const call = route.fetch().then(async (response) => {
       const text = await response.text();
       await route.fulfill({ response, body: text });
-      if (response.status() !== 200) throw new Error(`o Google Flights respondeu HTTP ${response.status()}`);
+      if (response.status() !== 200) throw new Error(`erro HTTP ${response.status()}`);
       return readCalendarCall(route.request().postData(), text);
     });
     // A call that arrives after the sweep ends is never awaited; its failure must not go unhandled.
@@ -191,7 +191,7 @@ export async function searchGoogleCalendar(
       const seen = calls.length;
       await trigger();
       for (let waited = 0; calls.length === seen && waited < MONTH_WAIT_MS; waited += 250) await page.waitForTimeout(250);
-      if (calls.length === seen) return { failure: "o mês seguinte não carregou" };
+      if (calls.length === seen) return { failure: "mês seguinte não carregou" };
       let call: CalendarCall;
       try {
         call = await calls[seen]!;
@@ -211,16 +211,16 @@ export async function searchGoogleCalendar(
     // On 2026-11-10 the first month failed twice in a row and a hand search a
     // minute later worked: the retry opens a fresh search page, and waits longer each time.
     for (let attempt = 2; "failure" in first && attempt <= FIRST_MONTH_ATTEMPTS; attempt++) {
-      onLog(`Google Flights: o calendário não abriu (${first.failure}). Tentativa ${attempt} de ${FIRST_MONTH_ATTEMPTS}...`);
+      onLog(`Google Flights: calendário não abriu (${first.failure}). Tentativa ${attempt} de ${FIRST_MONTH_ATTEMPTS}.`);
       await page.waitForTimeout(FIRST_MONTH_RETRY_MS * (attempt - 1));
       first = await loadMonth(async () => {
         await openSearch(page, query, period.from);
         await datePicker.click({ timeout: 30_000 });
       });
     }
-    if ("failure" in first) throw new Error(`O Google Flights não abriu o calendário de preços da busca: ${first.failure}.`);
+    if ("failure" in first) throw new Error(`Google Flights: calendário de preços não abriu (${first.failure}).`);
     if (first.range[0] > period.from) {
-      throw new Error(`O calendário do Google Flights começou em ${first.range[0]}, depois de ${period.from}.`);
+      throw new Error(`Google Flights: calendário começa em ${first.range[0]}, após ${period.from}.`);
     }
 
     let last = first;
@@ -234,7 +234,7 @@ export async function searchGoogleCalendar(
       let next = await loadMonth(() => forward.click({ timeout: 10_000 }));
       if ("failure" in next && (await canGoForward())) {
         // Going back a month and forward again makes the picker ask for that month anew.
-        onLog(`Google Flights: o mês depois de ${last.range[1]} falhou (${next.failure}). Tentando de novo...`);
+        onLog(`Google Flights: falha no mês após ${last.range[1]} (${next.failure}). Nova tentativa.`);
         next = await loadMonth(async () => {
           await page.locator('[role="dialog"] button[aria-label="Anterior"]').first().click({ timeout: 10_000 });
           await page.waitForTimeout(1500);
@@ -247,7 +247,7 @@ export async function searchGoogleCalendar(
       }
       if (!(await canGoForward())) break;
       // What was read stays: a later month lost does not undo the earlier ones.
-      onLog(`Google Flights: parou depois de ${last.range[1]} (${next.failure}).`);
+      onLog(`Google Flights: varredura encerrada após ${last.range[1]} (${next.failure}).`);
       return { prices: sortedPrices(byOutbound), cutAfter: { date: last.range[1], reason: next.failure } };
     }
   } finally {

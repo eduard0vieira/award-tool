@@ -92,8 +92,8 @@ export async function startLatamSession(headless = false): Promise<LatamSession>
 
   if (/challenge|denied|acesso negado/i.test(await session.page.title())) {
     throw new Error(
-      "A LATAM bloqueou o acesso. Rode `npm run chrome` e, se persistir, " +
-        "`bash scripts/import-cookies.sh latamairlines.com` antes de tentar de novo.",
+      "LATAM: acesso bloqueado. Rode `npm run chrome`; se persistir, " +
+        "rode `bash scripts/import-cookies.sh latamairlines.com` antes de tentar novamente.",
     );
   }
 
@@ -149,14 +149,14 @@ async function fetchCalendar(
   }, query.toString());
 
   if (result.status !== 200) {
-    throw new Error(`Calendário respondeu com status ${result.status} (${month}/${year}).`);
+    throw new Error(`LATAM: calendário respondeu HTTP ${result.status} (${month}/${year}).`);
   }
 
   let body: CalendarResponse;
   try {
     body = JSON.parse(result.text) as CalendarResponse;
   } catch {
-    throw new Error(`Calendário devolveu resposta que não é JSON (${month}/${year}).`);
+    throw new Error(`LATAM: calendário em formato diferente de JSON (${month}/${year}).`);
   }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -192,11 +192,11 @@ export async function searchLatamYear(
 
   const today = new Date();
   const calls = Math.ceil(MONTHS_TO_SWEEP / MONTHS_PER_CALL);
-  onLog(`Buscando ${normalized.origin} ⇄ ${normalized.destination}. ${calls} chamadas cobrem ${MONTHS_TO_SWEEP} meses.`);
+  onLog(`LATAM ${normalized.origin} ⇄ ${normalized.destination}: ${calls} consultas para ${MONTHS_TO_SWEEP} meses.`);
 
   for (let i = 0; i < calls; i++) {
     if (shouldStop()) {
-      onLog("Busca cancelada. Devolvendo o que já veio.");
+      onLog("Busca cancelada. Resultado parcial com os períodos já consultados.");
       break;
     }
     const target = new Date(today.getFullYear(), today.getMonth() + i * MONTHS_PER_CALL, 1);
@@ -221,7 +221,7 @@ export async function searchLatamYear(
       consecutiveFailures++;
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
         onNotice("");
-        onLog(`${consecutiveFailures} chamadas seguidas falharam. Parando e devolvendo o que já veio.`);
+        onLog(`${consecutiveFailures} consultas seguidas com falha. Busca interrompida.`);
         break;
       }
     }
@@ -325,7 +325,7 @@ type RawRedemptionResponse = {
 
 export class LatamFieldError extends Error {
   constructor(field: string) {
-    super(`A LATAM respondeu sem "${field}". O formato mudou. O parser precisa ser conferido antes de confiar no número.`);
+    super(`LATAM: campo "${field}" ausente na resposta. Possível mudança no formato da API; resultado não confiável.`);
     this.name = "LatamFieldError";
   }
 }
@@ -394,7 +394,7 @@ const LOGIN_STEPS = [
 // what is left is the person's.
 async function fillLoginScreens(page: Page, onLog: OnLog): Promise<void> {
   if (!process.env.LATAM_EMAIL || !process.env.LATAM_PASSWORD) {
-    onLog("Sem LATAM_EMAIL/LATAM_PASSWORD no .env. O login é todo manual na janela do bot.");
+    onLog("LATAM: LATAM_EMAIL/LATAM_PASSWORD ausentes no .env. Login manual na janela do bot.");
     return;
   }
   for (let screens = 0; screens < LOGIN_STEPS.length; screens++) {
@@ -407,10 +407,10 @@ async function fillLoginScreens(page: Page, onLog: OnLog): Promise<void> {
       await field.fill(step.value()!);
       await page.locator("#primary-button").first().click({ timeout: LOGIN_STEP_TIMEOUT_MS });
       await page.waitForURL((url) => !url.pathname.startsWith(step.path), { timeout: LOGIN_STEP_TIMEOUT_MS });
-      onLog(`Login da LATAM: ${step.label} enviado.`);
+      onLog(`LATAM: ${step.label} enviado no login.`);
     } catch (err) {
       const reason = err instanceof Error ? err.message.split("\n")[0] : String(err);
-      onLog(`Login da LATAM: a tela de ${step.label} não andou sozinha (${reason}). Conclua na janela do bot.`);
+      onLog(`LATAM: etapa de ${step.label} do login sem avanço automático (${reason}). Conclua o login na janela do bot.`);
       return;
     }
   }
@@ -420,7 +420,7 @@ export async function logInToLatam(page: Page, onLog: OnLog, onNotice: OnNotice)
   await page.bringToFront().catch(() => {});
   await fillLoginScreens(page, onLog);
   if (!isAskingForLogin(page)) {
-    onLog("Login da LATAM concluído sozinho. Retomando a busca em milhas.");
+    onLog("LATAM: login concluído automaticamente. Busca em milhas retomada.");
     return;
   }
 
@@ -428,9 +428,9 @@ export async function logInToLatam(page: Page, onLog: OnLog, onNotice: OnNotice)
   const asksForCode = new URL(page.url()).pathname.startsWith("/u/mfa");
   const notice =
     (asksForCode
-      ? "A LATAM pediu o código de verificação (WhatsApp ou e-mail). Escolha e digite o código na janela do Chrome do bot"
-      : "A LATAM pediu login. Termine na janela do Chrome do bot que está aberta (é a que o bot usa)") +
-    `; assim que a sessão voltar, a busca continua sozinha. Tempo limite: ${minutes} min.`;
+      ? "LATAM: código de verificação exigido (WhatsApp ou e-mail). Informe o código na janela do Chrome do bot"
+      : "LATAM: login exigido. Conclua o login na janela do Chrome do bot") +
+    `; a busca continua em seguida. Tempo limite: ${minutes} min.`;
   onNotice(notice);
   onLog(notice);
 
@@ -439,15 +439,15 @@ export async function logInToLatam(page: Page, onLog: OnLog, onNotice: OnNotice)
     await page.waitForTimeout(2000);
     if (!isAskingForLogin(page)) {
       onNotice("");
-      onLog("Login concluído. Retomando a busca em milhas.");
+      onLog("LATAM: login concluído. Busca em milhas retomada.");
       return;
     }
   }
 
   onNotice("");
   throw new Error(
-    `A LATAM continuou pedindo login por ${minutes} min. Rode \`npm run login:latam\`, termine na janela do bot e busque de novo ` +
-      "(o login fica salvo no perfil, então isso não deve se repetir a cada busca).",
+    `LATAM: login não concluído em ${minutes} min. Rode \`npm run login:latam\`, conclua o login na janela do bot e refaça a busca ` +
+      "(a sessão fica salva no perfil).",
   );
 }
 
@@ -515,14 +515,14 @@ export async function confirmPairInMiles(
         sort: "PRICE,asc",
       }).toString();
 
-    onLog(`Confirmando o par em milhas: ${origin} ⇄ ${destination} · ${outboundDate} → ${returnDate}...`);
+    onLog(`LATAM: confirmação em milhas ${origin} ⇄ ${destination} · ${outboundDate} → ${returnDate}.`);
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90_000 });
 
     if (isAskingForLogin(page)) {
       await logInToLatam(page, onLog, onNotice);
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90_000 });
       if (isAskingForLogin(page)) {
-        throw new Error("A LATAM voltou para a tela de entrada mesmo após o login. Refaça a busca.");
+        throw new Error("LATAM: redirecionamento para a tela inicial após o login. Refaça a busca.");
       }
     }
 
@@ -551,7 +551,7 @@ export async function confirmPairInMiles(
       image = screenshotPath;
     } catch (err) {
       // The price is the essential data; the image is not. A missing capture is a notice.
-      onLog(`Captura do print do par falhou: ${err instanceof Error ? err.message : String(err)}`);
+      onLog(`Falha ao capturar o print do par: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       if (originalViewport) await page.setViewportSize(originalViewport).catch(() => {});
     }
@@ -588,9 +588,9 @@ async function captureFailure(page: Page, screenshotPath: string, onLog: OnLog):
   const failurePath = screenshotPath.replace(/\.png$/, "-failure.png");
   try {
     await page.screenshot({ path: failurePath, fullPage: true });
-    onLog(`Print da tela onde o par parou: ${failurePath}`);
+    onLog(`Print da tela da falha: ${failurePath}`);
   } catch (err) {
-    onLog(`O print da falha também falhou: ${err instanceof Error ? err.message : String(err)}`);
+    onLog(`Falha ao capturar o print da falha: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -645,7 +645,7 @@ async function pickFirstFlight(
     await card.waitFor({ state: "visible", timeout: FLIGHT_LIST_TIMEOUT_MS });
   } catch (err) {
     if (!(err instanceof errors.TimeoutError)) throw err;
-    onLog(`  (nenhum voo apareceu na ${leg})`);
+    onLog(`  (nenhum voo na ${leg})`);
     return null;
   }
   await card.click({ timeout: 15_000 });
@@ -658,7 +658,7 @@ async function pickFirstFlight(
     await fareButton.waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
   } catch (err) {
     if (!(err instanceof errors.TimeoutError)) throw err;
-    throw new LatamFlowError(`O painel de tarifas não abriu na ${leg} depois de clicar no voo.`);
+    throw new LatamFlowError(`LATAM: painel de tarifas não abriu na ${leg} após o clique no voo.`);
   }
 
   let response: Response;
@@ -671,13 +671,13 @@ async function pickFirstFlight(
     if (!(err instanceof errors.TimeoutError)) throw err;
     throw new LatamFlowError(
       leg === "ida"
-        ? "A lista de voos da volta não carregou depois de escolher a tarifa da ida."
-        : "As combinações de milhas+dinheiro não chegaram depois de escolher a tarifa da volta.",
+        ? "LATAM: lista de voos da volta não carregou após a escolha da tarifa da ida."
+        : "LATAM: combinações de milhas e dinheiro não carregaram após a escolha da tarifa da volta.",
     );
   }
   // A refused request here would otherwise surface as "no flight in miles" on the next leg.
   if (response.status() !== 200) {
-    throw new LatamFlowError(`A LATAM respondeu ${response.status()} depois de escolher a tarifa da ${leg}.`);
+    throw new LatamFlowError(`LATAM: erro HTTP ${response.status()} após a escolha da tarifa da ${leg}.`);
   }
   return response;
 }

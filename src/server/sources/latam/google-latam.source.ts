@@ -92,7 +92,7 @@ export class GoogleLatamSource implements SearchSource<GoogleLatamSearchDto> {
         job.log,
       );
       if (prices.length === 0) {
-        throw new Error(`O Google Flights não mostrou nenhum ida e volta da LATAM de ${stayDays} dias em ${origin} ⇄ ${destination}.`);
+        throw new Error(`Google Flights: nenhuma ida e volta da LATAM de ${stayDays} dias em ${origin} ⇄ ${destination}.`);
       }
       const band = cheapestBand(prices, bandPercent);
       const lowest = Math.min(...prices.map((price) => price.priceReais));
@@ -111,7 +111,7 @@ export class GoogleLatamSource implements SearchSource<GoogleLatamSearchDto> {
       const google = { stayDays, bandPercent, lowestReais: lowest, days: prices.length, kept: band.length };
       if (cutAfter) {
         const until = cutAfter.date.split("-").reverse().join("/");
-        const partialNotice = `O Google Flights só carregou o calendário até ${until} (${cutAfter.reason}); as idas depois disso ficaram de fora.`;
+        const partialNotice = `Cobertura parcial: calendário do Google Flights carregado até ${until} (${cutAfter.reason}); idas posteriores não consultadas.`;
         this.jobs.complete(jobId, { legs, google, partialNotice });
       } else {
         this.jobs.complete(jobId, { legs, google });

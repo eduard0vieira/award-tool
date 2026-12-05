@@ -96,7 +96,7 @@ export class LatamSource implements SearchSource<LatamSearchDto> {
       ];
       let partialNotice =
         failedMonths.length > 0
-          ? `${failedMonths.length} período(s) não puderam ser buscados. O resultado abaixo é parcial.`
+          ? `Cobertura parcial: ${failedMonths.length} período(s) não consultados.`
           : undefined;
 
       let confirmation: Confirmation["confirmation"];
