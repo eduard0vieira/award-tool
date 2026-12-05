@@ -41,6 +41,38 @@ function updateFor(event: JobEvent): SearchUpdate | null {
   return null;
 }
 
+// A search of another cabin, airline or mode is not "the previous one" of this.
+const DISCRIMINATING_FIELDS = ["cabin", "airline", "program", "carrier", "mode", "guided"];
+
+type SectionSummary = { label: string; min: number | null; max: number | null; days: number; unit?: string };
+
+type StoredSection = { label?: string; min: number | null; max: number | null; days?: unknown[]; unit?: string };
+
+// The three shapes the sources complete with: { legs }, { report: { sections } } and { section }.
+function storedSections(result: Record<string, unknown>): StoredSection[] | null {
+  const legs = result.legs as { label?: string; sections?: StoredSection[] }[] | undefined;
+  if (Array.isArray(legs)) {
+    if (legs.length === 1) return legs[0]!.sections ?? null;
+    return legs.flatMap((leg) => (leg.sections ?? []).map((section) => ({ ...section, label: `${leg.label ?? ""} ${section.label ?? ""}`.trim() })));
+  }
+  const report = result.report as { sections?: StoredSection[] } | undefined;
+  if (Array.isArray(report?.sections)) return report.sections;
+  const section = result.section as StoredSection | undefined;
+  return section ? [section] : null;
+}
+
+export function sectionSummaries(result: Record<string, unknown>): SectionSummary[] | null {
+  const sections = storedSections(result);
+  if (!sections) return null;
+  return sections.map((section) => ({
+    label: section.label ?? "",
+    min: section.min,
+    max: section.max,
+    days: Array.isArray(section.days) ? section.days.length : 0,
+    ...(section.unit && { unit: section.unit }),
+  }));
+}
+
 @Injectable()
 export class SearchHistory implements OnModuleInit {
   constructor(
@@ -154,6 +186,50 @@ export class SearchHistory implements OnModuleInit {
         // Null once older than SEARCH_RESULT_RETENTION_DAYS, like in get().
         result: row.result === null ? null : (JSON.parse(row.result) as Record<string, unknown>),
       })),
+    };
+  }
+
+  // The last finished search of the same source and pair before this one, from
+  // another card: what the result is compared with ("cheaper than last time?").
+  async previous(id: string) {
+    const row = await this.prisma.search.findUnique({
+      where: { id },
+      select: { source: true, origin: true, destination: true, createdAt: true, groupId: true, request: true },
+    });
+    if (!row) throw new NotFoundException("Busca não encontrada no histórico.");
+    const request = JSON.parse(row.request) as Record<string, unknown>;
+    const candidates = await this.prisma.search.findMany({
+      where: {
+        source: row.source,
+        origin: row.origin,
+        destination: row.destination,
+        status: { in: ["done", "partial"] },
+        result: { not: null },
+        createdAt: { lt: row.createdAt },
+        ...(row.groupId && { OR: [{ groupId: null }, { groupId: { not: row.groupId } }] }),
+      },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      omit: { flights: true },
+      include: { user: { select: { username: true } } },
+    });
+    const previous = candidates.find((candidate) => {
+      const other = JSON.parse(candidate.request) as Record<string, unknown>;
+      return DISCRIMINATING_FIELDS.every((field) => (request[field] ?? null) === (other[field] ?? null));
+    });
+    if (!previous) return { previous: null };
+    return {
+      previous: {
+        id: previous.id,
+        status: previous.status,
+        finishedAt: previous.finishedAt,
+        user: previous.user?.username ?? null,
+        request: JSON.parse(previous.request) as Record<string, unknown>,
+        // Another ceiling or period changes what "no availability" means, so the
+        // comparison has to say it was not like for like.
+        sameRequest: previous.request === row.request,
+        sections: sectionSummaries(JSON.parse(previous.result!) as Record<string, unknown>),
+      },
     };
   }
 

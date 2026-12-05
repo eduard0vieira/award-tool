@@ -2107,6 +2107,14 @@ input[type="number"] {
   font-size: var(--text-sm);
 }
 
+.previous-search {
+  margin: 0;
+  padding: var(--e3) var(--e5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
 .spreadsheet-link a {
   display: inline-flex;
   align-items: center;

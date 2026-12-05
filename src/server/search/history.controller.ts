@@ -16,6 +16,11 @@ export class HistoryController {
     return this.history.getGroup(groupId);
   }
 
+  @Get(":id/previous")
+  previous(@Param("id") id: string) {
+    return this.history.previous(id);
+  }
+
   @Get(":id")
   get(@Param("id") id: string) {
     return this.history.get(id);

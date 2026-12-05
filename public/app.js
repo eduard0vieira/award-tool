@@ -2201,7 +2201,7 @@ function setColumnExpanded(column, expanded) {
 
 // Each leg collapses on its own: with both legs on screen, reaching the return
 // used to mean scrolling the whole outbound.
-function renderLeg(targetEl, label, columnsClass, fillColumns) {
+function renderLeg(targetEl, label, columnsClass, fillColumns, searchId) {
   const root = document.createElement("details");
   root.className = "leg";
   root.open = true;
@@ -2215,7 +2215,41 @@ function renderLeg(targetEl, label, columnsClass, fillColumns) {
   columns.className = columnsClass;
   fillColumns(columns);
   root.appendChild(columns);
+  if (searchId) showPreviousSearch(root, searchId);
   targetEl.appendChild(root);
+}
+
+function previousSectionText(section, label) {
+  const name = section.label || label;
+  if (section.days === 0) return `${name} sem disponibilidade`;
+  const format = (value) => (section.unit === "BRL" ? reaisFormat.format(value) : `${value}K`);
+  const range = section.min == null ? "preço não informado" : section.min === section.max ? format(section.min) : `${format(section.min)}–${format(section.max)}`;
+  return `${name} ${range} (${plural(section.days, "dia", "dias")})`;
+}
+
+// The same pair's last finished search, so a result reads against the one before
+// it without opening the Histórico. Informational: a failure only logs.
+async function showPreviousSearch(legEl, searchId) {
+  const line = document.createElement("p");
+  line.className = "previous-search";
+  line.hidden = true;
+  legEl.appendChild(line);
+  try {
+    const response = await apiFetch(`/api/history/${encodeURIComponent(searchId)}/previous`);
+    const body = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+    const previous = body?.previous;
+    if (!previous?.sections) return;
+    const when = previous.finishedAt ? `${calendarDate(previous.finishedAt)}, ${formatRelativeTime(Date.parse(previous.finishedAt))}` : "data desconhecida";
+    const label = legEl.querySelector(".column-title")?.textContent.trim() ?? "";
+    line.textContent =
+      `Busca anterior (${when}${previous.user ? `, ${previous.user === currentUser ? "você" : previous.user}` : ""}` +
+      `${previous.status === "partial" ? ", parcial" : ""}${previous.sameRequest ? "" : ", com outro teto ou período"}): ` +
+      `${previous.sections.map((section) => previousSectionText(section, label)).join("; ")}.`;
+    line.hidden = false;
+  } catch (err) {
+    console.warn(`Busca anterior de ${searchId} não carregada:`, err);
+  }
 }
 
 function renderTapLeg(targetEl, label, report) {
@@ -2232,14 +2266,20 @@ function renderTapLeg(targetEl, label, report) {
 }
 
 // For sources whose cabins come from the server, so columns are built on the fly.
-function renderLegSections(targetEl, label, sections) {
-  renderLeg(targetEl, label, "columns columns-3", (columns) => {
-    for (const section of sections) {
-      const column = createColumn(section.label, section.colorClass?.replace("cabin-", "column-"));
-      columns.appendChild(column);
-      renderColumn(column, section, section.colorClass);
-    }
-  });
+function renderLegSections(targetEl, label, sections, searchId) {
+  renderLeg(
+    targetEl,
+    label,
+    "columns columns-3",
+    (columns) => {
+      for (const section of sections) {
+        const column = createColumn(section.label, section.colorClass?.replace("cabin-", "column-"));
+        columns.appendChild(column);
+        renderColumn(column, section, section.colorClass);
+      }
+    },
+    searchId,
+  );
 }
 
 function ceilingInMiles(input) {
@@ -2627,7 +2667,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
     const outboundLegs = outbound.result;
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
     for (const notice of outbound.notices || []) notices.push(roundTrip ? `Ida: ${notice}` : notice);
-    renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, outboundLegs[0].sections);
+    renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, outboundLegs[0].sections, outbound.searchId);
     recordLegForCopy(card, outboundLegs[0].sections);
 
     let returnLegs = null;
@@ -2645,7 +2685,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
       returnSearchId = inbound.searchId;
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
       for (const notice of inbound.notices || []) notices.push(`Volta: ${notice}`);
-      renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, returnLegs[0].sections);
+      renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, returnLegs[0].sections, inbound.searchId);
       recordLegForCopy(card, returnLegs[0].sections);
     }
 
@@ -3808,9 +3848,12 @@ async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roun
     );
     const outboundSection = outbound.result;
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
-    renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, [
-      { ...outboundSection, label: cabinLabel, colorClass: AA_CABIN_CLASSES[cabin] },
-    ]);
+    renderLegSections(
+      card.resultEl,
+      roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`,
+      [{ ...outboundSection, label: cabinLabel, colorClass: AA_CABIN_CLASSES[cabin] }],
+      outbound.searchId,
+    );
     recordLegForCopy(card, [outboundSection]);
 
     let returnSection = null;
@@ -3823,9 +3866,12 @@ async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roun
       );
       returnSection = inbound.result;
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
-      renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, [
-        { ...returnSection, label: cabinLabel, colorClass: AA_CABIN_CLASSES[cabin] },
-      ]);
+      renderLegSections(
+        card.resultEl,
+        `Volta: ${destination} → ${origin}`,
+        [{ ...returnSection, label: cabinLabel, colorClass: AA_CABIN_CLASSES[cabin] }],
+        inbound.searchId,
+      );
       recordLegForCopy(card, [returnSection]);
     }
 
@@ -4700,7 +4746,7 @@ async function startSeatsAeroSearch(origin, destination, options, roundTrip, ses
       const leg = await runOnServer(card, { source: "seatsaero", ...body }, !roundTrip ? "Buscando…" : index === 0 ? "Buscando ida…" : "Buscando volta…", session);
       if (leg.partialNotice) partialNotices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${leg.partialNotice}` : leg.partialNotice);
       for (const notice of leg.notices || []) notices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${notice}` : notice);
-      renderLegSections(card.resultEl, label, leg.result.sections);
+      renderLegSections(card.resultEl, label, leg.result.sections, leg.searchId);
       recordLegForCopy(card, leg.result.sections);
       legs.push(leg.result.sections);
     }

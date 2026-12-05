@@ -4,7 +4,7 @@ import { createTestDatabase } from "../db/test-database.ts";
 import type { PrismaService } from "../db/prisma.service.ts";
 import { JobStore } from "../jobs/job-store.service.ts";
 import { SearchFeed } from "./search-feed.service.ts";
-import { SearchHistory } from "./search-history.service.ts";
+import { SearchHistory, sectionSummaries } from "./search-history.service.ts";
 
 const row = (id: string, status: string, createdAt = new Date()) => ({
   id,
@@ -39,5 +39,59 @@ describe("search history on startup", () => {
     } finally {
       await cleanup();
     }
+  });
+});
+
+describe("previous search of a pair", () => {
+  test("finds the last finished search of the same source and pair from another card", async () => {
+    const { prisma, cleanup } = createTestDatabase();
+    const result = (min: number) =>
+      JSON.stringify({ legs: [{ label: "GRU → CUN", sections: [{ label: "Econômica", min, max: min, days: [{}, {}] }] }], notices: [] });
+    try {
+      await prisma.search.createMany({
+        data: [
+          { ...row("older", "done", new Date("2026-12-01T10:00:00Z")), result: result(90) },
+          { ...row("failed", "error", new Date("2026-12-02T10:00:00Z")), result: null },
+          { ...row("other-pair", "done", new Date("2026-12-02T11:00:00Z")), destination: "MIA", result: result(50) },
+          { ...row("same-card", "done", new Date("2026-12-02T12:00:00Z")), groupId: "card", result: result(70) },
+          { ...row("guided", "done", new Date("2026-12-02T13:00:00Z")), request: '{"guided":true}', result: result(60) },
+          { ...row("current", "done", new Date("2026-12-03T10:00:00Z")), groupId: "card", result: result(80) },
+        ],
+      });
+      const jobs = new JobStore();
+      const history = new SearchHistory(prisma as unknown as PrismaService, jobs, new SearchFeed(jobs));
+
+      const { previous } = await history.previous("current");
+      assert.equal(previous!.id, "older");
+      assert.equal(previous!.sameRequest, true);
+      assert.deepEqual(previous!.sections, [{ label: "Econômica", min: 90, max: 90, days: 2 }]);
+      assert.deepEqual(await history.previous("older"), { previous: null });
+    } finally {
+      await cleanup();
+    }
+  });
+});
+
+describe("section summaries", () => {
+  const section = (label: string, min: number | null) => ({ label, min, max: min, days: min === null ? [] : [{}] });
+
+  test("reads the report shape and the single-section shape", () => {
+    assert.deepEqual(sectionSummaries({ report: { sections: [section("Executiva", 70)] }, notices: [] }), [{ label: "Executiva", min: 70, max: 70, days: 1 }]);
+    assert.deepEqual(sectionSummaries({ section: section("Executiva", null) }), [{ label: "Executiva", min: null, max: null, days: 0 }]);
+  });
+
+  test("names the leg when there is more than one", () => {
+    const legs = [
+      { label: "Ida", sections: [section("Econômica", 40)] },
+      { label: "Volta", sections: [section("Econômica", 45)] },
+    ];
+    assert.deepEqual(
+      sectionSummaries({ legs })?.map((summary) => summary.label),
+      ["Ida Econômica", "Volta Econômica"],
+    );
+  });
+
+  test("returns null for a shape it does not know", () => {
+    assert.equal(sectionSummaries({ google: [] }), null);
   });
 });
