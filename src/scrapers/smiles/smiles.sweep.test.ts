@@ -48,6 +48,31 @@ function tomorrowPlus(days: number): string {
 
 const tenDays = { from: tomorrowPlus(0), until: tomorrowPlus(9) };
 
+// GOL's own answer, re-dated: the calendar lists the 3 days on each side of the asked one.
+function calendarDay(date: string): Reply {
+  const body = JSON.parse(fixture("smiles-real.json"));
+  body.hasCongener = false;
+  body.requestedFlightSegmentList[0].calendarDayList = [-3, -2, -1, 1, 2, 3].map((offset) => {
+    const day = new Date(`${date}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + offset);
+    return { date: day.toISOString().slice(0, 10), miles: 50000, fare: { type: "SMILES_CLUB" } };
+  });
+  return { status: 200, text: JSON.stringify(body) };
+}
+
+describe("Smiles sweep on a route with calendar", () => {
+  test("probes the end of a period the weekly samples' calendars do not reach", async () => {
+    const { page, asked } = fakePage((_call, date) => calendarDay(date));
+    const period = { from: tomorrowPlus(0), until: tomorrowPlus(25) };
+
+    const result = await searchSmilesYear(page, { origin: "CAL", destination: "CAM" }, {}, () => {}, () => {}, () => false, period);
+
+    const covered = new Set(result.days.map((day) => day.date));
+    for (let offset = 0; offset <= 25; offset++) assert.ok(covered.has(tomorrowPlus(offset)), `day ${offset} not detailed`);
+    assert.equal(new Set(asked).size, asked.length);
+  });
+});
+
 describe("Smiles sweep on a route without calendar", () => {
   test("waits out a 406 and resumes on the same day", async () => {
     const { page, asked } = fakePage((call) => (call === 4 || call === 5 ? blocked : partnerDay));

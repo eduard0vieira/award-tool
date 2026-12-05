@@ -956,6 +956,9 @@ export async function searchSmilesYear(
 
   const samples: string[] = [];
   for (let date = start; date <= end; date = addDays(date, SAMPLING_STEP_DAYS)) samples.push(date);
+  // The last sample's calendar reaches 3 days ahead: a period ending 4 to 6 days
+  // after it (the default 329-day window does) left its last days unseen.
+  if (addDays(samples[samples.length - 1]!, 3) < end) samples.push(end);
 
   onLog(
     `Varredura ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ` +
