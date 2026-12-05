@@ -20,7 +20,7 @@ const blocked = { status: 406, text: fixture("smiles-406-budget.json") };
 const serverError = { status: 500, text: "{}" };
 const backendCrash = { status: 452, text: fixture("smiles-452-flightlist.json") };
 
-type Reply = { status: number; text: string } | "hang";
+type Reply = { status: number; text: string } | "hang" | "refused";
 
 // Answers each search call from `script(callNumber, date)`.
 function fakePage(script: (call: number, date: string) => Reply) {
@@ -31,8 +31,10 @@ function fakePage(script: (call: number, date: string) => Reply) {
       const date = new URL(url).searchParams.get("departureDate")!;
       asked.push(date);
       const reply = script(++calls, date);
+      if (reply === "refused") throw new Error("page.evaluate: TypeError: Failed to fetch");
       return reply === "hang" ? new Promise(() => {}) : reply;
     },
+    url: () => "https://api-air-flightsearch-prd.smiles.com.br/",
     goto: async () => ({ status: () => 403 }),
     waitForTimeout: async () => {},
     context: () => ({ clearCookies: async () => {} }),
@@ -277,5 +279,31 @@ describe("Smiles partner flights", () => {
     const { page, asked } = fakePage(() => partnerDay);
     await searchSmilesYear(page, { origin: "PTC", destination: "PTD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [tomorrowPlus(4)]);
     assert.equal(asked.length, 1);
+  });
+});
+
+describe("Smiles call refused by the browser", () => {
+  test("reopens the session and keeps the day when the retry passes", async () => {
+    const day = tomorrowPlus(4);
+    const { page, asked } = fakePage((call) => (call === 1 ? "refused" : partnerDay));
+    const logs: string[] = [];
+
+    const result = await searchSmilesYear(page, { origin: "RFA", destination: "RFB" }, { business: 300000 }, (m) => logs.push(m), () => {}, () => false, tenDays, [day]);
+
+    assert.deepEqual(asked, [day, day]);
+    assert.equal(result.days.length, 1);
+    assert.deepEqual(result.failedDays, []);
+    assert.ok(logs.some((m) => m.includes("recusada pelo navegador (aba em https://api-air-flightsearch-prd")));
+  });
+
+  test("fails the day naming the tab when the retry is refused too", async () => {
+    const day = tomorrowPlus(4);
+    const { page, asked } = fakePage(() => "refused");
+
+    const result = await searchSmilesYear(page, { origin: "RFC", destination: "RFD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [day]);
+
+    assert.equal(asked.length, 2);
+    assert.equal(result.failedDays.length, 1);
+    assert.match(result.failedDays[0]!.error, /mesmo após reabrir a sessão \(aba em https:/);
   });
 });

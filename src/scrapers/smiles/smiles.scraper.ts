@@ -500,7 +500,28 @@ export function error452(text: string, route: SmilesRoute, date: string): Error 
 // the whole sweep with no error. Now a hang becomes a failed day.
 const SEARCH_TIMEOUT_MS = Number(process.env.SMILES_SEARCH_TIMEOUT_MS) || 60_000;
 
-async function callApi(page: Page, route: SmilesRoute, date: string, partners = false) {
+// "Failed to fetch" is the browser refusing the call before any answer. On
+// 2026-11-25 a sweep ended on three in a row and the next search failed 3 days
+// in 0.1 min; no log says why. On Iberia the same symptom was a tab that had
+// left the API's origin, so replanting the session is a guess, not a measure.
+async function callApi(page: Page, route: SmilesRoute, date: string, partners = false, onLog: OnLog = () => {}) {
+  try {
+    return await callApiOnce(page, route, date, partners);
+  } catch (err) {
+    if (!(err instanceof Error) || !/Failed to fetch/.test(err.message)) throw err;
+    const tab = page.url().slice(0, 120);
+    onLog(`Smiles: consulta de ${date} recusada pelo navegador (aba em ${tab}). Sessão reaberta na origem da API e nova tentativa.`);
+    await refreshSmilesSession(page);
+    try {
+      return await callApiOnce(page, route, date, partners);
+    } catch (retryErr) {
+      if (!(retryErr instanceof Error) || !/Failed to fetch/.test(retryErr.message)) throw retryErr;
+      throw new Error(`Smiles: consulta de ${date} recusada pelo navegador mesmo após reabrir a sessão (aba em ${page.url().slice(0, 120)}).`);
+    }
+  }
+}
+
+async function callApiOnce(page: Page, route: SmilesRoute, date: string, partners: boolean) {
   await smilesRateLimiter.waitTurn();
   const call = page.evaluate(
     async ({ url, headers, timeoutMs }) => {
@@ -615,18 +636,18 @@ export async function fetchSmilesDay(
     return cached;
   }
 
-  let result = await callApi(page, route, date);
+  let result = await callApi(page, route, date, false, onLog);
   if (isUpstream503(result, route, date)) {
     onLog(`Smiles: erro 503 em ${date}. Nova tentativa em outro servidor.`);
     await page.context().clearCookies({ name: /^akaalb_/ });
     await refreshSmilesSession(page);
-    result = await callApi(page, route, date);
+    result = await callApi(page, route, date, false, onLog);
     if (isUpstream503(result, route, date)) throw new SmilesUpstreamDownError();
   }
   for (let attempt = 1; attempt <= TRANSIENT_RETRIES && isTransient452(result, route, date); attempt++) {
     onLog(`Smiles: erro 452 em ${date}. Nova tentativa (${attempt}/${TRANSIENT_RETRIES}).`);
     await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_MS));
-    result = await callApi(page, route, date);
+    result = await callApi(page, route, date, false, onLog);
   }
 
   if (result.status === 406) throw new SmilesBudgetError();
@@ -647,11 +668,11 @@ export async function fetchSmilesDay(
 }
 
 async function callPartners(page: Page, route: SmilesRoute, date: string, onLog: OnLog): Promise<SmilesFlight[]> {
-  let result = await callApi(page, route, date, true);
+  let result = await callApi(page, route, date, true, onLog);
   for (let attempt = 1; attempt <= TRANSIENT_RETRIES && isTransient452(result, route, date); attempt++) {
     onLog(`Smiles: erro 452 nas parceiras em ${date}. Nova tentativa (${attempt}/${TRANSIENT_RETRIES}).`);
     await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_MS));
-    result = await callApi(page, route, date, true);
+    result = await callApi(page, route, date, true, onLog);
   }
   if (result.status === 406) throw new SmilesBudgetError();
   if (result.status === 403) throw new SmilesAccessDeniedError(akamaiReference(result.text));
