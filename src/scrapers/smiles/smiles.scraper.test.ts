@@ -7,6 +7,7 @@ import {
   buildSmilesReport,
   smilesBookingLink,
   error452,
+  periodBounds,
   readSmilesResponse,
   SmilesOutOfSaleWindowError,
   SmilesTransientError,
@@ -131,5 +132,14 @@ describe("Smiles partner flag", () => {
     assert.equal(hasHiddenPartners(JSON.stringify(raw), "2026-12-07"), true);
     delete raw.hasCongener;
     assert.throws(() => hasHiddenPartners(JSON.stringify(raw), "2026-12-07"), /hasCongener/);
+  });
+});
+
+describe("Smiles search period", () => {
+  test("counts tomorrow and the sale window in Brazil's date, not UTC's", () => {
+    const lateEvening = new Date("2026-12-06T02:30:00Z");
+
+    assert.deepEqual(periodBounds({ from: "2026-12-06", until: "2026-12-10" }, lateEvening), { start: "2026-12-06", end: "2026-12-10" });
+    assert.equal(periodBounds({}, lateEvening).end, "2027-10-30");
   });
 });

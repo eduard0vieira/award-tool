@@ -697,9 +697,9 @@ function daysInPeriod(start: string, end: string): number {
 // Turns the requested period into concrete dates, fixing what makes no sense
 // instead of failing: a past date becomes tomorrow, an end before the start
 // becomes the default, and a range that is too long is cut at the cap and at the sale window.
-export function periodBounds(period: SmilesPeriod = {}): { start: string; end: string } {
-  const tomorrow = todayPlus(1);
-  const defaultEnd = todayPlus(DAYS_TO_SWEEP);
+export function periodBounds(period: SmilesPeriod = {}, now = new Date()): { start: string; end: string } {
+  const tomorrow = todayPlus(1, now);
+  const defaultEnd = todayPlus(DAYS_TO_SWEEP, now);
 
   const valid = (date?: string) => (date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null);
   let start = valid(period.from) ?? tomorrow;
@@ -711,7 +711,7 @@ export function periodBounds(period: SmilesPeriod = {}): { start: string; end: s
   const cap = addDays(start, MAX_PERIOD_DAYS);
   if (end > cap) end = cap;
 
-  const lastDayOnSale = todayPlus(SALE_WINDOW_DAYS - 1);
+  const lastDayOnSale = todayPlus(SALE_WINDOW_DAYS - 1, now);
   if (start > lastDayOnSale) {
     throw new Error(`Smiles: período começa em ${start}, após o último dia à venda (${lastDayOnSale}).`);
   }
@@ -766,8 +766,10 @@ function addDays(date: string, days: number): string {
   return result.toISOString().slice(0, 10);
 }
 
-function todayPlus(days: number): string {
-  return addDays(new Date().toISOString().slice(0, 10), days);
+// Brazil's date, as the form counts it: in UTC, from 21:00 on the user's
+// "tomorrow" is already today and the first day asked for was dropped.
+function todayPlus(days: number, now = new Date()): string {
+  return addDays(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now), days);
 }
 
 class SearchCancelledError extends Error {
