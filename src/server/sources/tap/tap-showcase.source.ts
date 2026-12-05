@@ -83,7 +83,7 @@ export class TapShowcaseSource implements SearchSource<TapCalendarSearchDto> {
         byRoute.set(route, dates);
       };
 
-      job.log("Buscando Brasil → Europa no Panorama do AwardTool...");
+      job.log("AwardTool: buscando Brasil → Europa no Panorama.");
       const windows = panoramaWindows(todayInSaoPaulo(), SHOWCASE_DAYS);
       const steps = windows.length + CALENDAR_ROUTES.length;
       const sweep = await sweepPanorama(
@@ -99,12 +99,12 @@ export class TapShowcaseSource implements SearchSource<TapCalendarSearchDto> {
       const failedRoutes: string[] = [];
       for (const [index, route] of CALENDAR_ROUTES.entries()) {
         const [origin, destination] = route.split("-") as [string, string];
-        job.log(`Conferindo o calendário de ${route}...`);
+        job.log(`Conferindo o calendário de ${route}.`);
         try {
           for (const date of await readRouteCalendar(page, baseUrl, origin, destination)) keepNewest(route, date);
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
-          job.log(`  (calendário de ${route} falhou: ${message})`);
+          job.log(`  (falha no calendário de ${route}: ${message})`);
           failedRoutes.push(route);
         }
         job.progress((windows.length + index + 1) / steps);
@@ -134,10 +134,10 @@ export class TapShowcaseSource implements SearchSource<TapCalendarSearchDto> {
       routes.sort((a, b) => b.business.days - a.business.days || b.economy.days - a.economy.days || a.route.localeCompare(b.route));
 
       const gaps = [
-        ...sweep.incompleteWindows.map((window) => `o Panorama não respondeu por inteiro de ${window.start} a ${window.end}`),
-        ...(failedRoutes.length > 0 ? [`o calendário falhou em ${failedRoutes.join(", ")}`] : []),
+        ...sweep.incompleteWindows.map((window) => `Panorama incompleto de ${window.start} a ${window.end}`),
+        ...(failedRoutes.length > 0 ? [`falha no calendário de ${failedRoutes.join(", ")}`] : []),
       ];
-      job.log(`${routes.length} rotas com datas da TAP.`);
+      job.log(`${routes.length} rota(s) com datas da TAP.`);
       this.jobs.complete(jobId, {
         report: { routes },
         appliedCeilings,

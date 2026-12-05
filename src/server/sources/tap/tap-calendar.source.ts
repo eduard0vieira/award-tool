@@ -67,7 +67,7 @@ export class TapCalendarSource implements SearchSource<TapCalendarSearchDto> {
 
     return this.runner.run(this.pool, jobId, async ({ page, baseUrl }) => {
       const job = this.jobs.callbacks(jobId);
-      job.log(`Lendo o calendário do AwardTool para ${origin}-${destination}...`);
+      job.log(`AwardTool: lendo calendário de ${origin}-${destination}.`);
       job.progress(0.1);
       let dates = await readRouteCalendar(page, baseUrl, origin, destination);
       const notices: string[] = [];
@@ -75,7 +75,7 @@ export class TapCalendarSource implements SearchSource<TapCalendarSearchDto> {
       // The calendar has missed TAP on routes Panorama has (FOR-LIS), so an empty
       // calendar is only "not tracked" once Panorama agrees.
       if (dates.length === 0) {
-        job.log("O calendário não tem a TAP nesse trecho; conferindo no Panorama...");
+        job.log("AwardTool: TAP ausente no calendário deste trecho. Consulta no Panorama.");
         const route = `${origin}-${destination}`;
         const sweep = await sweepPanorama(
           page,
@@ -86,10 +86,10 @@ export class TapCalendarSource implements SearchSource<TapCalendarSearchDto> {
           (done, total) => job.progress(0.1 + (0.8 * done) / total),
         );
         dates = sweep.dates.filter((date) => date.route === route);
-        if (dates.length > 0) notices.push("Datas vindas do Panorama: o calendário do AwardTool não tem a TAP nesse trecho.");
+        if (dates.length > 0) notices.push("Datas do Panorama: TAP ausente no calendário do AwardTool neste trecho.");
         if (sweep.incompleteWindows.length > 0) {
           const missing = sweep.incompleteWindows.map((window) => `${window.start} a ${window.end}`).join(", ");
-          partialNotice = `O Panorama não respondeu por inteiro em ${missing}. As datas desse período podem estar faltando.`;
+          partialNotice = `Cobertura parcial: Panorama incompleto em ${missing}; datas desse período podem estar ausentes.`;
         }
       }
       const report = buildTapCalendarReport(dates, {
@@ -114,7 +114,7 @@ export class TapCalendarSource implements SearchSource<TapCalendarSearchDto> {
       }
 
       if (report.kind === "not_tracked") {
-        const reason = "Nenhuma data da TAP chegou do AwardTool, mas parte do Panorama não respondeu.";
+        const reason = "Nenhuma data da TAP no AwardTool, com parte do Panorama sem resposta.";
         const empty = { min: null, max: null, days: [], text: reason, emptyReason: reason };
         this.jobs.complete(jobId, { report: { business: empty, economy: empty }, appliedCeilings, filters, partialNotice });
         return;
@@ -122,13 +122,13 @@ export class TapCalendarSource implements SearchSource<TapCalendarSearchDto> {
       if (report.staleDates > 0) {
         const newest = report.newestStaleSeenAt === null ? "" : `, a mais recente vista em ${seenAtText(report.newestStaleSeenAt)}`;
         notices.push(
-          `${report.staleDates} data(s) dentro da faixa de milhas ficaram de fora por terem sido vistas há mais de ${filters.maxAgeHours} h${newest}.`,
+          `${report.staleDates} data(s) dentro da faixa de milhas excluídas por terem sido vistas há mais de ${filters.maxAgeHours} h${newest}.`,
         );
       }
       if (report.mixedCabinDates > 0) {
-        notices.push(`${report.mixedCabinDates} data(s) só tinham Executiva com trecho em Econômica e não contam como Executiva.`);
+        notices.push(`${report.mixedCabinDates} data(s) com Executiva apenas em parte do trajeto (trecho em Econômica) não contadas como Executiva.`);
       }
-      job.log(`${report.business.days.length} datas de Executiva e ${report.economy.days.length} de Econômica.`);
+      job.log(`${report.business.days.length} data(s) de Executiva e ${report.economy.days.length} de Econômica.`);
 
       recordSearch(jobId, {
         source: "tap",

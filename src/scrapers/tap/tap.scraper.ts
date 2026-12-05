@@ -122,7 +122,7 @@ async function searchWindow(
 
   const resultsUrl = `${baseUrl}/flight?${params.toString()}`;
 
-  onLog(`Buscando de ${start.toLocaleDateString()} a ${end.toLocaleDateString()}...`);
+  onLog(`Busca de ${start.toLocaleDateString("pt-BR")} a ${end.toLocaleDateString("pt-BR")}.`);
   onProgress(progressBase);
 
   // Known AwardTool bug: on each session's first search (fresh login) it
@@ -147,11 +147,11 @@ async function searchWindow(
     if (rateLimited) {
       if (rateLimitAttempt >= MAX_RATE_LIMIT_RETRIES) {
         throw new Error(
-          `O AwardTool bloqueou essa busca por excesso de frequência e continuou bloqueando mesmo depois de ${MAX_RATE_LIMIT_RETRIES} tentativas espaçadas. Tente de novo mais tarde.`,
+          `AwardTool: busca bloqueada por excesso de frequência após ${MAX_RATE_LIMIT_RETRIES} tentativas espaçadas. Tente novamente mais tarde.`,
         );
       }
       const waitMs = 2 * 60 * 1000 * rateLimitAttempt; // 2 min, 4 min, 6 min...
-      const message = `AwardTool bloqueou por buscas muito frequentes. Esperando ${Math.round(waitMs / 60000)} min antes de tentar de novo [${rateLimitAttempt}/${MAX_RATE_LIMIT_RETRIES}]...`;
+      const message = `AwardTool: bloqueio por excesso de frequência. Nova tentativa em ${Math.round(waitMs / 60000)} min (${rateLimitAttempt}/${MAX_RATE_LIMIT_RETRIES}).`;
       onLog(`  (${message})`);
       onNotice(message);
       await page.waitForTimeout(waitMs);
@@ -169,11 +169,11 @@ async function searchWindow(
 
     if (attempt >= MAX_MODAL_RETRIES) {
       throw new Error(
-        `O AwardTool continua recusando essa janela como "muito ampla" mesmo depois de ${MAX_MODAL_RETRIES} tentativas. Pode não ser mais o bug de reconhecimento do plano na primeira busca.`,
+        `AwardTool: janela recusada como "muito ampla" após ${MAX_MODAL_RETRIES} tentativas. Possível causa diferente da falha de reconhecimento do plano.`,
       );
     }
     onLog(
-      `  (AwardTool não reconheceu o plano Pro nessa tentativa. Fechando aviso e buscando de novo [${attempt}/${MAX_MODAL_RETRIES}]...)`,
+      `  (AwardTool: plano Pro não reconhecido. Nova tentativa ${attempt}/${MAX_MODAL_RETRIES}.)`,
     );
     const okButton = page.getByRole("button", { name: /got it/i }).first();
     if (await okButton.isVisible().catch(() => false)) {
@@ -213,12 +213,12 @@ async function searchWindow(
   for (let attempt = 1; attempt <= 4; attempt++) {
     const flightsWithoutPrice = days.some((day) => day.found > 0 && day.economy === "-" && day.business === "-");
     if (!flightsWithoutPrice) break;
-    onLog(`  (preços ainda não carregaram, tentando de novo [${attempt}]...)`);
+    onLog(`  (preços não carregados. Nova tentativa ${attempt}.)`);
     await page.waitForTimeout(1500 * attempt);
     days = await extractDays(popover);
   }
 
-  onLog(`Foram encontradas ${days.length} datas nessa janela.`);
+  onLog(`${days.length} data(s) nesta janela.`);
   onProgress(progressBase + progressStep);
   return days;
 }
@@ -370,7 +370,7 @@ export async function searchTapYear(
 
     onLog(`Janela ${windowNumber}/${windowCount}:`);
     if (shouldStop()) {
-      onLog("Busca cancelada. Devolvendo as janelas já consultadas.");
+      onLog("Busca cancelada. Resultado parcial com as janelas já consultadas.");
       stoppedByUser = true;
       break;
     }
@@ -404,12 +404,11 @@ export async function searchTapYear(
           const from = windowStart.toLocaleDateString("pt-BR");
           const until = windowEnd.toLocaleDateString("pt-BR");
           const proceed = await onQuestion(
-            `${consecutiveEmpty} janelas seguidas sem nenhum voo (até ${from}–${until}). ` +
-              "Isso acontece quando a rota realmente não tem prêmio no período, mas também " +
-              "quando a fonte do AwardTool cai, e daqui não dá pra distinguir. Continuar a busca?",
+            `${consecutiveEmpty} janelas seguidas sem voo (até ${from}–${until}). ` +
+              "Causa indistinguível: rota sem prêmio no período ou falha na fonte do AwardTool. Continuar a busca?",
           );
           if (!proceed) {
-            onLog("Busca interrompida por você depois das janelas vazias.");
+            onLog("Busca interrompida pelo usuário após janelas vazias.");
             stoppedByUser = true;
             break;
           }
@@ -421,7 +420,7 @@ export async function searchTapYear(
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
-      onLog(`  (janela ${windowNumber}/${windowCount} falhou, pulando: ${errorMessage})`);
+      onLog(`  (falha na janela ${windowNumber}/${windowCount}, ignorada: ${errorMessage})`);
       failedWindows.push({
         start: windowStart.toLocaleDateString("pt-BR"),
         end: windowEnd.toLocaleDateString("pt-BR"),
@@ -430,8 +429,7 @@ export async function searchTapYear(
       consecutiveFailures++;
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILED_WINDOWS) {
         onLog(
-          `${MAX_CONSECUTIVE_FAILED_WINDOWS} janelas seguidas falharam. Parando a busca aqui. ` +
-            `O que já foi capturado até agora (${allDays.length} data(s)) foi preservado.`,
+          `${MAX_CONSECUTIVE_FAILED_WINDOWS} janelas seguidas com falha. Busca interrompida; ${allDays.length} data(s) preservadas.`,
         );
         break;
       }
@@ -443,9 +441,9 @@ export async function searchTapYear(
   }
 
   onProgress(1);
-  onLog(`Busca do ano completa! Total de ${allDays.length} datas capturadas.`);
+  onLog(`Busca do ano concluída: ${allDays.length} data(s).`);
   if (failedWindows.length > 0) {
-    onLog(`${failedWindows.length} janela(s) falharam e foram puladas.`);
+    onLog(`${failedWindows.length} janela(s) com falha ignoradas.`);
   }
   return { days: allDays, failedWindows, stoppedByUser };
 }

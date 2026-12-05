@@ -20,7 +20,7 @@ const WINDOW_TIMEOUT_MS = 45000;
 type PanoramaPoints = Record<string, unknown> & { c_s?: Record<string, unknown>; c_p?: Record<string, unknown> };
 
 function fail(where: string, detail: string): never {
-  throw new Error(`O Panorama do AwardTool (${where}) veio num formato inesperado: ${detail}.`);
+  throw new Error(`AwardTool: Panorama (${where}) em formato inesperado (${detail}).`);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -28,7 +28,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function cabinMiles(points: PanoramaPoints, cabin: "y" | "j", where: string): number | null {
-  const segments = asRecord(points.c_s) ?? fail(where, "falta points.c_s");
+  const segments = asRecord(points.c_s) ?? fail(where, "points.c_s ausente");
   const hasFare = cabin in points;
   if (hasFare !== (segments[cabin] != null)) fail(where, `points.${cabin} e points.c_s.${cabin} não batem`);
   if (!hasFare) return null;
@@ -40,10 +40,10 @@ export type PanoramaDate = TapCalendarDate & { route: string; id: string };
 
 export function decodePanoramaResponse(raw: string, where: string): PanoramaDate[] {
   const wrapper = asRecord(JSON.parse(raw));
-  if (typeof wrapper?.ciphered_data !== "string") fail(where, "falta o campo ciphered_data");
+  if (typeof wrapper?.ciphered_data !== "string") fail(where, "campo ciphered_data ausente");
   const body = asRecord(JSON.parse(inflateSync(Buffer.from(wrapper.ciphered_data, "base64")).toString()));
   if (body?.status !== 200) fail(where, `status ${String(body?.status)}`);
-  if (!Array.isArray(body.data)) fail(where, "falta a lista data");
+  if (!Array.isArray(body.data)) fail(where, "lista data ausente");
 
   return body.data
     .map(asRecord)
@@ -133,7 +133,7 @@ export async function sweepPanorama(
       const name = new URL(response.url()).pathname.split("/").pop() ?? "";
       if (!name.startsWith("routes_data_v2-")) return;
       try {
-        if (!response.ok()) throw new Error(`O Panorama do AwardTool (${where}) respondeu HTTP ${response.status()}.`);
+        if (!response.ok()) throw new Error(`AwardTool: Panorama (${where}) respondeu HTTP ${response.status()}.`);
         for (const date of decodePanoramaResponse(await response.text(), where)) {
           const known = newest.get(date.id);
           if (!known || known.any.seenAt < date.any.seenAt) newest.set(date.id, date);
@@ -162,7 +162,7 @@ export async function sweepPanorama(
     }
     if (state.failure) throw state.failure;
     if (seen.size < expected) {
-      onLog(`  (Panorama ${where}: chegaram ${seen.size} de ${expected} respostas)`);
+      onLog(`  (Panorama ${where}: ${seen.size} de ${expected} respostas recebidas)`);
       incompleteWindows.push(window);
     }
     onWindow(index + 1, windows.length);

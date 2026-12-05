@@ -66,9 +66,9 @@ export class TapSource implements SearchSource<TapSearchDto> {
         economyK: ceilings.economyK ?? DEFAULT_ECONOMY_CEILING_K,
       };
       const partialNotice = stoppedByUser
-        ? "Você interrompeu a busca depois das janelas vazias. O resultado abaixo cobre só o período já consultado."
+        ? "Cobertura parcial: busca interrompida pelo usuário após janelas vazias; apenas o período já consultado."
         : failedWindows.length > 0
-          ? `${failedWindows.length} janela(s) não puderam ser buscadas (ver detalhes no terminal do servidor). O resultado abaixo é parcial.`
+          ? `Cobertura parcial: ${failedWindows.length} janela(s) não consultadas (detalhes no terminal do servidor).`
           : undefined;
 
       recordSearch(jobId, {

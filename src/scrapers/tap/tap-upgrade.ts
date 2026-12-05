@@ -77,7 +77,7 @@ export function buildTapUpgradeSection(business: FormattedDay[], economy: Format
       emptyReason:
         crossed.length === 0
           ? "Nenhum dia com Econômica e Executiva juntas nesse período."
-          : "Nos dias com as duas cabines, a Executiva direta sai mais barata que Econômica + upgrade.",
+          : "Nos dias com as duas cabines, a Executiva direta custa menos que Econômica + upgrade.",
     };
   }
   const values = days.map((day) => day.valueK);

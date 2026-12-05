@@ -18,7 +18,7 @@ const TAP_PROGRAM = "TP";
 const CALENDAR_TIMEOUT_MS = 45000;
 
 function fail(route: string, detail: string): never {
-  throw new Error(`O calendário do AwardTool para ${route} veio num formato inesperado: ${detail}.`);
+  throw new Error(`AwardTool: calendário de ${route} em formato inesperado (${detail}).`);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -26,7 +26,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function milesField(set: Record<string, unknown>, key: string, where: string, route: string): number | null {
-  if (!(key in set)) fail(route, `falta o campo ${where}.${key}`);
+  if (!(key in set)) fail(route, `campo ${where}.${key} ausente`);
   const value = set[key];
   if (value === null) return null;
   if (typeof value !== "number") fail(route, `${where}.${key} não é número`);
@@ -34,21 +34,21 @@ function milesField(set: Record<string, unknown>, key: string, where: string, ro
 }
 
 function seenAtField(set: Record<string, unknown>, where: string, route: string): number {
-  if (typeof set.ls !== "number") fail(route, `falta o campo ${where}.ls`);
+  if (typeof set.ls !== "number") fail(route, `campo ${where}.ls ausente`);
   return set.ls;
 }
 
 // The page receives the body still wrapped: base64 of zlib inside "ciphered_data".
 export function decodeCalendarResponse(raw: string, route: string): TapCalendarDate[] {
   const wrapper = asRecord(JSON.parse(raw));
-  if (typeof wrapper?.ciphered_data !== "string") fail(route, "falta o campo ciphered_data");
+  if (typeof wrapper?.ciphered_data !== "string") fail(route, "campo ciphered_data ausente");
   const body = asRecord(JSON.parse(inflateSync(Buffer.from(wrapper.ciphered_data, "base64")).toString()));
   if (body?.status !== 200) fail(route, `status ${String(body?.status)}`);
-  if (!Array.isArray(body.data)) fail(route, "falta a lista data");
+  if (!Array.isArray(body.data)) fail(route, "lista data ausente");
 
   const rows = body.data.map(asRecord);
   // The page may still be answering for the route it showed before: those dates must never pass for this one.
-  if (rows.length > 0 && !rows.some((row) => row?.route === route)) fail(route, "a resposta é de outro trecho");
+  if (rows.length > 0 && !rows.some((row) => row?.route === route)) fail(route, "resposta de outro trecho");
 
   return rows
     .filter((row) => row?.route === route && row.program === TAP_PROGRAM)
@@ -85,11 +85,11 @@ export async function readRouteCalendar(page: Page, baseUrl: string, origin: str
     page
       .waitForResponse((candidate) => candidate.url().endsWith("/routes_calendar_v2"), { timeout: CALENDAR_TIMEOUT_MS })
       .catch((err: unknown) => {
-        throw new Error(`O calendário do AwardTool para ${route} não respondeu em ${CALENDAR_TIMEOUT_MS / 1000} s.`, { cause: err });
+        throw new Error(`AwardTool: calendário de ${route} sem resposta em ${CALENDAR_TIMEOUT_MS / 1000} s.`, { cause: err });
       }),
     page.goto(`${baseUrl}/route-detail?route=${route}`),
   ]);
-  if (!response.ok()) throw new Error(`O calendário do AwardTool para ${route} respondeu HTTP ${response.status()}.`);
+  if (!response.ok()) throw new Error(`AwardTool: calendário de ${route} respondeu HTTP ${response.status()}.`);
   return decodeCalendarResponse(await response.text(), route);
 }
 
@@ -121,7 +121,7 @@ export type TapCalendarReport =
     };
 
 const STALE_REASON = (hours: number) =>
-  `Só há datas vistas pelo AwardTool há mais de ${hours} h. Aumente a idade máxima no formulário para vê-las.`;
+  `Apenas datas vistas pelo AwardTool há mais de ${hours} h. Aumente a idade máxima no formulário para exibi-las.`;
 
 export function buildTapCalendarReport(dates: TapCalendarDate[], options: TapCalendarOptions): TapCalendarReport {
   if (dates.length === 0) return { kind: "not_tracked" };
