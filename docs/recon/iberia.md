@@ -527,3 +527,50 @@ login resets the quota, and how long a pause gives it back.
 Consequence: the old bot's "every date detailed" does not fit in a single run.
 The detail became sequential (`IBERIA_DETAIL_BATCH`, default 1), which is
 lighter than the per-day page load it replaced.
+
+## 17. Connections and the price per flight (2026-12-05)
+
+Measured with `scripts/search-iberia.ts --days=0` and
+`scripts/recon-iberia-connection.ts`, on a throwaway profile logged in from
+`.env`.
+
+**The calendar only prices Iberia's own nonstop routes.** Same session, one
+after the other:
+
+| route | calendar |
+|---|---|
+| GRU→MAD | 26 + 76 + 167 days with Avios, through 2027-11-30 |
+| MAD→FCO | 115 + 212 + 213 days |
+| GRU→FCO | 0 days |
+| GRU→BCN | 0 days |
+
+**The day search does sell the connection.** `/availability` for GRU→FCO on
+2026-12-12 came back with three British Airways itineraries via London, with
+seats per cabin on each leg (`fixtures/iberia-availability-gru-fco-connection.json`).
+None went through Madrid, although GRU→MAD (36,750 Avios on the 12th) and
+MAD→FCO (6,500 on the 13th) both had awards. Adding up the two calendars
+would therefore announce an itinerary Iberia does not offer. Since then the
+card says an empty calendar may be a route it does not cover, instead of
+"Nenhuma disponibilidade".
+
+**Each leg has its own cabins.** On that day the long GRU→LHR leg had premium
+economy and economy, and LHR→FCO had business and economy. The parser used to
+merge every leg's cabins into one list, so the itinerary passed a business
+filter, and the seat count mixed cabins. On the GRU→MAD fixtures every
+itinerary starts with GRU→CMN in economy only, yet all 9 passed the business
+filter. Now each combination of leg cabins is its own row
+(`ECONOMY + BUSINESS`), with that combination's lowest seat count, and a
+cabin filter needs every leg in it.
+
+**The price still has not shown up.** The results screen shows "Preço"
+without a number. Picking economy on a leg opens the fare families
+("Comfort Other Airlines", baggage, seat), and no `ibisservices` call goes
+out. The number probably comes one step later in the booking flow. It was
+not followed, to keep the logins on the real account down (four that day,
+each run started with "sessão expirada").
+
+**The quota is still the limit for a day-by-day search.** On 2026-11-05 the
+detail was cut on the 26th `/availability` call (`net::ERR_FAILED`, then the
+error screen), with no new token. A route without a calendar costs one call per
+day, so a year of GRU→FCO does not fit in one window. A period of a few weeks
+does.
