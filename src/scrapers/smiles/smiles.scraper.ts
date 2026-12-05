@@ -1114,7 +1114,10 @@ export function buildSmilesReport(
       const reason = "Cabine não pesquisada: a busca guiada consulta apenas as cabines com teto.";
       return { label, colorClass, min: null, max: null, days: [], text: reason, emptyReason: reason };
     }
-    const ceiling = ceilings[field];
+    // The sweep details only the days the calendar puts under the highest
+    // ceiling, so a cabin without one is complete only up to that value.
+    const sweepCap = ceilings[field] == null ? highestCeiling(ceilings) : null;
+    const ceiling = ceilings[field] ?? sweepCap;
 
     // A day enters a cabin when it has a flight of that cabin under the
     // ceiling. The day's value is the cheapest flight's, and the seats are THAT
@@ -1138,7 +1141,10 @@ export function buildSmilesReport(
         min: null,
         max: null,
         days: [],
-        text: "Nenhuma disponibilidade encontrada nesse período.",
+        text:
+          sweepCap != null
+            ? `Nenhuma disponibilidade até ${(sweepCap / 1000).toLocaleString("pt-BR")}K (maior teto preenchido) nesse período.`
+            : "Nenhuma disponibilidade encontrada nesse período.",
       };
     }
 

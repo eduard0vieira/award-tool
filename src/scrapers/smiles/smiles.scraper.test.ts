@@ -117,6 +117,18 @@ describe("Smiles response parser", () => {
     assert.match(premium!.emptyReason!, /não pesquisada/);
   });
 
+  test("caps a cabin without a ceiling at the highest one, the most the sweep covered", () => {
+    const response = readSmilesResponse(fixture("smiles-real.json"), "2026-10-13")!;
+    const [economy, premium, business] = buildSmilesReport([response], { economy: 140000, premium: null, business: 230000 });
+    assert.equal(economy!.min, 138);
+    assert.equal(premium!.min, 219.5);
+    assert.deepEqual(business!.days, []);
+
+    const [, onlyEconomyCap] = buildSmilesReport([response], { economy: 140000 });
+    assert.deepEqual(onlyEconomyCap!.days, []);
+    assert.equal(onlyEconomyCap!.text, "Nenhuma disponibilidade até 140K (maior teto preenchido) nesse período.");
+  });
+
   test("links each date to the site's search for that day", () => {
     const response = readSmilesResponse(fixture("smiles-real.json"), "2026-10-13")!;
     const [economy] = buildSmilesReport([response], {}, { origin: "GRU", destination: "MIA" });
