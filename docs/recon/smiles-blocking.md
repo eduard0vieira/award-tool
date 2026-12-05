@@ -211,3 +211,61 @@ What changed:
 
 Still open: whether the notebook and the Mac share a public IP. If both sweep
 Smiles at once, they spend the same budget.
+
+## GOL's answer hides the partners (2026-12-05)
+
+The search URL always sent `forceCongener=false`. On a route GOL sells itself,
+that answer (`resultType: "G3"`) brings only GOL and Avianca, even when it says
+`hasCongener: true`. The same call with `forceCongener=true` returns the
+partners, with no calendar. GRU→MCO on 2026-12-07, club fares:
+
+| | business | economy |
+|---|---|---|
+| `forceCongener=false` (Avianca, GOL) | 313,900 | 208,600 |
+| `forceCongener=true` (American) | **192,100** | **81,200** |
+
+So every sweep before this missed American, Copa and the other partners on
+GOL-served routes. Now a day whose answer is not `congener` and says
+`hasCongener: true` costs a second call, and its flights join the day.
+Fixtures: `smiles-real-gol-with-partners.json`, `smiles-real-partners.json`.
+
+What it costs and what is still open:
+
+- A route with partners now spends two calls per detailed day, so a full
+  sweep takes about twice as long and gets nearer the 406.
+- **The calendar only knows GOL's prices.** A full sweep with a ceiling picks
+  the days to detail from it, so a day whose GOL price is over the ceiling
+  while American's is under it is not detailed. The guided search (below)
+  does not have this hole, because Seats Aero sees the partner prices.
+
+## Seats Aero as a guide (2026-12-05)
+
+Seats Aero follows Smiles on many routes, connections included, with the price
+**without** the club discount. Side by side on the same night, 20 Smiles days
+(GRU→MCO and GRU→NRT, spread over the year) against Seats Aero's row:
+
+- 18 of 20 cabin prices were Smiles club × 1.03–1.06 (one at 0.98).
+- Missed: GRU→MCO 2027-03-08 business at 250K on Smiles (GOL to the Avianca
+  hub, then Avianca), which Seats Aero priced at 714K. Seats Aero does not
+  price itineraries with a GOL positioning leg the way Smiles does.
+- GRU→NRT: 3 of 10 days had Smiles flights (all 470K+) and no Seats Aero row.
+- No row at all for GIG→NRT, GRU→TPA, GRU→BOS: those routes are not followed.
+- With `cabin=business` in the query the API returned 19 GRU→MCO rows; without
+  it, 320 had business in the raw fields (`JAvailableRaw`). The cabin filter
+  follows the filtered flag, so the guide asks without it, one call for all
+  cabins.
+
+Comparing with the old sweeps in the history does not work: a few weeks later
+the same days had moved by tens of percent, both ways.
+
+The guided search (`smiles-guide.ts`): one Seats Aero call, then the Smiles
+detail only on days Seats Aero priced under ceiling × 1.10 in a cabin with a
+ceiling. It needs a ceiling, refuses a route with no Seats Aero row instead of
+returning empty, and says on the card what it did not look at.
+
+## Headless Chrome gets the 406 on the first call (2026-12-05)
+
+A probe started with `startSmilesSession(true)` got 406 on its first call; the
+same probe with a visible window passed 20 calls in a row right after. The
+pool always opens a visible window, so the server is not affected; scripts
+must not use headless either.

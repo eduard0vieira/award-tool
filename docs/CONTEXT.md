@@ -19,7 +19,7 @@ Each source has its own tab in the front:
 | **SeatSpy** | paid aggregator, 9 programs (AF, B6, BA, CX, EY, IB, KLM, QF, VIR) | yes | intercepts the network response of the internal API |
 | **American** | aa.com, award search | no | `fetch` from inside the page on the calendar endpoint |
 | **LATAM** | latamairlines.com | browser session | calendar endpoint (cash) + real search (miles) |
-| **Smiles** | smiles.com.br (GOL) | browser session | the site's own search API, one day per request |
+| **Smiles** | smiles.com.br (GOL) | browser session | the site's own search API, one day per request (two when GOL's answer hides the partners); optionally guided by Seats Aero, see `docs/recon/smiles-blocking.md` |
 | **Iberia** | iberia.com, Avios | yes | monthly calendar + optional flight detail |
 | **Seats Aero** | aggregator, 28 programs, official Partner API | API key | `/partnerapi/search`, direct flights, a year per leg; no browser. See "Seats Aero" below |
 
