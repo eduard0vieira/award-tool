@@ -91,6 +91,18 @@ describe("section summaries", () => {
     );
   });
 
+  test("keeps why an empty section is empty, also from searches stored before emptyReason", () => {
+    const reason = "Nenhuma disponibilidade até 90,5K (maior teto preenchido) nesse período.";
+    const old = { label: "Conforto", colorClass: "cabin-premium", min: null, max: null, days: [], text: reason };
+    const current = { ...old, label: "Executiva", colorClass: "cabin-business", emptyReason: reason };
+    const plain = { ...old, label: "Econômica", colorClass: "cabin-economy", text: "" };
+    assert.deepEqual(sectionSummaries({ legs: [{ label: "GRU → MIA", sections: [old, current, plain] }], notices: [] }), [
+      { label: "Conforto", min: null, max: null, days: 0, emptyReason: reason },
+      { label: "Executiva", min: null, max: null, days: 0, emptyReason: reason },
+      { label: "Econômica", min: null, max: null, days: 0 },
+    ]);
+  });
+
   test("returns null for a shape it does not know", () => {
     assert.equal(sectionSummaries({ google: [] }), null);
   });

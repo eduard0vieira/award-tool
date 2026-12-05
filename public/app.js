@@ -2221,7 +2221,7 @@ function renderLeg(targetEl, label, columnsClass, fillColumns, searchId) {
 
 function previousSectionText(section, label) {
   const name = section.label || label;
-  if (section.days === 0) return `${name} sem disponibilidade`;
+  if (section.days === 0) return `${name}: ${section.emptyReason ? section.emptyReason.replace(/\.$/, "") : "sem disponibilidade"}`;
   const format = (value) => (section.unit === "BRL" ? reaisFormat.format(value) : `${value}K`);
   const range = section.min == null ? "preço não informado" : section.min === section.max ? format(section.min) : `${format(section.min)}–${format(section.max)}`;
   return `${name} ${range} (${plural(section.days, "dia", "dias")})`;

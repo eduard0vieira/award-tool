@@ -44,9 +44,9 @@ function updateFor(event: JobEvent): SearchUpdate | null {
 // A search of another cabin, airline or mode is not "the previous one" of this.
 const DISCRIMINATING_FIELDS = ["cabin", "airline", "program", "carrier", "mode", "guided"];
 
-type SectionSummary = { label: string; min: number | null; max: number | null; days: number; unit?: string };
+type SectionSummary = { label: string; min: number | null; max: number | null; days: number; unit?: string; emptyReason?: string };
 
-type StoredSection = { label?: string; min: number | null; max: number | null; days?: unknown[]; unit?: string };
+type StoredSection = { label?: string; min: number | null; max: number | null; days?: unknown[]; unit?: string; text?: string; emptyReason?: string };
 
 // The three shapes the sources complete with: { legs }, { report: { sections } } and { section }.
 function storedSections(result: Record<string, unknown>): StoredSection[] | null {
@@ -61,16 +61,28 @@ function storedSections(result: Record<string, unknown>): StoredSection[] | null
   return section ? [section] : null;
 }
 
+// Searches stored before emptyReason existed carry the reason only in text,
+// which is otherwise empty for an empty section.
+function emptyReasonOf(section: StoredSection, days: number): string | undefined {
+  if (days > 0) return undefined;
+  return section.emptyReason || section.text || undefined;
+}
+
 export function sectionSummaries(result: Record<string, unknown>): SectionSummary[] | null {
   const sections = storedSections(result);
   if (!sections) return null;
-  return sections.map((section) => ({
-    label: section.label ?? "",
-    min: section.min,
-    max: section.max,
-    days: Array.isArray(section.days) ? section.days.length : 0,
-    ...(section.unit && { unit: section.unit }),
-  }));
+  return sections.map((section) => {
+    const days = Array.isArray(section.days) ? section.days.length : 0;
+    const emptyReason = emptyReasonOf(section, days);
+    return {
+      label: section.label ?? "",
+      min: section.min,
+      max: section.max,
+      days,
+      ...(section.unit && { unit: section.unit }),
+      ...(emptyReason && { emptyReason }),
+    };
+  });
 }
 
 @Injectable()
