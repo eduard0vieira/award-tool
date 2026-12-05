@@ -160,8 +160,11 @@ function gridRequestBody(params: IberiaSearchParams, date: string) {
 // page itself sends: the results screen calls `/availability` on load, and the
 // value comes from there. Nothing is printed or stored.
 const tokenByPage = new WeakMap<Page, string>();
+const watchedPages = new WeakSet<Page>();
 
 function watchAuthorization(page: Page) {
+  if (watchedPages.has(page)) return;
+  watchedPages.add(page);
   page.on("request", (request) => {
     if (!/ibisservices\.iberia\.com/.test(request.url())) return;
     const headers = request.headers();
@@ -700,18 +703,22 @@ type AvailabilityResponse = {
 
 const unique = (values: (string | undefined)[]) => [...new Set(values.filter(Boolean) as string[])];
 
+// A day whose answer cannot be read. Not Iberia refusing: retrying and
+// reopening the search would spend the quota and still read the same format.
+export class IberiaFormatError extends Error {}
+
 type CabinPick = { cabin: string; seats: number; rbd: string; fare: string };
 
 // Buckets of one cabin on a leg (economy G and X) are alternatives, so the
 // fullest one is what that cabin offers there.
 function cabinsOfSegment(segment: RawSegment, date: string): CabinPick[] {
-  if (!Array.isArray(segment.offers)) throw new Error(`Iberia: campo 'offers' ausente num trecho de ${date}.`);
+  if (!Array.isArray(segment.offers)) throw new IberiaFormatError(`Iberia: campo 'offers' ausente num trecho de ${date}.`);
   const byCabin = new Map<string, CabinPick>();
   for (const offer of segment.offers) {
     for (const field of ["bookingClass", "rbd", "fareBasis"] as const) {
-      if (typeof offer[field] !== "string" || offer[field] === "") throw new Error(`Iberia: campo '${field}' ausente numa oferta de ${date}.`);
+      if (typeof offer[field] !== "string" || offer[field] === "") throw new IberiaFormatError(`Iberia: campo '${field}' ausente numa oferta de ${date}.`);
     }
-    if (typeof offer.remainingSeats !== "number") throw new Error(`Iberia: campo 'remainingSeats' ausente numa oferta de ${date}.`);
+    if (typeof offer.remainingSeats !== "number") throw new IberiaFormatError(`Iberia: campo 'remainingSeats' ausente numa oferta de ${date}.`);
     const current = byCabin.get(offer.bookingClass!);
     if (!current || offer.remainingSeats > current.seats) {
       byCabin.set(offer.bookingClass!, { cabin: offer.bookingClass!, seats: offer.remainingSeats, rbd: offer.rbd!, fare: offer.fareBasis! });
@@ -790,7 +797,7 @@ export async function fetchDayFlights(
 
 function dateTime(value: unknown, field: string, date: string): [string, string] {
   const match = typeof value === "string" ? /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(value) : null;
-  if (!match) throw new Error(`Iberia: campo '${field}' ausente ou fora do formato "AAAA-MM-DD HH:MM" na resposta de ${date} (${JSON.stringify(value)}).`);
+  if (!match) throw new IberiaFormatError(`Iberia: campo '${field}' ausente ou fora do formato "AAAA-MM-DD HH:MM" na resposta de ${date} (${JSON.stringify(value)}).`);
   return [match[1]!, match[2]!];
 }
 
@@ -799,24 +806,24 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
   try {
     body = JSON.parse(text) as AvailabilityResponse;
   } catch {
-    throw new Error(`Iberia: disponibilidade de ${date} em formato diferente de JSON.`);
+    throw new IberiaFormatError(`Iberia: disponibilidade de ${date} em formato diferente de JSON.`);
   }
   if (!body.originDestinations) {
-    throw new Error(`Iberia: campo 'originDestinations' ausente na resposta de ${date}.`);
+    throw new IberiaFormatError(`Iberia: campo 'originDestinations' ausente na resposta de ${date}.`);
   }
 
   const flights: IberiaFlight[] = [];
   let itineraries = 0;
   for (const originDestination of body.originDestinations) {
-    if (!Array.isArray(originDestination.slices)) throw new Error(`Iberia: campo 'slices' ausente na resposta de ${date}.`);
+    if (!Array.isArray(originDestination.slices)) throw new IberiaFormatError(`Iberia: campo 'slices' ausente na resposta de ${date}.`);
     for (const slice of originDestination.slices) {
-      if (!Array.isArray(slice.segments)) throw new Error(`Iberia: campo 'segments' ausente num itinerário de ${date}.`);
+      if (!Array.isArray(slice.segments)) throw new IberiaFormatError(`Iberia: campo 'segments' ausente num itinerário de ${date}.`);
       const segments = slice.segments;
       if (segments.length === 0) continue;
 
       const [departureDate, departureTime] = dateTime(slice.departureDateTime, "departureDateTime", date);
       const [arrivalDate, arrivalTime] = dateTime(slice.arrivalDateTime, "arrivalDateTime", date);
-      if (typeof slice.duration !== "number") throw new Error(`Iberia: campo 'duration' ausente num itinerário de ${date}.`);
+      if (typeof slice.duration !== "number") throw new IberiaFormatError(`Iberia: campo 'duration' ausente num itinerário de ${date}.`);
 
       const itinerary = {
         itinerary: ++itineraries,
@@ -934,6 +941,7 @@ export async function detailDays(
   const flights: IberiaFlight[] = [];
   const failedDays: FailedDay[] = [];
   if (dates.length === 0) return { flights, failedDays };
+  watchAuthorization(page);
 
   // Without a logged-in account EVERY availability call returns 401: checking
   // once up front saves the whole sweep from failing day by day.
@@ -956,7 +964,7 @@ export async function detailDays(
         try {
           return { date, flights: await fetchDayFlights(page, params, date, authorization) };
         } catch (error) {
-          return { date, error: error instanceof Error ? error.message : String(error) };
+          return { date, error: error instanceof Error ? error.message : String(error), format: error instanceof IberiaFormatError };
         }
       }),
     );
@@ -982,6 +990,15 @@ export async function detailDays(
       const results = await queryBatch(batchPending).catch((error: unknown) =>
         batchPending.map((date) => ({ date, error: error instanceof Error ? error.message : String(error) })),
       );
+      const unreadable = results.find((result) => "format" in result && result.format);
+      if (unreadable && "error" in unreadable) {
+        const reason = `formato da resposta da Iberia mudou em ${unreadable.date}: ${unreadable.error}`;
+        onLog(`Detalhamento interrompido: ${reason}`);
+        for (const result of results) if ("flights" in result) flights.push(...result.flights);
+        for (const result of results) if ("error" in result) failedDays.push({ date: result.date, error: result.error });
+        for (const date of dates.slice(i + DETAIL_BATCH_SIZE)) failedDays.push({ date, error: `não consultado: ${reason}` });
+        return { flights, failedDays };
+      }
       pending = [];
       for (const result of results) {
         if ("flights" in result) {
