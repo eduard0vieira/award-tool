@@ -78,7 +78,8 @@ export function readSeatsAeroRow(row: Row, cabin: SeatsAeroCabin, connections = 
   const updatedAt = typed<string>(row, "UpdatedAt", context, "string");
   if (Number.isNaN(Date.parse(updatedAt))) throw new SeatsAeroError(`${context}: UpdatedAt "${updatedAt}" não é uma data.`);
 
-  const available = typed<boolean>(row, `${key}Available`, context, "boolean");
+  // The filtered flag drops days the raw fields still price (GRU-MCO business: 301 of 320 days).
+  const available = typed<boolean>(row, connections ? `${key}AvailableRaw` : `${key}Available`, context, "boolean");
   const direct = typed<boolean>(row, `${key}Direct`, context, "boolean");
   // Without the "Raw" suffix the any-itinerary cost comes as a string ("96886").
   const fields = connections

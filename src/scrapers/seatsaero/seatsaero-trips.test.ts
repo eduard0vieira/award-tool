@@ -46,6 +46,14 @@ describe("seats aero connections", () => {
     assert.equal(readSeatsAeroRow(search.data[1], "business"), null);
   });
 
+  test("a day only the raw fields mark available still counts with connections", () => {
+    const mco = load("seatsaero-search-gru-mco-smiles");
+    const row = mco.data.find((candidate: { Date: string }) => candidate.Date === "2027-01-15");
+    assert.equal(row.JAvailable, false);
+    const day = readSeatsAeroRow(row, "business", true)!;
+    assert.deepEqual([day.miles, day.seats, day.carriers], [734000, 8, ["AV"]]);
+  });
+
   test("searches without the direct-only filter", async () => {
     const urls = serve({ body: search });
     await searchSeatsAero(session(), "key", { origin: "GRU", destination: "FCO", cabin: "business", programs: ["smiles"], startDate: "2026-12-03", endDate: "2027-12-01", connections: true }, () => {});
