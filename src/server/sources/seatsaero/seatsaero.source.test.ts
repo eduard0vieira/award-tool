@@ -21,12 +21,12 @@ describe("seats aero request", () => {
 
   test("refuses an empty program list and an airline it cannot map to codes", async () => {
     await assert.rejects(validateBody(SeatsAeroSearchDto, { ...body, programs: [] }), /pelo menos um programa/);
-    await assert.rejects(validateBody(SeatsAeroSearchDto, { ...body, carrier: "Lufthanza" }), /companhia que o bot conhece/);
+    await assert.rejects(validateBody(SeatsAeroSearchDto, { ...body, carrier: "Lufthanza" }), /companhia cadastrada no Seats Aero/);
   });
 
   test("connections need the airline and make another search than direct only", async () => {
     const { carrier: _carrier, ...withoutCarrier } = body;
-    await assert.rejects(validateBody(SeatsAeroSearchDto, { ...withoutCarrier, connections: true }), /escolha a companhia que opera/i);
+    await assert.rejects(validateBody(SeatsAeroSearchDto, { ...withoutCarrier, connections: true }), /exige a companhia operadora/);
     const source = Object.create(SeatsAeroSource.prototype) as SeatsAeroSource;
     const direct = source.identity(await validateBody(SeatsAeroSearchDto, body));
     const connecting = source.identity(await validateBody(SeatsAeroSearchDto, { ...body, connections: true }));
@@ -53,7 +53,7 @@ describe("partner values request", () => {
 
   test("refuses a request without the airline, since other airlines' flights would set the value", async () => {
     const { carrier: _carrier, ...withoutCarrier } = partners;
-    await assert.rejects(validateBody(PartnerValuesDto, withoutCarrier), /companhia que o bot conhece/);
+    await assert.rejects(validateBody(PartnerValuesDto, withoutCarrier), /companhia cadastrada no Seats Aero/);
   });
 });
 

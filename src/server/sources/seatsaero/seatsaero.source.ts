@@ -33,25 +33,25 @@ export function saoPauloDay(offsetDays: number): string {
 
 function exclusionNotices(excluded: SeatsAeroExcluded, maxAgeHours: number, carrier: string | undefined): string[] {
   const notices: string[] = [];
-  const days = (count: number) => (count === 1 ? "1 data saiu" : `${count} datas saíram`);
-  if (excluded.stale > 0) notices.push(`${days(excluded.stale)} por ter dado do Seats Aero com mais de ${maxAgeHours}h.`);
-  if (excluded.otherCarrier > 0) notices.push(`${days(excluded.otherCarrier)} por ser voo de outra companhia, não ${carrier}.`);
-  if (excluded.overCeiling > 0) notices.push(`${days(excluded.overCeiling)} por passar do teto.`);
+  const days = (count: number) => (count === 1 ? "1 data excluída" : `${count} datas excluídas`);
+  if (excluded.stale > 0) notices.push(`${days(excluded.stale)}: dado do Seats Aero com mais de ${maxAgeHours}h.`);
+  if (excluded.otherCarrier > 0) notices.push(`${days(excluded.otherCarrier)}: voo de outra companhia, não ${carrier}.`);
+  if (excluded.overCeiling > 0) notices.push(`${days(excluded.overCeiling)}: acima do teto.`);
   return notices;
 }
 
 function carrierCheckNotices(checked: CarrierCheckResult, carrier: string): string[] {
   const notices: string[] = [];
-  const days = (count: number) => (count === 1 ? "1 data" : `${count} datas`);
-  if (checked.calls > 0) notices.push(`Com conexão: ${checked.calls} dias misturavam companhias e foram abertos um a um (${checked.calls} buscas da cota).`);
-  if (checked.noCarrierTrip > 0) notices.push(`${days(checked.noCarrierTrip)} saíram: o detalhe não mostrou itinerário só da ${carrier} nessa cabine.`);
+  const days = (count: number) => (count === 1 ? "1 data excluída" : `${count} datas excluídas`);
+  if (checked.calls > 0) notices.push(`Com conexão: ${checked.calls} dia(s) com companhias misturadas conferidos no detalhe (${checked.calls} consultas da cota).`);
+  if (checked.noCarrierTrip > 0) notices.push(`${days(checked.noCarrierTrip)}: detalhe sem itinerário só da ${carrier} nessa cabine.`);
   return notices;
 }
 
 function uncheckedNotice(checked: CarrierCheckResult): string | undefined {
   if (checked.unchecked === 0) return undefined;
-  const why = checked.failure ? `o detalhe falhou (${checked.failure})` : `o limite é de ${MAX_TRIP_CALLS} detalhes por trecho`;
-  return `Cobertura parcial: ${checked.unchecked === 1 ? "1 data" : `${checked.unchecked} datas`} com outras companhias ficaram sem conferir, porque ${why}.`;
+  const why = checked.failure ? `falha no detalhe (${checked.failure})` : `limite de ${MAX_TRIP_CALLS} detalhes por trecho`;
+  return `Cobertura parcial: ${checked.unchecked} data(s) com outras companhias não conferidas (${why}).`;
 }
 
 // One direction per job, like Qatar: the front asks for the return as a second
@@ -91,7 +91,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
     return this.runner.run(this.pool, jobId, async (session) => {
       const job = this.jobs.callbacks(jobId);
       if (!config.seatsAeroKey) {
-        throw new SeatsAeroError("A chave do Seats Aero não está configurada neste servidor. Falta SEATS_AERO_API_KEY no .env.");
+        throw new SeatsAeroError("Seats Aero: SEATS_AERO_API_KEY não configurada no .env.");
       }
       const search = await searchSeatsAero(
         session,
@@ -123,7 +123,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
       if (checked) notices.push(...carrierCheckNotices(checked, carrier!));
       const quotaRemaining = checked?.quotaRemaining ?? search.quotaRemaining;
       if (quotaRemaining !== null && quotaRemaining < LOW_QUOTA) {
-        notices.push(`Restam ${quotaRemaining} buscas na cota de hoje do Seats Aero (dividida com o portal).`);
+        notices.push(`Seats Aero: ${quotaRemaining} consultas restantes na cota diária (compartilhada com o portal).`);
       }
 
       recordSearch(jobId, {

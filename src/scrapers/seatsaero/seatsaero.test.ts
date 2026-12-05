@@ -54,7 +54,7 @@ describe("seats aero rows", () => {
   test("a missing field is an error naming it, never a default", () => {
     const row = structuredClone(business.data[0]);
     delete row.JDirectRemainingSeats;
-    assert.throws(() => readSeatsAeroRow(row, "business"), /"JDirectRemainingSeats" não veio/);
+    assert.throws(() => readSeatsAeroRow(row, "business"), /"JDirectRemainingSeats" ausente/);
   });
 
   test("zero seats or miles on an available day are unknown, not none", () => {
@@ -103,7 +103,7 @@ describe("seats aero search", () => {
 
   test("a program the API does not serve is refused before any call", async () => {
     const urls = serve();
-    await assert.rejects(searchSeatsAero(session(), "key", { ...query, programs: ["united", "tap"] }, () => {}), /não atende: tap/);
+    await assert.rejects(searchSeatsAero(session(), "key", { ...query, programs: ["united", "tap"] }, () => {}), /não atendidos: tap/);
     assert.equal(urls.length, 0);
   });
 
@@ -111,13 +111,13 @@ describe("seats aero search", () => {
     serve({ status: 401, body: { message: "unauthorized" } });
     await assert.rejects(searchSeatsAero(session(), "key", query, () => {}), (err: unknown) => err instanceof SeatsAeroError && err.http === 401);
     serve({ status: 429, body: { message: "rate limited" }, headers: { "x-ratelimit-reset": "7200" } });
-    await assert.rejects(searchSeatsAero(session(), "key", query, () => {}), /cota diária do Seats Aero acabou \(HTTP 429\)\. Ela renova em 2h/);
+    await assert.rejects(searchSeatsAero(session(), "key", query, () => {}), /Seats Aero: cota diária esgotada \(HTTP 429\)\. Renovação em 2h/);
   });
 
   test("an answer without hasMore is an error, not the last page", async () => {
     const { hasMore: _hasMore, ...withoutHasMore } = business;
     serve({ body: withoutHasMore });
-    await assert.rejects(searchSeatsAero(session(), "key", query, () => {}), /"hasMore" não veio/);
+    await assert.rejects(searchSeatsAero(session(), "key", query, () => {}), /"hasMore" ausente/);
   });
 });
 

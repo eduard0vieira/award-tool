@@ -54,14 +54,14 @@ export class SeatsAeroError extends Error {
 export type Row = Record<string, unknown>;
 
 export function field(row: Row, name: string, context: string): unknown {
-  if (!(name in row)) throw new SeatsAeroError(`${context}: o campo "${name}" não veio na resposta do Seats Aero.`);
+  if (!(name in row)) throw new SeatsAeroError(`${context}: campo "${name}" ausente na resposta.`);
   return row[name];
 }
 
 export function typed<T>(row: Row, name: string, context: string, type: "string" | "number" | "boolean"): T {
   const value = field(row, name, context);
   if (typeof value !== type) {
-    throw new SeatsAeroError(`${context}: o campo "${name}" deveria ser ${type} e veio ${JSON.stringify(value)}.`);
+    throw new SeatsAeroError(`${context}: campo "${name}" deveria ser ${type}, recebido ${JSON.stringify(value)}.`);
   }
   return value as T;
 }
@@ -73,10 +73,10 @@ export function readSeatsAeroRow(row: Row, cabin: SeatsAeroCabin, connections = 
   const key = CABIN_KEY[cabin];
   const id = typed<string>(row, "ID", context, "string");
   const date = typed<string>(row, "Date", context, "string");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new SeatsAeroError(`${context}: a data "${date}" não está no formato AAAA-MM-DD.`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new SeatsAeroError(`${context}: data "${date}" fora do formato AAAA-MM-DD.`);
   const program = typed<string>(row, "Source", context, "string");
   const updatedAt = typed<string>(row, "UpdatedAt", context, "string");
-  if (Number.isNaN(Date.parse(updatedAt))) throw new SeatsAeroError(`${context}: UpdatedAt "${updatedAt}" não é uma data.`);
+  if (Number.isNaN(Date.parse(updatedAt))) throw new SeatsAeroError(`${context}: UpdatedAt "${updatedAt}" não é uma data válida.`);
 
   // The filtered flag drops days the raw fields still price (GRU-MCO business: 301 of 320 days).
   const available = typed<boolean>(row, connections ? `${key}AvailableRaw` : `${key}Available`, context, "boolean");
@@ -118,14 +118,14 @@ async function errorDetail(response: Response): Promise<string> {
   try {
     body = await response.text();
   } catch (err) {
-    console.warn(`Seats Aero: o corpo da resposta HTTP ${response.status} não pôde ser lido:`, err);
+    console.warn(`Seats Aero: falha ao ler o corpo da resposta HTTP ${response.status}:`, err);
     return "sem detalhe";
   }
   try {
     const parsed = JSON.parse(body) as { message?: unknown };
     if (typeof parsed.message === "string") return parsed.message;
   } catch (err) {
-    console.warn(`Seats Aero: a resposta HTTP ${response.status} não é JSON:`, err);
+    console.warn(`Seats Aero: resposta HTTP ${response.status} em formato diferente de JSON:`, err);
   }
   return body.slice(0, 200) || "sem detalhe";
 }
@@ -133,14 +133,14 @@ async function errorDetail(response: Response): Promise<string> {
 export async function failureMessage(response: Response): Promise<SeatsAeroError> {
   const detail = await errorDetail(response);
   if (response.status === 401) {
-    return new SeatsAeroError("O Seats Aero recusou a chave (HTTP 401). Confira SEATS_AERO_API_KEY no .env.", 401);
+    return new SeatsAeroError("Seats Aero: chave recusada (HTTP 401). Confira SEATS_AERO_API_KEY no .env.", 401);
   }
   if (response.status === 429) {
     const reset = Number(response.headers.get("x-ratelimit-reset"));
-    const when = Number.isFinite(reset) && reset > 0 ? ` Ela renova em ${Math.ceil(reset / 3600)}h.` : "";
-    return new SeatsAeroError(`A cota diária do Seats Aero acabou (HTTP 429).${when}`, 429);
+    const when = Number.isFinite(reset) && reset > 0 ? ` Renovação em ${Math.ceil(reset / 3600)}h.` : "";
+    return new SeatsAeroError(`Seats Aero: cota diária esgotada (HTTP 429).${when}`, 429);
   }
-  return new SeatsAeroError(`O Seats Aero respondeu HTTP ${response.status}: ${detail}.`, response.status);
+  return new SeatsAeroError(`Seats Aero: erro HTTP ${response.status} (${detail}).`, response.status);
 }
 
 export type SeatsAeroRows = { rows: Row[]; calls: number; quotaRemaining: number | null };
@@ -155,8 +155,8 @@ export async function fetchSeatsAeroRows(
   onLog: OnLog,
 ): Promise<SeatsAeroRows> {
   const unknown = query.programs.filter((program) => !SEATS_AERO_PROGRAM_IDS.includes(program));
-  if (unknown.length > 0) throw new SeatsAeroError(`Programas que o Seats Aero não atende: ${unknown.join(", ")}.`);
-  if (query.programs.length === 0) throw new SeatsAeroError("Escolha pelo menos um programa para buscar no Seats Aero.");
+  if (unknown.length > 0) throw new SeatsAeroError(`Seats Aero: programas não atendidos: ${unknown.join(", ")}.`);
+  if (query.programs.length === 0) throw new SeatsAeroError("Seats Aero: selecione pelo menos um programa.");
 
   const rows: Row[] = [];
   let calls = 0;
@@ -166,7 +166,7 @@ export async function fetchSeatsAeroRows(
 
   for (let page = 1; ; page++) {
     if (page > MAX_PAGES) {
-      throw new SeatsAeroError(`O Seats Aero devolveu mais de ${MAX_PAGES} páginas para ${query.origin} → ${query.destination}; a busca parou para não gastar a cota.`);
+      throw new SeatsAeroError(`Seats Aero: mais de ${MAX_PAGES} páginas para ${query.origin} → ${query.destination}. Busca interrompida para preservar a cota.`);
     }
     const url = new URL(BASE_URL);
     url.searchParams.set("origin_airport", query.origin);
@@ -193,14 +193,14 @@ export async function fetchSeatsAeroRows(
     const body = (await response.json()) as Row;
     const context = `Página ${page} do Seats Aero (${query.origin} → ${query.destination})`;
     const data = field(body, "data", context);
-    if (!Array.isArray(data)) throw new SeatsAeroError(`${context}: o campo "data" não é uma lista.`);
+    if (!Array.isArray(data)) throw new SeatsAeroError(`${context}: campo "data" não é uma lista.`);
     const hasMore = typed<boolean>(body, "hasMore", context, "boolean");
     const pageCursor = typed<number>(body, "cursor", context, "number");
 
     rows.push(...(data as Row[]));
     onLog(`Seats Aero ${query.origin} → ${query.destination}: página ${page}, ${data.length} linhas${quotaRemaining !== null ? `, cota restante ${quotaRemaining}` : ""}.`);
     if (!hasMore) break;
-    if (data.length === 0) throw new SeatsAeroError(`${context}: disse que havia mais páginas e veio vazia.`);
+    if (data.length === 0) throw new SeatsAeroError(`${context}: página vazia apesar de hasMore indicar mais resultados.`);
     cursor ??= pageCursor;
     skip += data.length;
   }

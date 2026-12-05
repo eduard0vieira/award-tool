@@ -58,7 +58,7 @@ async function fetchTrips(session: SeatsAeroSession, apiKey: string, day: SeatsA
   const body = (await response.json()) as Row;
   const context = `Detalhe do dia ${day.date} no Seats Aero (${day.id})`;
   const data = field(body, "data", context);
-  if (!Array.isArray(data)) throw new SeatsAeroError(`${context}: o campo "data" não é uma lista.`);
+  if (!Array.isArray(data)) throw new SeatsAeroError(`${context}: campo "data" não é uma lista.`);
   return { trips: data.map((row, index) => readTrip(row as Row, `${context}, itinerário ${index + 1}`)), quotaRemaining };
 }
 
@@ -112,7 +112,7 @@ export async function checkCarrierPrices(
       result.quotaRemaining = fetched.quotaRemaining ?? result.quotaRemaining;
     } catch (err) {
       if (!(err instanceof SeatsAeroError)) throw err;
-      onLog(`Seats Aero: o detalhe de ${day.program} em ${day.date} falhou (${err.message}); os dias seguintes que precisavam dele ficam sem conferir.`);
+      onLog(`Seats Aero: falha no detalhe de ${day.program} em ${day.date} (${err.message}). Dias seguintes que dependiam do detalhe não conferidos.`);
       result.failure = err.message;
       result.unchecked++;
       continue;
@@ -132,7 +132,7 @@ export async function checkCarrierPrices(
   }
 
   if (result.calls > 0) {
-    onLog(`Seats Aero: ${result.calls} detalhes de dia abertos para separar a companhia${result.quotaRemaining !== null ? `, cota restante ${result.quotaRemaining}` : ""}.`);
+    onLog(`Seats Aero: ${result.calls} detalhe(s) de dia consultados para separar a companhia${result.quotaRemaining !== null ? `, cota restante ${result.quotaRemaining}` : ""}.`);
   }
   return result;
 }

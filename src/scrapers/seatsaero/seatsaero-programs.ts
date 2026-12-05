@@ -39,7 +39,7 @@ export const SEATS_AERO_PROGRAM_IDS = SEATS_AERO_PROGRAMS.map((program) => progr
 
 export function seatsAeroProgram(id: string): SeatsAeroProgram {
   const program = SEATS_AERO_PROGRAMS.find((candidate) => candidate.id === id);
-  if (!program) throw new Error(`Programa do Seats Aero desconhecido: "${id}".`);
+  if (!program) throw new Error(`Seats Aero: programa desconhecido "${id}".`);
   return program;
 }
 

@@ -15,7 +15,7 @@ export type PartnerValue = { program: string; name: string; minK: number | null;
 export class SeatsAeroPartnerValues {
   async read(request: PartnerValuesDto): Promise<{ values: PartnerValue[]; quotaRemaining: number | null }> {
     if (!config.seatsAeroKey) {
-      throw new SeatsAeroError("A chave do Seats Aero não está configurada neste servidor. Falta SEATS_AERO_API_KEY no .env.");
+      throw new SeatsAeroError("Seats Aero: SEATS_AERO_API_KEY não configurada no .env.");
     }
     const carrierCodes = SEATS_AERO_CARRIERS.find((carrier) => carrier.name === request.carrier)!.codes;
     const search = await searchSeatsAero(
