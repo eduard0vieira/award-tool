@@ -177,9 +177,11 @@ End to end, today:
 2. **I trigger each search by hand.** One form at a time, per cabin. A
    round-trip sweep of one cabin takes ~2–4 min; a work session is dozens of
    them.
-3. **I read the result and decide what becomes an alert.** No criterion in code:
-   I look at the lowest value and compare it with what I remember was normal for
-   that route.
+3. **I read the result and decide what becomes an alert.** No criterion in code.
+   Each leg shows a "Busca anterior" line: the same source and pair's last
+   finished search from another card (`GET /api/history/:id/previous`), with its
+   lowest value per cabin, why an empty cabin was empty, and which request fields
+   changed (ceiling, period, programs…). Comparing is still my call.
 4. **I click "generate alert"** per cabin, **download the images**, open
    WhatsApp and **forward them to the group** with the caption. That is 100%
    manual.
