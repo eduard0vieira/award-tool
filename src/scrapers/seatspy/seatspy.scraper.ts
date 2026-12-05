@@ -316,28 +316,32 @@ export async function searchSeatspy(
   // IATA, falling back to arrival order (outbound comes first).
   const byDirection = new Map<Direction, SeatspyDay[]>();
   // When the airline does not fly the route, SeatSpy answers quickly with an
-  // empty day list (or an error status) instead of never answering; without
+  // empty day list instead of never answering; without
   // this the code waited for data that would never come until the 2 min timeout.
   const emptyDirections = new Set<Direction>();
+  // A failed answer is not an empty one: it must never reach the screen as "no availability".
+  const failedDirections = new Map<Direction, string>();
   const directionByOrder = (): Direction =>
-    byDirection.has("outbound") || emptyDirections.has("outbound") ? "inbound" : "outbound";
+    byDirection.has("outbound") || emptyDirections.has("outbound") || failedDirections.has("outbound") ? "inbound" : "outbound";
+  const fail = (reason: string) => {
+    const direction = directionByOrder();
+    failedDirections.set(direction, reason);
+    onLog(`SeatSpy: ${reason} na ${DIRECTION_LABEL[direction]}.`);
+  };
 
   const onResponse = async (response: Response) => {
     if (!response.url().includes("/api/retrieve-year-data")) return;
 
     if (response.status() !== 200) {
-      const direction = directionByOrder();
-      emptyDirections.add(direction);
-      onLog(
-        `SeatSpy respondeu com erro (status ${response.status()}) pra ${DIRECTION_LABEL[direction]}. Tratando como sem disponibilidade.`,
-      );
+      fail(`erro HTTP ${response.status()}`);
       return;
     }
 
     let body: RawYearResponse;
     try {
       body = (await response.json()) as RawYearResponse;
-    } catch {
+    } catch (err) {
+      fail(`resposta ilegível (${err instanceof Error ? err.message.split("\n")[0] : String(err)})`);
       return;
     }
     const dates = body.data?.dates ?? [];
@@ -400,9 +404,15 @@ export async function searchSeatspy(
     // as resolved too, so nothing waits for the timeout in vain.
     const needed = params.roundTrip ? 2 : 1;
     const deadline = Date.now() + 120000;
-    while (Date.now() < deadline && byDirection.size + emptyDirections.size < needed) {
+    const settled = () => byDirection.size + emptyDirections.size + failedDirections.size;
+    while (Date.now() < deadline && settled() < needed) {
       await page.waitForTimeout(500);
-      onProgress(Math.min(0.15 + (byDirection.size + emptyDirections.size) * 0.4, 0.95));
+      onProgress(Math.min(0.15 + settled() * 0.4, 0.95));
+    }
+
+    for (const direction of params.roundTrip ? (["outbound", "inbound"] as const) : (["outbound"] as const)) {
+      const reason = failedDirections.get(direction);
+      if (reason) throw new Error(`SeatSpy: ${reason} na ${DIRECTION_LABEL[direction]}. Busca não concluída.`);
     }
 
     if (emptyDirections.has("outbound")) {
