@@ -269,3 +269,27 @@ A probe started with `startSmilesSession(true)` got 406 on its first call; the
 same probe with a visible window passed 20 calls in a row right after. The
 pool always opens a visible window, so the server is not affected; scripts
 must not use headless either.
+
+## What the site itself calls (2026-12-05)
+
+`scripts/recon-smiles-site.ts` opened the site's results page in a throwaway
+profile and recorded every `*.smiles.com.br` call. Four pages: GRU→MIA
+(business and all cabins), GRU→MCO (business and all), GRU→SSA (all).
+
+- The site searches on the `blue` environment, from `www.smiles.com.br`, with
+  the same `x-api-key` and `channel: WEB`, plus `cabin=` (`ALL`, `BUSINESS`),
+  `memberNumber=` and a `cookies=` query field.
+- **`cabin=` only filters the answer.** GRU→MCO 2027-03-10: `ALL` brought
+  19 economy and 5 business flights, `BUSINESS` the same 5 business flights.
+  One call either way, so it saves no budget.
+- **The calendar is GOL's alone.** It came back empty on the GRU→MIA and
+  GRU→MCO days, where every flight in the answer was AMADEUS (Avianca), even
+  with `cabin=ALL`. GRU→SSA, all GOL, brought the usual 6 days. Business on
+  these routes is always a partner, so no calendar ever prices it.
+- `api-airlines-carousel-blue.smiles.com.br/v1/airlines/carousel/pricing` is
+  the only other search call. It answered `bestPricingSegmentList: []` on all
+  five pages, GOL route included. Nothing to use.
+
+So there is no call that brings more days or a price per cabin. A sweep's
+cost is its number of calls, and the only way to fewer calls on partner days
+is to know beforehand which days to ask, which is what the guided search does.
