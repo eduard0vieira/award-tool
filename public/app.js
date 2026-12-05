@@ -4673,6 +4673,7 @@ async function startSeatsAeroSearch(origin, destination, options, roundTrip, ses
     destination,
     roundTrip,
   });
+  const partialNotices = [];
   const notices = [];
   const legs = [];
 
@@ -4680,15 +4681,16 @@ async function startSeatsAeroSearch(origin, destination, options, roundTrip, ses
     for (const [index, body] of LEG_BODIES_BY_SOURCE.seatsaero([origin, destination, options, roundTrip]).entries()) {
       const label = !roundTrip ? `${origin} → ${destination}` : index === 0 ? `Ida: ${origin} → ${destination}` : `Volta: ${destination} → ${origin}`;
       const leg = await runOnServer(card, { source: "seatsaero", ...body }, !roundTrip ? "Buscando…" : index === 0 ? "Buscando ida…" : "Buscando volta…", session);
+      if (leg.partialNotice) partialNotices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${leg.partialNotice}` : leg.partialNotice);
       for (const notice of leg.notices || []) notices.push(roundTrip ? `${index === 0 ? "Ida" : "Volta"}: ${notice}` : notice);
       renderLegSections(card.resultEl, label, leg.result.sections);
       recordLegForCopy(card, leg.result.sections);
       legs.push(leg.result.sections);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
-    showPartialNotices(card, notices);
+    showPartialNotices(card, [...partialNotices, ...notices]);
     updateCardActions(card);
     const [outbound, inbound] = legs;
     // One alert per program: each has its own price, and the alert names the program.

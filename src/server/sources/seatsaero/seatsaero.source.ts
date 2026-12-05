@@ -45,11 +45,13 @@ function carrierCheckNotices(checked: CarrierCheckResult, carrier: string): stri
   const days = (count: number) => (count === 1 ? "1 data" : `${count} datas`);
   if (checked.calls > 0) notices.push(`Com conexão: ${checked.calls} dias misturavam companhias e foram abertos um a um (${checked.calls} buscas da cota).`);
   if (checked.noCarrierTrip > 0) notices.push(`${days(checked.noCarrierTrip)} saíram: o detalhe não mostrou itinerário só da ${carrier} nessa cabine.`);
-  if (checked.unchecked > 0) {
-    const why = checked.failure ? `o detalhe falhou (${checked.failure})` : `o limite é de ${MAX_TRIP_CALLS} detalhes por trecho`;
-    notices.push(`Cobertura parcial: ${days(checked.unchecked)} com outras companhias ficaram sem conferir, porque ${why}.`);
-  }
   return notices;
+}
+
+function uncheckedNotice(checked: CarrierCheckResult): string | undefined {
+  if (checked.unchecked === 0) return undefined;
+  const why = checked.failure ? `o detalhe falhou (${checked.failure})` : `o limite é de ${MAX_TRIP_CALLS} detalhes por trecho`;
+  return `Cobertura parcial: ${checked.unchecked === 1 ? "1 data" : `${checked.unchecked} datas`} com outras companhias ficaram sem conferir, porque ${why}.`;
 }
 
 // One direction per job, like Qatar: the front asks for the return as a second
@@ -131,7 +133,8 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         legs: [{ label: `${origin} → ${destination}`, sections }],
         ceilings: { [cabinInfo.label]: ceiling },
       });
-      this.jobs.complete(jobId, { report: { sections }, notices, quotaRemaining });
+      const partialNotice = checked ? uncheckedNotice(checked) : undefined;
+      this.jobs.complete(jobId, { report: { sections }, partialNotice, notices, quotaRemaining });
     });
   }
 }
