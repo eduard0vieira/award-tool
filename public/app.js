@@ -29,9 +29,9 @@ document.getElementById("logout-button").addEventListener("click", async functio
     body = `O servidor respondeu ${response.status}.`;
   } catch (err) {
     console.error("Falha ao sair:", err);
-    body = "O servidor não respondeu. Confira a conexão.";
+    body = "Servidor sem resposta. Confira a conexão.";
   }
-  if (await askUser({ title: "Você continua conectado", body, confirmLabel: "Tentar sair de novo", cancelLabel: "Fechar" })) {
+  if (await askUser({ title: "Sessão ainda ativa", body, confirmLabel: "Tentar sair novamente", cancelLabel: "Fechar" })) {
     logout();
   }
 });
@@ -770,23 +770,23 @@ async function openFromHistory(item, button, noticeEl = historyNotice) {
   try {
     const response = await apiFetch(`/api/history/groups/${encodeURIComponent(item.groupId)}`);
     const card = await response.json().catch(() => null);
-    if (!response.ok || !card) throw new Error(card?.error || "Não deu para abrir essa busca.");
+    if (!response.ok || !card) throw new Error(card?.error || "Falha ao abrir a busca.");
     card.args = upgradedArgs(card.source, card.args);
     if (!RESUME_BY_SOURCE[card.source] || card.args.length !== ARG_COUNT_BY_SOURCE[card.source]) {
-      throw new Error("Essa busca foi salva num formato que esta versão não sabe abrir.");
+      throw new Error("Busca salva em formato não suportado por esta versão.");
     }
     if (card.legs.every((leg) => !leg.result)) {
-      throw new Error("O resultado dessa busca não está mais guardado no servidor. Use o botão de repetir para buscar de novo.");
+      throw new Error("Resultado indisponível no servidor. Use o botão de repetir para buscar novamente.");
     }
     const tab = TAB_BY_SOURCE[card.source];
-    if (document.getElementById(`tab-${tab}`).disabled) throw new Error("A aba desse programa ainda não está disponível.");
+    if (document.getElementById(`tab-${tab}`).disabled) throw new Error("Aba do programa indisponível.");
 
     const session = newSession(card.source, card.args);
     session.viewing = { by: card.user, at: Date.parse(card.createdAt) };
     for (const leg of card.legs) {
       session.record.steps[leg.leg] = leg.result
         ? { result: { ...resultFromEvent(leg.result), searchId: leg.id } }
-        : { error: leg.error || "Essa parte da busca não terminou." };
+        : { error: leg.error || "Etapa da busca não concluída." };
     }
     RESUME_BY_SOURCE[card.source](...card.args, session);
     showSourceTab(card.source);
@@ -832,7 +832,7 @@ function removeWithUndo({ kind, message, element, returnFocusTo, commit }) {
   toastTextEl.textContent = message;
   toastEl.hidden = false;
   if (focusWasInside) toastUndoButton.focus();
-  announce(`${message}. Use Desfazer para trazer de volta.`);
+  announce(`${message}. Use Desfazer para restaurar.`);
 }
 
 function finishPendingRemoval() {
@@ -1516,7 +1516,7 @@ function nextSharedLeg(session, leg) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       session.spectating.waiters.delete(leg);
-      reject(new Error("A próxima perna dessa busca não começou. Quem buscou pode ter fechado a página; confira no Histórico."));
+      reject(new Error("Próxima perna da busca não iniciada; a página de origem pode ter sido fechada. Confira no Histórico."));
     }, SHARED_LEG_WAIT_MS);
     session.spectating.waiters.set(leg, (jobId) => {
       clearTimeout(timer);
@@ -1564,7 +1564,7 @@ function refreshVisibleHistory() {
 const connectionBanner = document.getElementById("connection-banner");
 const connectionBannerText = connectionBanner.querySelector(".connection-banner-text");
 const connectionBannerReload = connectionBanner.querySelector(".connection-banner-reload");
-const UPDATING_MESSAGE = "Sem conexão com o servidor. Se ele estiver atualizando, volta em alguns segundos.";
+const UPDATING_MESSAGE = "Sem conexão com o servidor. Reconexão automática em andamento.";
 // A blip shorter than this (a tunnel hiccup) does not deserve a banner.
 const OFFLINE_BANNER_DELAY_MS = 2000;
 const FEED_RETRY_MS = [2000, 4000, 8000, 15000];
@@ -1589,7 +1589,7 @@ function feedOnline(version) {
   offlineTimer = null;
   // The page keeps running the app.js it loaded; after an update it must be reloaded.
   if (serverVersion && version && version !== serverVersion) {
-    showConnectionBanner("O bot foi atualizado. Recarregue a página para usar a versão nova.", { reload: true });
+    showConnectionBanner("Nova versão do bot disponível. Recarregue a página.", { reload: true });
     return;
   }
   serverVersion ??= version;
@@ -1637,7 +1637,7 @@ function resultFromEvent(event) {
 
 const RECONNECT_MS = 3000;
 const SEARCH_NOT_STARTED_MESSAGE =
-  "O servidor não respondeu e a busca não começou. Se ele estiver atualizando, tente de novo em alguns segundos.";
+  "Servidor sem resposta. Busca não iniciada. Tente novamente em alguns segundos.";
 
 // An incomplete result says so on its badge too, not only in the notice below it.
 function markFinished(card, partialNotices) {
@@ -1673,7 +1673,7 @@ function runOnServer(card, body, progressLabel, session) {
 
     // A card opened from the history only shows what was saved; it never searches.
     if (session?.viewing && !step?.result) {
-      reject(new Error(step?.error || "Essa parte da busca não ficou salva no histórico."));
+      reject(new Error(step?.error || "Etapa da busca não salva no histórico."));
       return;
     }
 
@@ -1733,7 +1733,7 @@ function runOnServer(card, body, progressLabel, session) {
         card.sharedJob = true;
         card.stopButton.hidden = true;
         const by = started.joined.by && started.joined.by !== currentUser ? `, pedida por ${started.joined.by}` : "";
-        showNotice(card.noticeEl, `Essa mesma busca já estava rodando${by}. Acompanhando ela em vez de buscar de novo.`);
+        showNotice(card.noticeEl, `Busca idêntica já em andamento${by}. Exibindo o andamento dela; nenhuma busca nova iniciada.`);
       }
       if (started.reused && session) offerFreshSearch(card, session);
       if (session) {
@@ -1794,7 +1794,7 @@ function runOnServer(card, body, progressLabel, session) {
         events.close();
         const state = await apiFetch(`/api/searches/${jobId}/state`).catch(() => null);
         if (state?.status === 404) {
-          reject(new Error("O servidor reiniciou e essa busca se perdeu. Busque de novo."));
+          reject(new Error("Servidor reiniciado; busca interrompida. Busque novamente."));
           return;
         }
         setTimeout(listen, RECONNECT_MS);
@@ -1938,8 +1938,8 @@ function renderUpgrade(card) {
   upgradeSubpanelEl.querySelector(".upgrade-cost").textContent = costK === null ? "?" : `${costK}K`;
   upgradeSubpanelEl.querySelector(".upgrade-explanation").textContent =
     costK === null
-      ? "Esse destino não está na tabela de upgrade da TAP que o bot conhece. Os dias abaixo têm as duas cabines e mostram o valor da Econômica. Digite o upgrade total desse trecho para o bot fazer a conta e liberar o alerta."
-      : `${card.upgrade.note}. Entram só os dias em que a soma sai mais barata que a Executiva direta do mesmo dia. Passe o mouse num dia para ver a conta.`;
+      ? "Destino fora da tabela de upgrade da TAP. Os dias abaixo têm as duas cabines e mostram o valor da Econômica. Informe o upgrade total do trecho para calcular a soma e liberar o alerta."
+      : `${card.upgrade.note}. Entram apenas os dias em que a soma é menor que a Executiva direta do mesmo dia. Passe o mouse sobre um dia para ver o cálculo.`;
   const manual = upgradeSubpanelEl.querySelector(".upgrade-manual");
   // A typed price can be changed; one the server knows cannot.
   manual.hidden = costK !== null && !card.upgrade.typedByPerson;
@@ -2331,7 +2331,7 @@ function showcaseCell(cabin, summary, widest) {
   if (!summary) {
     cell.classList.add("showcase-none");
     cell.textContent = "–";
-    cell.title = "Esse destino não está na tabela de upgrade da TAP que o bot conhece.";
+    cell.title = "Destino fora da tabela de upgrade da TAP.";
     return cell;
   }
   const count = document.createElement("span");
@@ -2357,7 +2357,7 @@ function renderShowcase(targetEl, routes, options) {
   if (routes.length === 0) {
     const empty = document.createElement("p");
     empty.className = "history-empty";
-    empty.textContent = "Nenhuma rota da TAP do Brasil para a Europa veio do AwardTool.";
+    empty.textContent = "AwardTool: nenhuma rota da TAP Brasil–Europa retornada.";
     targetEl.appendChild(empty);
     return;
   }
@@ -2473,7 +2473,7 @@ async function runTapSearch(session, source, legBodies, origin, destination, rou
     // searches to bring the same emptiness.
     let returnReport = null;
     if (roundTrip && outbound.stoppedByUser) {
-      partialNotices.push("A volta não foi buscada. Você interrompeu a ida, e a volta gastaria as mesmas buscas no site.");
+      partialNotices.push("Volta não pesquisada: busca da ida interrompida.");
     } else if (roundTrip) {
       const inbound = await runOnServer(
         card,
@@ -2696,7 +2696,7 @@ async function filterSmilesLeg(searchId, filter) {
     body: JSON.stringify(filter),
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body) throw new Error(body?.error || "Não deu para filtrar os voos dessa busca.");
+  if (!response.ok || !body) throw new Error(body?.error || "Falha ao filtrar os voos da busca.");
   return body;
 }
 
@@ -2761,7 +2761,7 @@ function addFlightFilter(card, ctx) {
   );
   if (searchCeilings.length) {
     // The sweep only fetched the flights of days under the search's ceiling.
-    ceilingNote.textContent = `A busca só detalhou os dias abaixo do teto dela (${searchCeilings.join(", ")}). Um máximo acima disso não traz dias novos.`;
+    ceilingNote.textContent = `A busca detalhou apenas os dias abaixo do teto (${searchCeilings.join(", ")}). Um máximo acima desse valor não inclui dias novos.`;
     ceilingNote.hidden = false;
   }
 
@@ -2831,7 +2831,7 @@ function addFlightFilter(card, ctx) {
     if (unknown > 0) {
       const note = document.createElement("span");
       note.className = "flight-filter-hint";
-      note.textContent = `${plural(unknown, "voo veio", "voos vieram")} sem operador informado e só entram sem companhia marcada.`;
+      note.textContent = `${plural(unknown, "voo", "voos")} sem operador informado: incluídos apenas sem companhia marcada.`;
       options.append(note);
     }
   };
@@ -2920,7 +2920,7 @@ function addFlightFilter(card, ctx) {
     apply(
       filter,
       Object.keys(filter).length
-        ? "Filtro aplicado: as datas, a cópia e os alertas abaixo seguem o filtro. Datas tiradas à mão voltaram."
+        ? "Filtro aplicado às datas, à cópia e aos alertas abaixo. Datas removidas manualmente foram restauradas."
         : "Sem filtro: todas as datas da busca.",
     );
   };
@@ -2999,7 +2999,7 @@ function operatorsOf(sections) {
   const days = sections.filter(hasDays).flatMap((section) => section.days);
   if (days.length === 0 || days.some((day) => day.carriers === undefined)) return {};
   if (days.some((day) => day.carriers === null)) {
-    throw new Error("Algumas datas desse alerta são de voos sem companhia informada. Filtre os voos por companhia para o alerta dizer quem opera.");
+    throw new Error("Alerta com datas de voos sem companhia informada. Filtre os voos por companhia para o alerta indicar a operadora.");
   }
   const byCode = new Map(days.flatMap((day) => day.carriers).map((carrier) => [carrier.code, carrier]));
   return { operators: [...byCode.values()] };
@@ -3070,7 +3070,7 @@ function showAlertButtons(card, source, origin, destination, options) {
         const outbound = keptSection(option.outbound);
         const inbound = keptSection(option.inbound);
         if (!hasDays(outbound) && !hasDays(inbound)) {
-          throw new Error(`Todas as datas de ${buttonLabel} foram tiradas do alerta.`);
+          throw new Error(`Todas as datas de ${buttonLabel} removidas do alerta.`);
         }
         const request = {
           source: option.source ?? source,
@@ -3321,20 +3321,20 @@ function iberiaCheckVerdict(days, airline, filled) {
   if (found.length > 0) {
     return {
       state: "ok",
-      text: `A Iberia vende esse trecho com voo da ${airline}. ${filled ? "Marquei a Iberia no alerta com o valor da busca." : "Preencha o valor para incluir no alerta."}`,
+      text: `Iberia vende o trecho com voo da ${airline}. ${filled ? "Iberia incluída no alerta com o valor da busca." : "Preencha o valor para incluir no alerta."}`,
     };
   }
   if (failed.length === days.length) {
     const reasons = [...new Set(failed.map((day) => day.error))];
-    return { state: "failed", text: `Não deu para conferir na Iberia: ${reasons.join(" / ")} Nada foi preenchido.` };
+    return { state: "failed", text: `Iberia: conferência não concluída. ${reasons.join(" / ")} Nenhum valor preenchido.` };
   }
   if (failed.length > 0) {
     return {
       state: "warn",
-      text: `${plural(days.length - failed.length, "data conferida", "datas conferidas")} sem voo da ${airline}, e ${plural(failed.length, "outra falhou", "outras falharam")}. Nada foi preenchido.`,
+      text: `${plural(days.length - failed.length, "data conferida", "datas conferidas")} sem voo da ${airline}; ${plural(failed.length, "data com falha", "datas com falha")}. Nenhum valor preenchido.`,
     };
   }
-  return { state: "warn", text: `A Iberia não mostrou voo da ${airline} em nenhuma das datas. Deixe a Iberia fora do alerta.` };
+  return { state: "warn", text: `Iberia: nenhum voo da ${airline} nas datas conferidas. Mantenha a Iberia fora do alerta.` };
 }
 
 function iberiaCheckDay(day, airline) {
@@ -3359,7 +3359,7 @@ function iberiaCheck(airline, result, entry, estimate) {
   button.type = "button";
   button.className = "partner-check-button";
   button.textContent = `Conferir na Iberia (${plural(result.checkDates.length, "data", "datas")})`;
-  button.title = `${estimate.note}. Faz ${result.checkDates.length} buscas na Iberia com o Chrome do bot.`;
+  button.title = `${estimate.note}. Executa ${result.checkDates.length} buscas na Iberia com o Chrome do bot.`;
   const panel = document.createElement("div");
   panel.className = "partner-check-result";
   panel.setAttribute("role", "status");
@@ -3379,7 +3379,7 @@ function iberiaCheck(airline, result, entry, estimate) {
   };
   button.addEventListener("click", async () => {
     button.disabled = true;
-    show("running", `Conferindo ${plural(result.checkDates.length, "data", "datas")} na Iberia. Leva alguns minutos.`);
+    show("running", `Iberia: conferindo ${plural(result.checkDates.length, "data", "datas")}. Duração estimada: alguns minutos.`);
     try {
       const response = await apiFetch("/api/iberia/route-check", {
         method: "POST",
@@ -3396,7 +3396,7 @@ function iberiaCheck(airline, result, entry, estimate) {
       show(state, text, everyDayFailed ? [] : body.days.map((day) => iberiaCheckDay(day, airline)));
       button.disabled = confirmed;
     } catch (err) {
-      show("failed", `Não deu para conferir na Iberia: ${err.message}`);
+      show("failed", `Iberia: falha na conferência. ${err.message}`);
       button.disabled = false;
     }
   });
@@ -3418,7 +3418,7 @@ async function fillFromSeatsAero(results, airline, names, seatsAeroIds, picks) {
         body: JSON.stringify({ origin, destination, cabin: CABIN_BY_PORTAL_NAME[result.cabin], carrier: airline, programs: names.map((name) => seatsAeroIds.get(name)) }),
       });
       const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.message || body?.error || `O Seats Aero não respondeu (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error(body?.message || body?.error || `Seats Aero: erro HTTP ${response.status}.`);
       quota = body.quotaRemaining ?? quota;
       for (const value of body.values) {
         if (value.minK == null) continue;
@@ -3557,7 +3557,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
     button.type = "button";
     button.className = "action-button";
     button.textContent = `Buscar valores no Seats Aero${byAirline.size > 1 ? ` (${airline})` : ""}`;
-    button.title = "Uma busca da cota do Seats Aero por trecho. Só acha voo direto.";
+    button.title = "Consome uma busca da cota do Seats Aero por trecho. Encontra apenas voos diretos.";
     const status = document.createElement("span");
     button.addEventListener("click", async () => {
       button.disabled = true;
@@ -3585,7 +3585,7 @@ function renderPartnerPrograms(card, bar, holder, results) {
   const note = document.createElement("p");
   note.className = "partner-programs-note";
   note.textContent =
-    "Os valores vêm do portal, como foram digitados. Marque \"no alerta\" para o programa sair no alerta. O parceiro emite a companhia, mas pode não ver o mesmo assento: confira antes de anunciar.";
+    "Valores do portal, como cadastrados. Marque \"no alerta\" para incluir o programa no alerta. O parceiro emite a companhia, mas pode não ter acesso ao mesmo assento: confira antes de anunciar.";
   holder.appendChild(note);
   const refreshSummary = () => {
     if (!holder.isConnected) return;
@@ -3700,7 +3700,7 @@ function appendMarkSent(block, request) {
       status.textContent =
         body.matchedRoutes > 0
           ? body.warning || (body.programsUpdated ? "Registrado no portal de alertas, com os valores dos programas atualizados no trecho." : "Registrado no portal de alertas.")
-          : "Registrado no histórico do portal. Esse trecho, com essa companhia e cabine, não está cadastrado lá, então não aparece em Reenvios nem teve os valores atualizados.";
+          : "Registrado no histórico do portal. Trecho, companhia e cabine sem cadastro no portal: fora de Reenvios e sem atualização de valores.";
     } catch (err) {
       button.disabled = false;
       status.textContent = err.message;
@@ -3715,7 +3715,7 @@ function markAlertsOutdated(card) {
     block.classList.add("alert-outdated");
     const warning = document.createElement("p");
     warning.className = "alert-outdated-warning";
-    warning.textContent = "Desatualizado: as datas mudaram depois deste alerta. Gere de novo.";
+    warning.textContent = "Desatualizado: datas alteradas após este alerta. Gere novamente.";
     block.prepend(warning);
     const markSent = block.querySelector(".mark-sent-button");
     if (markSent) markSent.disabled = true;
@@ -3951,7 +3951,7 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
       const outbound = keptSection(outboundSection);
       const inbound = keptSection(inboundSection);
       if (!hasDays(outbound) && !hasDays(inbound)) {
-        throw new Error(`Todas as datas da ${cabinClass} foram tiradas do alerta.`);
+        throw new Error(`Todas as datas da ${cabinClass} removidas do alerta.`);
       }
       // A pair whose date was taken out cannot lend its price: the card would
       // announce points for a day that is no longer in it.
@@ -3960,7 +3960,7 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
       );
       const perLeg = milesOf(keptPairs);
       if (perLeg.length === 0) {
-        throw new Error("As datas dos pares conferidos em pontos foram tiradas do alerta, então o card ficaria sem preço.");
+        throw new Error("Datas dos pares conferidos em pontos removidas do alerta. Card sem preço; alerta não gerado.");
       }
       const request = {
         source: "LATAM",
@@ -4124,14 +4124,14 @@ function trackRunning(program, origin, destination, roundTrip, search) {
 // earlier result instead of spending a query.
 async function repeatWarning(program, origin, destination, roundTrip, { canOpen = false } = {}) {
   const quota = program === "tap" ? "do AwardTool" : "do SeatSpy";
-  const spends = `Buscar de novo gasta outra consulta ${quota}.`;
+  const spends = `Buscar novamente consome outra consulta ${quota}.`;
   let history;
   try {
     history = await loadHistory();
   } catch (err) {
     return askUser({
-      title: "Não deu para conferir o histórico",
-      body: `${err.message} Se alguém já buscou esse trecho, essa busca gasta outra consulta ${quota}.`,
+      title: "Falha ao conferir o histórico",
+      body: `${err.message} Se o trecho já foi buscado, esta busca consome outra consulta ${quota}.`,
       confirmLabel: "Buscar mesmo assim",
     });
   }
@@ -4141,7 +4141,7 @@ async function repeatWarning(program, origin, destination, roundTrip, { canOpen 
   for (const [from, to] of searchRoutes(origin, destination, roundTrip)) {
     if (runningSearches.has(`${program}|${from}|${to}`)) {
       running = true;
-      routes.push({ origin: from, destination: to, lines: ["Você está buscando agora"] });
+      routes.push({ origin: from, destination: to, lines: ["Busca em andamento nesta tela"] });
       continue;
     }
     const previous = latestSearchOf(history, from, to, program);
@@ -4170,7 +4170,7 @@ async function repeatWarning(program, origin, destination, roundTrip, { canOpen 
     routes,
     body: running
       ? spends
-      : `A última busca tem menos de ${TOLERANCE_DAYS} dias. ${spends}${openable ? " Abrir o resultado anterior não gasta." : ""}`,
+      : `Última busca feita há menos de ${TOLERANCE_DAYS} dias. ${spends}${openable ? " Abrir o resultado anterior não consome cota." : ""}`,
     confirmLabel: "Buscar de novo",
     extraLabel: openable ? "Abrir resultado anterior" : "",
   });
@@ -4631,10 +4631,10 @@ function refreshSeatsAeroProgramsState() {
 
 function recipeNotice(recipe) {
   const parts = [`Preenchido pela receita "${recipe.name}" do portal, de ${calendarDate(recipe.updatedAt)}.`];
-  if (recipe.others > 0) parts.push(`O trecho tem mais ${plural(recipe.others, "receita", "receitas")}; usei a mais recente.`);
-  if (recipe.ceiling.kind === "unclear") parts.push(`O teto da receita ("${recipe.ceiling.text}") não parece um valor em milhas e ficou de fora: confira no portal.`);
+  if (recipe.others > 0) parts.push(`O trecho tem mais ${plural(recipe.others, "receita", "receitas")}; aplicada a mais recente.`);
+  if (recipe.ceiling.kind === "unclear") parts.push(`O teto da receita ("${recipe.ceiling.text}") não é um valor em milhas e foi ignorado. Confira no portal.`);
   if (recipe.unknownPrograms.length > 0) parts.push(`Programas da receita que o Seats Aero não atende: ${recipe.unknownPrograms.join(", ")}.`);
-  if (recipe.programs.length === 0) parts.push("Nenhum programa da receita é atendido; marquei os da companhia.");
+  if (recipe.programs.length === 0) parts.push("Nenhum programa da receita é atendido; marcados os programas da companhia.");
   return parts.join(" ");
 }
 
@@ -4736,7 +4736,7 @@ function seatsaeroArgs() {
   if (seatsaeroCarrierSelect.value) options.carrier = seatsaeroCarrierSelect.value;
   if (seatsaeroConnectionsCheckbox.checked) {
     if (!options.carrier) {
-      showNotice(seatsaeroNotice, "Para buscar com conexão, escolha a companhia que opera: sem ela o preço do dia pode ser de outra companhia.");
+      showNotice(seatsaeroNotice, "Busca com conexão exige a companhia operadora: sem ela, o preço do dia pode ser de outra companhia.");
       return null;
     }
     options.connections = true;
@@ -4814,7 +4814,7 @@ function validateSmilesDates() {
   let untilError = smilesDateError(smilesUntilInput);
   if (!fromError && !untilError && smilesFromInput.value.trim() && smilesUntilInput.value.trim()) {
     if (parseTypedDate(smilesUntilInput.value) < parseTypedDate(smilesFromInput.value)) {
-      untilError = "Vem antes da data inicial.";
+      untilError = "Data anterior à data inicial.";
     }
   }
   setDateError(smilesFromInput, fromError);
@@ -4889,7 +4889,7 @@ function smilesArgs() {
   };
   const guided = smilesGuidedCheckbox.checked;
   if (guided && Object.values(ceilings).every((ceiling) => ceiling == null)) {
-    showNotice(smilesNotice, "A busca guiada precisa de pelo menos um teto: é ele que escolhe os dias que o Seats Aero mostra.");
+    showNotice(smilesNotice, "Busca guiada exige pelo menos um teto: ele define os dias consultados a partir do Seats Aero.");
     smilesEconomyCeilingInput.focus();
     return null;
   }
@@ -4941,7 +4941,7 @@ function seatspyRoutesOf(airline) {
         return body.origins;
       })
       .catch((err) => {
-        console.error(`Mapa de rotas do SeatSpy (${airline}) indisponível; a busca confere a rota sozinha:`, err);
+        console.error(`Mapa de rotas do SeatSpy (${airline}) indisponível; rota conferida durante a busca:`, err);
         // Asked again next time instead of staying without hints until a reload.
         seatspyRoutes.delete(airline);
         return null;
@@ -5001,7 +5001,7 @@ async function updateSeatspyHints() {
   const from = Object.values(origins).filter((airport) => airportMatches(airport, origin));
   if (from.length === 0) {
     seatspyDestinationOptions.replaceChildren();
-    setSeatspyHint(seatspyOriginInput, `A ${airlineName} não tem voos saindo de ${origin} no SeatSpy.`);
+    setSeatspyHint(seatspyOriginInput, `SeatSpy: nenhum voo da ${airlineName} saindo de ${origin}.`);
     return;
   }
   const destinations = [...new Map(from.flatMap((airport) => airport.destinations).map((airport) => [airport.iata, airport])).values()];
@@ -5012,7 +5012,7 @@ async function updateSeatspyHints() {
   const more = destinations.length > SHOWN_DESTINATIONS ? ` e mais ${destinations.length - SHOWN_DESTINATIONS}` : "";
   setSeatspyHint(
     seatspyDestinationInput,
-    `A ${airlineName} não voa ${origin} → ${destination} no SeatSpy. De ${origin}, ela voa para: ${named.join(", ")}${more}.`,
+    `SeatSpy: ${airlineName} não opera ${origin} → ${destination}. Destinos a partir de ${origin}: ${named.join(", ")}${more}.`,
   );
 }
 
@@ -5179,8 +5179,8 @@ async function enqueueFromForm(button) {
       }),
     });
     const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.error || "Não deu para pôr na fila.");
-    const text = `Na fila: ${label}, roda ${queueWhenText(new Date(body.runAfter))}. Acompanhe na aba Fila.`;
+    if (!response.ok) throw new Error(body?.error || "Falha ao adicionar à fila.");
+    const text = `Adicionado à fila: ${label}, execução ${queueWhenText(new Date(body.runAfter))}. Andamento na aba Fila.`;
     showNotice(noticeEl, text);
     queuedNotices.set(body.id, { noticeEl, text });
   } catch (err) {
@@ -5237,7 +5237,7 @@ function createQueueItem(item) {
     try {
       const response = await apiFetch(`/api/queue/${encodeURIComponent(item.id)}/${path}`, { method: "POST" });
       const body = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(body?.error || "Não deu para mudar esse item.");
+      if (!response.ok) throw new Error(body?.error || "Falha ao alterar o item.");
       refreshQueue();
     } catch (err) {
       showNotice(queueNotice, err.message);
@@ -5277,7 +5277,7 @@ function followQueueNotices(items) {
     if (item?.status === "waiting") continue;
     const shown = !notice.noticeEl.hidden && notice.noticeEl.textContent === notice.text;
     if (item?.status === "running") {
-      notice.text = `Rodando da fila: ${item.label}. O card aparece aqui embaixo.`;
+      notice.text = `Executando da fila: ${item.label}. Resultado no card abaixo.`;
       if (shown) notice.noticeEl.textContent = notice.text;
       continue;
     }
@@ -5289,7 +5289,7 @@ function followQueueNotices(items) {
 async function loadQueue() {
   const response = await apiFetch("/api/queue");
   const body = await response.json().catch(() => null);
-  if (!response.ok || !Array.isArray(body)) throw new Error(body?.error || "Não deu para carregar a fila.");
+  if (!response.ok || !Array.isArray(body)) throw new Error(body?.error || "Falha ao carregar a fila.");
   const pending = body.filter((item) => item.status === "waiting" || item.status === "running").length;
   queueCount.textContent = pending;
   queueCount.hidden = pending === 0;
@@ -5391,10 +5391,10 @@ const RESEND_GROUPS = [
 ];
 const RESEND_STATUSES = [
   { kind: "ready", label: "Pronto", title: "Datas à frente em todas as pernas, e o Seats Aero buscou nos últimos 7 dias" },
-  { kind: "check", label: "Conferir", title: "Tem datas à frente, mas a busca é antiga, nunca rodou, ou uma das pernas já passou: busque de novo antes de enviar" },
+  { kind: "check", label: "Conferir", title: "Datas futuras, mas busca antiga, nunca executada ou com uma perna já vencida: busque novamente antes de enviar" },
   { kind: "expired", label: "Vencido", title: "Todas as datas cadastradas já passaram" },
   { kind: "no_dates", label: "Sem datas", title: "Nenhuma data cadastrada no portal" },
-  { kind: "unreadable", label: "Ilegível", title: "Uma linha de datas no portal tem erro de digitação: corrija lá" },
+  { kind: "unreadable", label: "Ilegível", title: "Linha de datas no portal com erro de digitação: corrija no portal" },
 ];
 const RESEND_STATUS_RANK = Object.fromEntries(RESEND_STATUSES.map((status, index) => [status.kind, index]));
 const RESEND_DATE_FIELDS = {
@@ -5444,7 +5444,7 @@ function mergedSmilesArgs(entries) {
 async function queueSmilesFromAlerts(entries) {
   const response = await apiFetch("/api/queue");
   const items = await response.json().catch(() => null);
-  if (!response.ok || !Array.isArray(items)) throw new Error(items?.error || "Não deu para ler a fila.");
+  if (!response.ok || !Array.isArray(items)) throw new Error(items?.error || "Falha ao ler a fila.");
   const busy = new Set();
   for (const item of items) {
     if (item.source !== "smiles" || (item.status !== "waiting" && item.status !== "running")) continue;
@@ -5477,7 +5477,7 @@ async function queueSmilesFromAlerts(entries) {
       }),
     });
     const body = await added.json().catch(() => null);
-    if (!added.ok) throw new Error(`${queued} entraram na fila; ${origin}-${destination} falhou: ${body?.error || `o servidor respondeu ${added.status}`}`);
+    if (!added.ok) throw new Error(`${queued} adicionada(s) à fila; ${origin}-${destination} com falha: ${body?.error || `HTTP ${added.status}`}`);
     for (const cabin of fresh) busy.add(`${origin}-${destination}-${cabin}`);
     queued++;
     when = new Date(body.runAfter);
@@ -5487,9 +5487,9 @@ async function queueSmilesFromAlerts(entries) {
 
 function queuedSmilesText({ queued, skipped, when }) {
   const parts = [];
-  if (queued > 0) parts.push(`${plural(queued, "busca guiada da Smiles entrou", "buscas guiadas da Smiles entraram")} na fila e ${queued === 1 ? "roda" : "rodam"} ${queueWhenText(when)}.`);
-  if (skipped > 0) parts.push(`${plural(skipped, "trecho já estava", "trechos já estavam")} na fila da Smiles e não ${skipped === 1 ? "foi repetido" : "foram repetidos"}.`);
-  return `${parts.join(" ")} Acompanhe na aba Fila.`;
+  if (queued > 0) parts.push(`${plural(queued, "busca guiada da Smiles adicionada", "buscas guiadas da Smiles adicionadas")} à fila; execução ${queueWhenText(when)}.`);
+  if (skipped > 0) parts.push(`${plural(skipped, "trecho ignorado", "trechos ignorados")}: já na fila da Smiles.`);
+  return `${parts.join(" ")} Andamento na aba Fila.`;
 }
 let resendData = null;
 let resendRequest = 0;
@@ -5523,7 +5523,7 @@ function resendDatesFacts(dates) {
     case "no_dates":
       return ["nenhuma data no portal"];
     case "unreadable":
-      return [{ text: `não consegui ler a ${RESEND_DATE_FIELDS[dates.field] || dates.field}: "${dates.line}"`, className: "resend-why" }];
+      return [{ text: `${RESEND_DATE_FIELDS[dates.field] || dates.field} ilegível: "${dates.line}"`, className: "resend-why" }];
   }
   throw new Error(`Situação de datas desconhecida: ${dates.kind}`);
 }
@@ -5611,7 +5611,7 @@ function createResendItem(entry) {
     button.type = "button";
     button.className = "action-button";
     setIconLabel(button, "repeat", `Smiles na fila · ${milesK(entry.smiles.miles)}`);
-    button.title = `Busca guiada pelo Seats Aero na Smiles, com teto de ${milesK(entry.smiles.miles)} na ${entry.cabin}: o valor da Smiles no último alerta. Roda no horário da aba Fila.`;
+    button.title = `Busca guiada pelo Seats Aero na Smiles, com teto de ${milesK(entry.smiles.miles)} na ${entry.cabin}: o valor da Smiles no último alerta. Executa no horário da aba Fila.`;
     button.setAttribute("aria-label", `Pôr na fila da Smiles ${entry.origin} para ${entry.destination}, ${entry.cabin}, até ${milesK(entry.smiles.miles)}`);
     button.addEventListener("click", async () => {
       button.disabled = true;
@@ -5662,7 +5662,7 @@ function createResendItem(entry) {
     const none = document.createElement("span");
     none.className = "resend-no-tab";
     none.textContent = "Sem aba no bot";
-    none.title = `O bot não tem busca para ${entry.airline}. Busque no portal ou no AwardTool.`;
+    none.title = `Sem busca no bot para ${entry.airline}. Use o portal ou o AwardTool.`;
     actions.appendChild(none);
   }
 
@@ -5772,8 +5772,8 @@ function drawResend() {
   resendQueueSmilesButton.disabled = smilesRoutes === 0;
   resendQueueSmilesButton.textContent = smilesRoutes > 0 ? `Pôr ${plural(smilesRoutes, "trecho", "trechos")} na fila da Smiles` : "Pôr na fila da Smiles";
   resendQueueHint.textContent =
-    `Busca guiada pelo Seats Aero, com o valor da Smiles do último alerta como teto; roda ${queueWhenText(queueRunAfter() ?? new Date())} (horário da aba Fila).` +
-    (withoutSmiles > 0 ? ` ${plural(withoutSmiles, "trecho mostrado fica", "trechos mostrados ficam")} de fora: sem valor da Smiles no último alerta ou cabine que a Smiles não vende.` : "");
+    `Busca guiada pelo Seats Aero, com o valor da Smiles do último alerta como teto; execução ${queueWhenText(queueRunAfter() ?? new Date())} (horário da aba Fila).` +
+    (withoutSmiles > 0 ? ` ${plural(withoutSmiles, "trecho exibido fora da fila", "trechos exibidos fora da fila")}: sem valor da Smiles no último alerta ou cabine não vendida pela Smiles.` : "");
 
   setFacts(resendSummary, [
     plural(stale.length, `trecho sem envio há mais de ${resendData.days} dias`, `trechos sem envio há mais de ${resendData.days} dias`),
@@ -5794,7 +5794,7 @@ function drawResend() {
     empty.textContent =
       staleMatching.length === 0
         ? `Nenhum trecho com envio registrado está há mais de ${resendData.days} dias sem sair, com esses filtros.`
-        : "Nenhum trecho nas situações marcadas. Ligue outra situação acima.";
+        : "Nenhum trecho nas situações marcadas. Ative outra situação acima.";
     resendList.appendChild(empty);
   }
   if (never.length > 0) {

@@ -111,7 +111,7 @@
         <div class="showcase-start">
           <button type="button" id="tap-showcase-button" class="action-button">Montar vitrine Brasil → Europa</button>
           <button type="button" class="action-button queue-button" data-queue-source="tap-showcase">Pôr a vitrine na fila</button>
-          <span class="hint">Todas as rotas da TAP do Brasil para a Europa com a faixa de milhas e as conexões acima, só com datas conferidas pelo AwardTool nos últimos 8 dias, para escolher o que mandar. Leva uns 5 minutos.</span>
+          <span class="hint">Todas as rotas da TAP do Brasil para a Europa com a faixa de milhas e as conexões acima, só com datas conferidas pelo AwardTool nos últimos 8 dias, para escolher o que enviar. Duração aproximada: 5 minutos.</span>
         </div>
       </form>
 
@@ -269,7 +269,7 @@
             </select>
           </div>
           <!-- AA shows no seats: the bot asks again with 2, 3… adults and keeps the most that still found the day. -->
-          <label class="checkbox" title="Busca de novo com 2, 3… passageiros para saber quantos assentos cada data tem. Leva alguns minutos a mais.">
+          <label class="checkbox" title="Repete a busca com 2, 3… passageiros para contar os assentos de cada data. Acrescenta alguns minutos.">
             <input type="checkbox" id="aa-count-seats" name="count-seats" />
             Contar assentos
           </label>
@@ -621,11 +621,11 @@
             <label for="smiles-ceiling-business">Teto Executiva (K)</label>
             <input id="smiles-ceiling-business" name="ceiling-business" type="number" min="1" step="0.1" placeholder="ex.: 250" autocomplete="off" />
           </div>
-          <label class="checkbox" title="Confere na Smiles só os dias em que o Seats Aero viu vaga dentro do teto: alguns minutos em vez de ~45 por trecho. Ele não enxerga todo roteiro, então um dia barato pode ficar de fora.">
+          <label class="checkbox" title="Confere na Smiles só os dias em que o Seats Aero viu vaga dentro do teto: alguns minutos em vez de ~45 por trecho. O Seats Aero não cobre todos os roteiros: um dia barato pode ficar de fora.">
             <input type="checkbox" id="smiles-guided" name="guided" />
             Guiada pelo Seats Aero
           </label>
-          <p class="hint smiles-ceiling-hint">Com teto, a busca só detalha os dias que custam até o <strong>maior</strong> teto preenchido, e fica bem mais rápida. O calendário da Smiles não diz a cabine, então um teto alto de Executiva faz quase todo dia entrar. Os tetos ficam guardados neste navegador. <strong>Guiada</strong>: confere só os dias em que o Seats Aero viu vaga dentro do teto, em minutos e quase sem risco de bloqueio, mas pode deixar passar um roteiro que ele não enxerga.</p>
+          <p class="hint smiles-ceiling-hint">Com teto, a busca só detalha os dias que custam até o <strong>maior</strong> teto preenchido e fica mais rápida. O calendário da Smiles não informa a cabine: um teto alto de Executiva inclui quase todos os dias. Os tetos ficam guardados neste navegador. <strong>Guiada</strong>: confere só os dias em que o Seats Aero viu vaga dentro do teto, em minutos e quase sem risco de bloqueio, mas pode omitir um roteiro que o Seats Aero não cobre.</p>
         </div>
       </form>
 
@@ -636,7 +636,7 @@
 
     <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue" tabindex="-1" hidden>
       <fieldset class="queue-schedule">
-        <legend>Quando rodam os próximos itens que você puser na fila</legend>
+        <legend>Horário dos próximos itens adicionados à fila</legend>
         <label class="checkbox">
           <input type="radio" name="queue-when" value="now" checked />
           Assim que possível
@@ -646,7 +646,7 @@
           A partir das
         </label>
         <input type="time" id="queue-time" value="02:00" aria-label="Horário em que os próximos itens começam" />
-        <p class="hint">Cada programa tem a sua fila e roda um item por vez, na ordem em que entrou. Programas diferentes rodam ao mesmo tempo. Se alguém estiver buscando pela aba do programa, a fila dele espera essa busca acabar.</p>
+        <p class="hint">Cada programa tem a sua fila e roda um item por vez, na ordem em que entrou. Programas diferentes rodam ao mesmo tempo. Uma busca em andamento na aba do programa pausa a fila dele até terminar.</p>
       </fieldset>
       <p id="queue-notice" class="notice" hidden></p>
       <p id="queue-empty" class="history-empty" hidden>A fila está vazia. Use "Adicionar à fila" nas abas AwardTool, SeatSpy, American, LATAM e Smiles.</p>
@@ -686,7 +686,7 @@
           </select>
         </div>
         <button type="submit">Atualizar</button>
-        <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. O que foi para o WhatsApp sem passar por um dos dois não conta. <strong>Buscar de novo</strong> abre a aba do programa com o trecho preenchido, para o alerta sair com as datas de hoje. <strong>Smiles na fila</strong> põe uma busca guiada que roda no horário da aba Fila, com o valor da Smiles do último alerta como teto. <strong>Pronto</strong> é trecho com datas à frente e busca do Seats Aero dos últimos 7 dias; <strong>Conferir</strong> tem datas à frente, mas busca antiga ou uma perna já vencida.</p>
+        <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. Envios ao WhatsApp feitos sem um dos dois não são contados. <strong>Buscar de novo</strong> abre a aba do programa com o trecho preenchido, para o alerta sair com as datas de hoje. <strong>Smiles na fila</strong> põe uma busca guiada que roda no horário da aba Fila, com o valor da Smiles do último alerta como teto. <strong>Pronto</strong> é trecho com datas à frente e busca do Seats Aero dos últimos 7 dias; <strong>Conferir</strong> tem datas à frente, mas busca antiga ou uma perna já vencida.</p>
       </form>
       <div id="resend-filters" class="resend-filters" hidden>
         <div id="resend-status" class="resend-status-bar" role="group" aria-label="Situação das datas"></div>
