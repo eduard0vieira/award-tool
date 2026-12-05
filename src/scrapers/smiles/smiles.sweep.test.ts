@@ -259,6 +259,20 @@ describe("Smiles partner flights", () => {
     assert.ok(result.days[0]!.flights.some((flight) => flight.detail.operatingCarriers?.some((carrier) => carrier.code === "G3")));
   });
 
+  test("says the calendar hides partner days when a sample has a partner under the ceiling and GOL above", async () => {
+    const page = {
+      evaluate: async (_fn: unknown, { url }: { url: string }) =>
+        new URL(url).searchParams.get("forceCongener") === "true" ? partnersDay : golDay,
+      goto: async () => ({ status: () => 403 }),
+      waitForTimeout: async () => {},
+      context: () => ({ clearCookies: async () => {} }),
+    } as unknown as Page;
+
+    const result = await searchSmilesYear(page, { origin: "PTE", destination: "PTF" }, { business: 200000 }, () => {}, () => {}, () => false, tenDays);
+
+    assert.ok(result.gaps.some((gap) => gap.includes("parceira a 81,2K dentro do teto e GOL acima dele")));
+  });
+
   test("a partner-only answer needs no second call", async () => {
     const { page, asked } = fakePage(() => partnerDay);
     await searchSmilesYear(page, { origin: "PTC", destination: "PTD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [tomorrowPlus(4)]);

@@ -789,6 +789,19 @@ async function waitUnlessStopped(ms: number, shouldStop: ShouldStop): Promise<nu
   return Date.now() - started;
 }
 
+// The calendar quotes GOL's own fare only: GRU-MCO on 2027-01-23 listed 187K
+// while Avianca sold it at 172.6K (measured 2026-12-05). A sample showing a
+// partner under the cap where GOL is not proves the calendar hides such days.
+function partnerOnlyUnder(day: SmilesDayResponse, cap: number): number | null {
+  let gol = Infinity;
+  let partner = Infinity;
+  for (const flight of day.flights) {
+    if (flight.dataSource === "G3") gol = Math.min(gol, flight.miles);
+    else partner = Math.min(partner, flight.miles);
+  }
+  return partner <= cap && gol > cap ? partner : null;
+}
+
 function highestCeiling(ceilings: SmilesCeilings): number | null {
   const values = [ceilings.economy, ceilings.premium, ceilings.business].filter(
     (value): value is number => typeof value === "number" && value > 0,
@@ -1022,6 +1035,17 @@ export async function searchSmilesYear(
       onLog(`Rota sem calendário. Consulta individual de ${toFetch.length} dia(s) restantes.`);
       await fetchDays(toFetch);
     } else {
+      for (const day of days) {
+        const partner = partnerOnlyUnder(day, ceiling ?? Infinity);
+        if (partner == null) continue;
+        const value = `${(partner / 1000).toLocaleString("pt-BR")}K`;
+        gaps.push(
+          ceiling != null
+            ? `em ${day.date}, parceira a ${value} dentro do teto e GOL acima dele; o calendário só traz preços da GOL, então dias assim fora das sondagens não foram consultados (use a busca guiada)`
+            : `em ${day.date}, só parceiras têm voo (${value}); o calendário só traz preços da GOL, então dias assim fora das sondagens não foram consultados`,
+        );
+        break;
+      }
       const candidates = Array.from(calendar.entries())
         .filter(([date]) => date >= start && date <= end && !fetched.has(date) && withinSaleWindow(date))
         .filter(([, miles]) => ceiling == null || miles <= ceiling)
