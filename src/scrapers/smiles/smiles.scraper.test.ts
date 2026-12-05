@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
 import {
+  detailEstimate,
   buildSmilesReport,
   smilesBookingLink,
   error452,
@@ -153,5 +154,12 @@ describe("Smiles search period", () => {
 
     assert.deepEqual(periodBounds({ from: "2026-12-06", until: "2026-12-10" }, lateEvening), { start: "2026-12-06", end: "2026-12-10" });
     assert.equal(periodBounds({}, lateEvening).end, "2027-10-30");
+  });
+});
+
+describe("Smiles detail estimate", () => {
+  test("counts one call per day, two when partners hide, at the measured pace", () => {
+    assert.equal(detailEstimate(280), "Estimativa sem bloqueio: 280 a 560 consultas, 37 a 75 min.");
+    assert.equal(detailEstimate(3), "Estimativa sem bloqueio: 3 a 6 consultas, cerca de 1 min.");
   });
 });

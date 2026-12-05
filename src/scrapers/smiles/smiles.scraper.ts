@@ -823,6 +823,16 @@ function partnerOnlyUnder(day: SmilesDayResponse, cap: number): number | null {
   return partner <= cap && gol > cap ? partner : null;
 }
 
+// ~8 s per call at the bot's pace (372 calls in 51 min on 2026-10-06), and a
+// day costs a second call when GOL's answer hides partners.
+const SECONDS_PER_CALL = 8;
+
+export function detailEstimate(days: number): string {
+  const minutes = (calls: number) => Math.max(1, Math.round((calls * SECONDS_PER_CALL) / 60));
+  const [least, most] = [minutes(days), minutes(days * 2)];
+  return `Estimativa sem bloqueio: ${days} a ${days * 2} consultas, ${least === most ? `cerca de ${least}` : `${least} a ${most}`} min.`;
+}
+
 function highestCeiling(ceilings: SmilesCeilings): number | null {
   const values = [ceilings.economy, ceilings.premium, ceilings.business].filter(
     (value): value is number => typeof value === "number" && value > 0,
@@ -981,7 +991,7 @@ export async function searchSmilesYear(
 
   if (guideDates) {
     const dates = guideDates.filter((date) => date >= start && date <= end);
-    onLog(`Busca guiada ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ${dates.length} dia(s) entre ${start} e ${end}.`);
+    onLog(`Busca guiada ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ${dates.length} dia(s) entre ${start} e ${end}. ${detailEstimate(dates.length)}`);
     try {
       await fetchDays(dates, 0);
     } catch (err) {
@@ -1053,7 +1063,7 @@ export async function searchSmilesYear(
             `${cut} dia(s) do período não verificados (limite de ${MAX_DETAILED_DAYS} por busca)`,
         );
       }
-      onLog(`Rota sem calendário. Consulta individual de ${toFetch.length} dia(s) restantes.`);
+      onLog(`Rota sem calendário. Consulta individual de ${toFetch.length} dia(s) restantes. ${detailEstimate(toFetch.length)}`);
       await fetchDays(toFetch);
     } else {
       for (const day of days) {
@@ -1076,12 +1086,12 @@ export async function searchSmilesYear(
       const cut = candidates.length - chosen.length;
       if (cut > 0) {
         // The limit exists, but never silently.
-        onLog(`${candidates.length} dia(s) dentro do teto. Detalhamento dos ${chosen.length} mais baratos.`);
+        onLog(`${candidates.length} dia(s) dentro do teto. Detalhamento dos ${chosen.length} mais baratos. ${detailEstimate(chosen.length)}`);
         gaps.push(
           `${cut} dia(s) dentro do teto não detalhados (limite de ${MAX_DETAILED_DAYS} por busca, priorizados os mais baratos)`,
         );
       } else if (chosen.length > 0) {
-        onLog(`${chosen.length} dia(s) dentro do teto. Consulta de cabine e assentos.`);
+        onLog(`${chosen.length} dia(s) dentro do teto. Consulta de cabine e assentos. ${detailEstimate(chosen.length)}`);
       }
       await fetchDays(chosen.map(([date]) => date));
     }
