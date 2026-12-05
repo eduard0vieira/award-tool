@@ -1027,6 +1027,10 @@ input[type="number"] {
   color: var(--ok);
 }
 
+.status-partial {
+  color: var(--warning-ink);
+}
+
 .status-error {
   color: var(--error);
 }

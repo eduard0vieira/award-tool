@@ -943,12 +943,13 @@ function createJobCard(queueEl, { program, detail, origin, destination, roundTri
     card.statusEl.textContent = text;
     card.statusEl.className = `job-status ${className}`;
     // A shared job is someone else's search too: stopping it would stop theirs.
-    card.stopButton.hidden = card.sharedJob || className === "status-done" || className === "status-error";
+    const finished = className === "status-done" || className === "status-partial" || className === "status-error";
+    card.stopButton.hidden = card.sharedJob || finished;
     // A search ending in error never reaches updateCardActions: without this the
     // card is a dead block with no Remove or Minimize until a reload.
     if (className === "status-error") card.actionsEl.hidden = false;
     // Cards restored on page load would read out a burst of "Pronto".
-    if (!card.restored && (className === "status-done" || className === "status-error")) {
+    if (!card.restored && finished) {
       announce(`${card.spokenTitle}: ${text}`);
     }
   };
@@ -1638,6 +1639,12 @@ const RECONNECT_MS = 3000;
 const SEARCH_NOT_STARTED_MESSAGE =
   "O servidor não respondeu e a busca não começou. Se ele estiver atualizando, tente de novo em alguns segundos.";
 
+// An incomplete result says so on its badge too, not only in the notice below it.
+function markFinished(card, partialNotices) {
+  const partial = partialNotices.some(Boolean);
+  card.setStatus(partial ? "Parcial" : "Pronto", partial ? "status-partial" : "status-done");
+}
+
 function runOnServer(card, body, progressLabel, session) {
   return new Promise(async (resolve, reject) => {
     card.progressLabelEl.textContent = progressLabel;
@@ -2307,7 +2314,7 @@ async function startTapShowcase(options, session) {
     const showcase = await runOnServer(card, { source: "tap-showcase", ...body }, "Montando a vitrine…", session);
     setTapFacts(card, [showcase]);
     renderShowcase(card.resultEl, showcase.result.routes, options);
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, [showcase.partialNotice]);
     card.resultEl.hidden = card.minimized;
     showPartialNotices(card, showcase.partialNotice ? [showcase.partialNotice] : []);
     updateCardActions(card);
@@ -2492,7 +2499,7 @@ async function runTapSearch(session, source, legBodies, origin, destination, rou
       ]);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
     card.hasSubtabs = true;
     card.subtabsEl.hidden = card.minimized;
@@ -2607,6 +2614,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
   session = session || newSession("smiles", [origin, destination, ceilings, roundTrip, period, guided]);
   const card = createJobCard(smilesQueue, { program: "Smiles", detail: guided ? "guiada pelo Seats Aero" : undefined, origin, destination, roundTrip });
   const partialNotices = [];
+  const notices = [];
   const legBodies = LEG_BODIES_BY_SOURCE.smiles([origin, destination, ceilings, roundTrip, period, guided]);
 
   try {
@@ -2618,7 +2626,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
     );
     const outboundLegs = outbound.result;
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
-    for (const notice of outbound.notices || []) partialNotices.push(roundTrip ? `Ida: ${notice}` : notice);
+    for (const notice of outbound.notices || []) notices.push(roundTrip ? `Ida: ${notice}` : notice);
     renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, outboundLegs[0].sections);
     recordLegForCopy(card, outboundLegs[0].sections);
 
@@ -2636,14 +2644,14 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
       returnSpreadsheetUrl = inbound.spreadsheetUrl;
       returnSearchId = inbound.searchId;
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
-      for (const notice of inbound.notices || []) partialNotices.push(`Volta: ${notice}`);
+      for (const notice of inbound.notices || []) notices.push(`Volta: ${notice}`);
       renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, returnLegs[0].sections);
       recordLegForCopy(card, returnLegs[0].sections);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
-    showPartialNotices(card, partialNotices);
+    showPartialNotices(card, [...partialNotices, ...notices]);
     updateCardActions(card);
     showSpreadsheetLink(card, outbound.spreadsheetUrl, roundTrip ? "ida" : "busca");
     showSpreadsheetLink(card, returnSpreadsheetUrl, "volta");
@@ -3821,7 +3829,7 @@ async function startAaSearch(origin, destination, cabin, maxStops, ceiling, roun
       recordLegForCopy(card, [returnSection]);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
     showPartialNotices(card, partialNotices);
     updateCardActions(card);
@@ -4009,7 +4017,7 @@ function showTestedPairs(card, tested, cabinLabel, origin, destination) {
     recordLegForCopy(card, leg.sections);
   }
   showMilesConfirmation(card, tested.confirmation);
-  card.setStatus("Pronto", "status-done");
+  markFinished(card, [tested.partialNotice]);
   card.resultEl.hidden = card.minimized;
   showPartialNotices(card, [tested.partialNotice, ...(tested.notices || [])].filter(Boolean));
   updateCardActions(card);
@@ -4041,7 +4049,7 @@ async function startGoogleLatamSearch(origin, destination, cabin, stayDays, band
       renderLegSections(card.resultEl, leg.label, leg.sections);
       recordLegForCopy(card, leg.sections);
     }
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, [tested.partialNotice]);
     card.resultEl.hidden = card.minimized;
     showPartialNotices(card, [tested.partialNotice, ...(tested.notices || [])].filter(Boolean));
     updateCardActions(card);
@@ -4072,7 +4080,7 @@ async function startLatamSearch(origin, destination, ceilings, confirmMiles, ses
     if (confirmation) showMilesConfirmation(card, confirmation);
     showLatamAlertButton(card, origin, destination, legs, confirmation);
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, [partialNotice]);
     card.resultEl.hidden = card.minimized;
     if (partialNotice) showPartialNotices(card, [partialNotice]);
     updateCardActions(card);
@@ -4452,7 +4460,7 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
       recordLegForCopy(card, [inbound.result]);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
     showPartialNotices(card, partialNotices);
     updateCardActions(card);
@@ -4536,7 +4544,7 @@ async function startQatarSearch(origin, destination, ceiling, roundTrip, session
       sections.push(leg.result);
     }
 
-    card.setStatus("Pronto", "status-done");
+    markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
     showPartialNotices(card, partialNotices);
     updateCardActions(card);
