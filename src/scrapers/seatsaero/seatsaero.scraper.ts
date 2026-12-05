@@ -143,17 +143,22 @@ export async function failureMessage(response: Response): Promise<SeatsAeroError
   return new SeatsAeroError(`O Seats Aero respondeu HTTP ${response.status}: ${detail}.`, response.status);
 }
 
-export async function searchSeatsAero(
+export type SeatsAeroRows = { rows: Row[]; calls: number; quotaRemaining: number | null };
+
+// Every row of the query, page by page. Without `cabin` the API returns days of
+// any cabin, including those only the raw fields mark available, which the
+// cabin filter leaves out (GRU-MCO Smiles business: 19 rows with it, 320 without).
+export async function fetchSeatsAeroRows(
   session: SeatsAeroSession,
   apiKey: string,
-  query: SeatsAeroQuery,
+  query: Omit<SeatsAeroQuery, "cabin"> & { cabin?: SeatsAeroCabin },
   onLog: OnLog,
-): Promise<SeatsAeroSearch> {
+): Promise<SeatsAeroRows> {
   const unknown = query.programs.filter((program) => !SEATS_AERO_PROGRAM_IDS.includes(program));
   if (unknown.length > 0) throw new SeatsAeroError(`Programas que o Seats Aero não atende: ${unknown.join(", ")}.`);
   if (query.programs.length === 0) throw new SeatsAeroError("Escolha pelo menos um programa para buscar no Seats Aero.");
 
-  const days: SeatsAeroDay[] = [];
+  const rows: Row[] = [];
   let calls = 0;
   let quotaRemaining: number | null = null;
   let cursor: number | null = null;
@@ -166,7 +171,7 @@ export async function searchSeatsAero(
     const url = new URL(BASE_URL);
     url.searchParams.set("origin_airport", query.origin);
     url.searchParams.set("destination_airport", query.destination);
-    url.searchParams.set("cabin", query.cabin);
+    if (query.cabin) url.searchParams.set("cabin", query.cabin);
     url.searchParams.set("sources", query.programs.join(","));
     if (!query.connections) url.searchParams.set("only_direct_flights", "true");
     url.searchParams.set("start_date", query.startDate);
@@ -192,10 +197,7 @@ export async function searchSeatsAero(
     const hasMore = typed<boolean>(body, "hasMore", context, "boolean");
     const pageCursor = typed<number>(body, "cursor", context, "number");
 
-    for (const row of data) {
-      const day = readSeatsAeroRow(row as Row, query.cabin, query.connections);
-      if (day) days.push(day);
-    }
+    rows.push(...(data as Row[]));
     onLog(`Seats Aero ${query.origin} → ${query.destination}: página ${page}, ${data.length} linhas${quotaRemaining !== null ? `, cota restante ${quotaRemaining}` : ""}.`);
     if (!hasMore) break;
     if (data.length === 0) throw new SeatsAeroError(`${context}: disse que havia mais páginas e veio vazia.`);
@@ -203,5 +205,20 @@ export async function searchSeatsAero(
     skip += data.length;
   }
 
+  return { rows, calls, quotaRemaining };
+}
+
+export async function searchSeatsAero(
+  session: SeatsAeroSession,
+  apiKey: string,
+  query: SeatsAeroQuery,
+  onLog: OnLog,
+): Promise<SeatsAeroSearch> {
+  const { rows, calls, quotaRemaining } = await fetchSeatsAeroRows(session, apiKey, query, onLog);
+  const days: SeatsAeroDay[] = [];
+  for (const row of rows) {
+    const day = readSeatsAeroRow(row, query.cabin, query.connections);
+    if (day) days.push(day);
+  }
   return { days, calls, quotaRemaining };
 }
