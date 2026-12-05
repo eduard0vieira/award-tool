@@ -430,9 +430,13 @@ call in flight.
   tab but is in the airline map; it fills the tab, it does not search.
 - **Portal recipes** (`prompts` table: route, programs, ceilings) are read
   live with the resend list. A route with a recipe gets "Receita no Seats
-  Aero", even when it has a tab of its own, and the tab is filled with the
-  newest recipe's programs and `maxMiles`, saying which recipe it used. This
-  is narrower than the portal's own search, below.
+  Aero", even when it has a tab of its own. Since 2026-12-05 the tab is filled
+  the way the portal's search joins them: every recipe of the route, the union
+  of their programs, each program with its highest ceiling per direction
+  (`maxMilesIda`/`maxMilesVolta`, falling back to `maxMiles`). The tab takes one
+  ceiling, so it gets the highest, or none when a program has none, and the
+  notice lists each program's own ceiling when they differ. Connecting-flight
+  routes (`conexao_via`) are still searched direct, below.
 
 What bit with the recipes:
 
@@ -440,7 +444,7 @@ What bit with the recipes:
   `vcc-alertas-portal` sits on another branch weeks behind; it said the Seats
   Aero search was direct only and ignored `maxMilesIda`/`maxMilesVolta`. The
   deployed function (`supabase/functions/seats-aero-search`, read on
-  2026-12-01) does more, and the bot's recipe button does not match it yet:
+  2026-12-01) does more; the bot now matches the first two points:
   - it searches with **every** recipe of the route, the union of their
     programs, not only the newest;
   - each program gets a **ceiling per direction**: `max_miles_ida` /
