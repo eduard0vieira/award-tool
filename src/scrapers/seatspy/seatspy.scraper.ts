@@ -114,7 +114,7 @@ async function selectAirline(page: Page, airline: SeatspyAirline) {
 async function airportOptions(page: Page, fieldId: "outbound" | "inbound"): Promise<AirportOption[]> {
   return page.evaluate((id) => {
     const select = document.querySelector(`#${id}`) as TomSelectElement | null;
-    if (!select?.tomselect) throw new Error(`O campo #${id} do formulário do SeatSpy não carregou.`);
+    if (!select?.tomselect) throw new Error(`SeatSpy: campo #${id} do formulário não carregou.`);
     return Object.entries(select.tomselect.options).map(([key, option]) => ({
       key,
       iata: option.iata,
@@ -135,9 +135,9 @@ export function routeNotFoundMessage(airlineName: string, origin: string, destin
   const shown = known.slice(0, 12).join(", ");
   const more = known.length > 12 ? ` e mais ${known.length - 12}` : "";
   return (
-    `A ${airlineName} não voa ${origin} → ${destination} no SeatSpy. ` +
-    (known.length > 0 ? `De ${origin}, ela voa para: ${shown}${more}. ` : "") +
-    "A busca não foi feita e nenhum crédito foi gasto."
+    `SeatSpy: ${airlineName} sem rota ${origin} → ${destination}. ` +
+    (known.length > 0 ? `Destinos a partir de ${origin}: ${shown}${more}. ` : "") +
+    "Busca não realizada; nenhum crédito gasto."
   );
 }
 
@@ -149,7 +149,7 @@ type RawRouteOption = { iata?: unknown; iatas?: unknown; title?: unknown; destin
 
 function routeAirport(raw: RawRouteOption, context: string): RouteAirport {
   for (const field of ["iata", "iatas", "title"] as const) {
-    if (typeof raw[field] !== "string") throw new Error(`Opção de aeroporto do SeatSpy sem o campo "${field}" (${context}).`);
+    if (typeof raw[field] !== "string") throw new Error(`SeatSpy: campo "${field}" ausente na opção de aeroporto (${context}).`);
   }
   return { iata: raw.iata as string, iatas: raw.iatas as string, title: raw.title as string };
 }
@@ -161,7 +161,7 @@ export function routeMapFrom(options: [string, RawRouteOption][]): SeatspyRouteM
   for (const [key, option] of options) {
     const origin = routeAirport(option, `origem ${key}`);
     if (typeof option.destinations !== "object" || option.destinations === null) {
-      throw new Error(`Origem ${origin.iata} do SeatSpy sem o campo "destinations".`);
+      throw new Error(`SeatSpy: campo "destinations" ausente na origem ${origin.iata}.`);
     }
     const destinations = Object.values(option.destinations as Record<string, RawRouteOption>);
     map[origin.iata] = { ...origin, destinations: destinations.map((raw) => routeAirport(raw, `destino de ${origin.iata}`)) };
@@ -172,7 +172,7 @@ export function routeMapFrom(options: [string, RawRouteOption][]): SeatspyRouteM
 async function rawOriginOptions(page: Page): Promise<[string, RawRouteOption][]> {
   return page.evaluate(() => {
     const select = document.querySelector("#outbound") as (HTMLSelectElement & { tomselect?: { options: Record<string, Record<string, unknown>> } }) | null;
-    if (!select?.tomselect) throw new Error("O campo #outbound do formulário do SeatSpy não carregou.");
+    if (!select?.tomselect) throw new Error("SeatSpy: campo #outbound do formulário não carregou.");
     const airport = (option: Record<string, unknown>) => ({ iata: option.iata, iatas: option.iatas, title: option.title });
     return Object.entries(select.tomselect.options).map(([key, option]) => [
       key,
@@ -246,7 +246,7 @@ function warnAboutFirstClassFields(flight: RawFlight | undefined, onLog: OnLog) 
   const hasFirstClass = ["first", "firstMiles", "firstClass", "firstClassMiles"].some((field) => field in flight);
   if (!hasFirstClass) {
     onLog(
-      "Atenção: a resposta do SeatSpy não trouxe campo de primeira classe conhecido. " +
+      "SeatSpy: nenhum campo de primeira classe conhecido na resposta. " +
         `Campos recebidos: ${Object.keys(flight).join(", ")}`,
     );
   }
@@ -307,7 +307,7 @@ export async function searchSeatspy(
   const origin = params.origin.toUpperCase();
   const destination = params.destination.toUpperCase();
 
-  onLog(`Abrindo formulário de busca (${AIRLINE_NAMES[params.airline]})...`);
+  onLog(`SeatSpy: abrindo formulário de busca (${AIRLINE_NAMES[params.airline]}).`);
   // Same reason as the login: wait for the HTML only; the rest of the flow
   // already waits for Tom Select to load.
   await page.goto("https://www.seatspy.com/", { waitUntil: "domcontentloaded" });
@@ -363,7 +363,7 @@ export async function searchSeatspy(
 
     warnAboutFirstClassFields(firstFlight, onLog);
     byDirection.set(direction, extractDays(dates));
-    onLog(`Recebido ano completo da ${DIRECTION_LABEL[direction]} (${dates.length} dias).`);
+    onLog(`SeatSpy: ano completo da ${DIRECTION_LABEL[direction]} recebido (${dates.length} dias).`);
   };
   page.on("response", onResponse);
 
@@ -376,12 +376,12 @@ export async function searchSeatspy(
       try {
         onRouteMap(routeMapFrom(await rawOriginOptions(page)));
       } catch (err) {
-        onLog(`Não deu para ler o mapa de rotas da ${airlineName}: ${err instanceof Error ? err.message : String(err)}`);
+        onLog(`SeatSpy: falha ao ler o mapa de rotas da ${airlineName}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     const originOption = findAirport(await airportOptions(page, "outbound"), origin);
     if (!originOption) {
-      throw new Error(`A ${airlineName} não tem voos saindo de ${origin} no SeatSpy. A busca não foi feita e nenhum crédito foi gasto.`);
+      throw new Error(`SeatSpy: ${airlineName} sem voos a partir de ${origin}. Busca não realizada; nenhum crédito gasto.`);
     }
     await selectAirport(page, "outbound", originOption.key);
     const destinations = await airportOptions(page, "inbound");
@@ -395,7 +395,7 @@ export async function searchSeatspy(
     }, params.roundTrip);
     onProgress(0.15);
 
-    onLog(`Buscando ${origin} → ${destination}${params.roundTrip ? " (ida e volta)" : ""}...`);
+    onLog(`SeatSpy: buscando ${origin} → ${destination}${params.roundTrip ? " (ida e volta)" : ""}.`);
     await page.evaluate(() => {
       document.querySelector<HTMLButtonElement>("#search-submit")?.click();
     });
@@ -417,20 +417,20 @@ export async function searchSeatspy(
 
     if (emptyDirections.has("outbound")) {
       throw new Error(
-        `Nenhuma disponibilidade encontrada para ${origin} → ${destination}. É possível que a ${airlineName} não opere esse trecho.`,
+        `Nenhuma disponibilidade encontrada para ${origin} → ${destination}. A ${airlineName} pode não operar o trecho.`,
       );
     }
     if (!byDirection.has("outbound")) {
-      throw new Error("A busca no SeatSpy não retornou dados (tempo esgotado). Tente de novo.");
+      throw new Error("SeatSpy: sem resposta dentro do tempo limite. Tente novamente.");
     }
     if (params.roundTrip) {
       if (emptyDirections.has("inbound")) {
         throw new Error(
-          `Nenhuma disponibilidade encontrada para a volta (${destination} → ${origin}). É possível que a ${airlineName} não opere esse trecho nessa direção.`,
+          `Nenhuma disponibilidade encontrada para a volta (${destination} → ${origin}). A ${airlineName} pode não operar o trecho nessa direção.`,
         );
       }
       if (!byDirection.has("inbound")) {
-        throw new Error("A busca retornou só a ida; a volta não chegou a tempo. Tente de novo.");
+        throw new Error("SeatSpy: volta sem resposta dentro do tempo limite (apenas a ida recebida). Tente novamente.");
       }
     }
 

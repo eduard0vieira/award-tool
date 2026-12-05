@@ -20,8 +20,8 @@ describe("SeatSpy route check", () => {
     assert.equal(findAirport(options.AF_GRU_destinations, "MAD"), null);
     assert.equal(
       routeNotFoundMessage("Air France", "GRU", "MAD", options.AF_GRU_destinations),
-      "A Air France não voa GRU → MAD no SeatSpy. De GRU, ela voa para: CDG (Charles De Gaulle). " +
-        "A busca não foi feita e nenhum crédito foi gasto.",
+      "SeatSpy: Air France sem rota GRU → MAD. Destinos a partir de GRU: CDG (Charles De Gaulle). " +
+        "Busca não realizada; nenhum crédito gasto.",
     );
   });
 });
@@ -39,7 +39,7 @@ describe("SeatSpy route map", () => {
   test("names the field when an origin comes without its destinations", () => {
     const [key, option] = raw[0];
     const { destinations: _destinations, ...withoutDestinations } = option;
-    assert.throws(() => routeMapFrom([[key, withoutDestinations]]), /sem o campo "destinations"/);
+    assert.throws(() => routeMapFrom([[key, withoutDestinations]]), /campo "destinations" ausente/);
   });
 });
 

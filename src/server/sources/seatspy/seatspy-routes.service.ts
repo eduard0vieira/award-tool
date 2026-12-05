@@ -18,7 +18,7 @@ export class SeatspyRoutes {
   get(airline: SeatspyAirline): CachedRoutes {
     const cached = this.cache[airline];
     if (!cached) {
-      throw new NotFoundException(`Ainda não há mapa de rotas da ${AIRLINE_NAMES[airline]} no SeatSpy; ele vem com a primeira busca dela.`);
+      throw new NotFoundException(`SeatSpy: mapa de rotas da ${AIRLINE_NAMES[airline]} indisponível até a primeira busca da companhia.`);
     }
     return cached;
   }
@@ -30,7 +30,7 @@ export class SeatspyRoutes {
       fs.mkdirSync(path.dirname(SEATSPY_ROUTES_FILE), { recursive: true });
       fs.writeFileSync(SEATSPY_ROUTES_FILE, JSON.stringify(this.cache));
     } catch (err) {
-      console.error(`Não deu para salvar o mapa de rotas do SeatSpy em ${SEATSPY_ROUTES_FILE}:`, err);
+      console.error(`SeatSpy: falha ao salvar o mapa de rotas em ${SEATSPY_ROUTES_FILE}:`, err);
     }
     return routes;
   }
@@ -41,7 +41,7 @@ function loadCache(): Partial<Record<SeatspyAirline, CachedRoutes>> {
   try {
     return JSON.parse(fs.readFileSync(SEATSPY_ROUTES_FILE, "utf8")) as Partial<Record<SeatspyAirline, CachedRoutes>>;
   } catch (err) {
-    console.error(`O mapa de rotas do SeatSpy em ${SEATSPY_ROUTES_FILE} está ilegível; ele será lido de novo:`, err);
+    console.error(`SeatSpy: mapa de rotas ilegível em ${SEATSPY_ROUTES_FILE}; nova leitura na próxima busca:`, err);
     return {};
   }
 }
