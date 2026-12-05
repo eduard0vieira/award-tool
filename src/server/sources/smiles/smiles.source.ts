@@ -107,7 +107,13 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
       // names that airline instead of assuming GOL.
       const searched = searchedSmilesCabins(ceilings, request.guided ?? false);
       const stored = storedSmilesDays(days).map((day) => ({ ...day, flights: day.flights.filter((flight) => searched.includes(flight.cabin)) }));
-      const legs: Leg[] = [{ label: `${origin} → ${destination}`, sections: buildSmilesReport(stored, ceilings, { origin, destination }, searched) }];
+      const sections = buildSmilesReport(stored, ceilings, { origin, destination }, searched);
+      // Smiles was never asked, so an empty cabin here is not "no availability".
+      if (guide?.dates.length === 0) {
+        const reason = "Smiles não consultada: nenhum dia com vaga dentro do teto no Seats Aero.";
+        for (const section of sections) if (!section.emptyReason) Object.assign(section, { text: reason, emptyReason: reason });
+      }
+      const legs: Leg[] = [{ label: `${origin} → ${destination}`, sections }];
 
       // The gaps come already worded by the scraper, which knows what it left uncovered.
       const notices = [...gaps];
