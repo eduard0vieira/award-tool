@@ -196,7 +196,7 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
           `a Iberia não dá preço por cabine no calendário. O filtro de ` +
           `${filters.cabins.join("/")} agiu só sobre a planilha de voos.`
         : undefined;
-      const finalNotice = [cabinNotice, partialNotice, ...spreadsheetNotices].filter(Boolean).join(" ") || undefined;
+      const notices = [cabinNotice, ...spreadsheetNotices].filter((notice): notice is string => Boolean(notice));
 
       recordSearch(jobId, {
         source: "IBERIA",
@@ -207,7 +207,8 @@ export class IberiaSource implements SearchSource<IberiaSearchDto> {
       });
       this.jobs.complete(jobId, {
         section,
-        partialNotice: finalNotice,
+        partialNotice,
+        notices,
         spreadsheetUrl,
         localFile,
       });

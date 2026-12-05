@@ -4432,6 +4432,7 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
   session = session || newSession("iberia", [origin, destination, ceilingAvios, roundTrip, detailDays, maxStops, cabin]);
   const card = createJobCard(iberiaQueue, { program: "Iberia", detail: "Avios", origin, destination, roundTrip });
   const partialNotices = [];
+  const notices = [];
   const baseBody = { source: "iberia", ceiling: ceilingAvios, detailDays, maxStops, cabins: cabin ? [cabin] : [] };
 
   try {
@@ -4442,6 +4443,7 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
       session,
     );
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
+    notices.push(...(outbound.notices || []).map((notice) => (roundTrip ? `Ida: ${notice}` : notice)));
     renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, [
       { ...outbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" },
     ]);
@@ -4456,13 +4458,14 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
         session,
       );
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
+      notices.push(...(inbound.notices || []).map((notice) => `Volta: ${notice}`));
       renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, [{ ...inbound.result, label: "Menor preço do dia, qualquer cabine", colorClass: "" }]);
       recordLegForCopy(card, [inbound.result]);
     }
 
     markFinished(card, partialNotices);
     card.resultEl.hidden = card.minimized;
-    showPartialNotices(card, partialNotices);
+    showPartialNotices(card, [...partialNotices, ...notices]);
     updateCardActions(card);
     // Without this the per-flight sheet was created and the card said nothing:
     // the file existed and so did the Google tab, but it looked like nothing was made.
