@@ -2383,6 +2383,18 @@ input[type="number"] {
   gap: var(--e3);
 }
 
+.resend-queue-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+}
+
+.resend-queue-bar .hint {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
 .resend-status-bar {
   display: flex;
   flex-wrap: wrap;

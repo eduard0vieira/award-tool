@@ -5088,6 +5088,13 @@ function queueLabel(source, args) {
     const detail = [SEATSAERO_CABIN_LABELS[options.cabin] || options.cabin, options.carrier].filter(Boolean).join(", ");
     return `Seats Aero ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}, ${detail}`;
   }
+  if (source === "smiles" && args[5]) {
+    const [origin, destination, ceilings, roundTrip] = args;
+    const limits = Object.entries(ceilings)
+      .filter(([, miles]) => miles != null)
+      .map(([cabin, miles]) => `${SMILES_CABIN_LABELS[cabin]} até ${milesK(miles)}`);
+    return `Smiles ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}, guiada, ${limits.join(", ")}`;
+  }
   if (source === "seatspy") {
     const [program, origin, destination, roundTrip] = args;
     return `${PROGRAM_LABELS[program] || program} (SeatSpy) ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}`;
@@ -5344,6 +5351,8 @@ const resendAirlineSelect = document.getElementById("resend-airline");
 const resendProgramSelect = document.getElementById("resend-program");
 const resendSearchInput = document.getElementById("resend-search");
 const resendSortSelect = document.getElementById("resend-sort");
+const resendQueueSmilesButton = document.getElementById("resend-queue-smiles");
+const resendQueueHint = document.getElementById("resend-queue-hint");
 
 // The portal names the operating airline; the bot searches by program. Only the
 // airlines a tab here can search get the button.
@@ -5384,6 +5393,65 @@ const RESEND_DATE_FIELDS = {
   datas_volta_text_parceira: "volta parceira",
 };
 const resendShownStatuses = new Set(["ready", "check"]);
+const SMILES_CABIN_BY_PORTAL = { "Econômica": "economy", "Premium Economy": "premium", Executiva: "business" };
+const SMILES_CABIN_LABELS = { economy: "Econômica", premium: "Conforto", business: "Executiva" };
+let resendSmilesEntries = [];
+
+const milesK = (miles) => `${(miles / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}K`;
+
+// A guided Smiles search with the Smiles value of the route's last alert as the
+// ceiling: what the team already found worth sending.
+function smilesQueueArgs(entry) {
+  const cabin = SMILES_CABIN_BY_PORTAL[entry.cabin];
+  if (!cabin || entry.smiles?.kind !== "miles") return null;
+  const ceilings = { economy: null, premium: null, business: null, [cabin]: entry.smiles.miles };
+  return [entry.origin, entry.destination, ceilings, entry.roundTrip, {}, true];
+}
+
+async function queueSmilesFromAlerts(entries) {
+  const response = await apiFetch("/api/queue");
+  const items = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(items)) throw new Error(items?.error || "Não deu para ler a fila.");
+  const busy = new Set(
+    items.filter((item) => item.source === "smiles" && (item.status === "waiting" || item.status === "running")).map((item) => `${item.args[0]}-${item.args[1]}`),
+  );
+  const runAfter = queueRunAfter();
+  let queued = 0;
+  let skipped = 0;
+  let when = null;
+  for (const entry of entries) {
+    const args = smilesQueueArgs(entry);
+    const key = `${entry.origin}-${entry.destination}`;
+    if (busy.has(key)) {
+      skipped++;
+      continue;
+    }
+    const added = await apiFetch("/api/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source: "smiles",
+        args,
+        legs: LEG_BODIES_BY_SOURCE.smiles(args),
+        label: queueLabel("smiles", args),
+        ...(runAfter && { runAfter: runAfter.toISOString() }),
+      }),
+    });
+    const body = await added.json().catch(() => null);
+    if (!added.ok) throw new Error(`${queued} entraram na fila; ${key} falhou: ${body?.error || `o servidor respondeu ${added.status}`}`);
+    busy.add(key);
+    queued++;
+    when = new Date(body.runAfter);
+  }
+  return { queued, skipped, when };
+}
+
+function queuedSmilesText({ queued, skipped, when }) {
+  const parts = [];
+  if (queued > 0) parts.push(`${plural(queued, "busca guiada da Smiles entrou", "buscas guiadas da Smiles entraram")} na fila e ${queued === 1 ? "roda" : "rodam"} ${queueWhenText(when)}.`);
+  if (skipped > 0) parts.push(`${plural(skipped, "trecho já estava", "trechos já estavam")} na fila da Smiles e não ${skipped === 1 ? "foi repetido" : "foram repetidos"}.`);
+  return `${parts.join(" ")} Acompanhe na aba Fila.`;
+}
 let resendData = null;
 let resendRequest = 0;
 
@@ -5497,6 +5565,24 @@ function createResendItem(entry) {
         passengers: 1,
       }),
     );
+    actions.appendChild(button);
+  }
+  if (smilesQueueArgs(entry)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    setIconLabel(button, "repeat", `Smiles na fila · ${milesK(entry.smiles.miles)}`);
+    button.title = `Busca guiada pelo Seats Aero na Smiles, com teto de ${milesK(entry.smiles.miles)} na ${entry.cabin}: o valor da Smiles no último alerta. Roda no horário da aba Fila.`;
+    button.setAttribute("aria-label", `Pôr na fila da Smiles ${entry.origin} para ${entry.destination}, ${entry.cabin}, até ${milesK(entry.smiles.miles)}`);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        showNotice(resendNotice, queuedSmilesText(await queueSmilesFromAlerts([entry])));
+      } catch (err) {
+        showNotice(resendNotice, err.message);
+        button.disabled = false;
+      }
+    });
     actions.appendChild(button);
   }
   if (entry.recipe) {
@@ -5641,6 +5727,15 @@ function drawResend() {
   const never = neverMatching.filter(shown).sort(sorter);
   const hidden = staleMatching.length + neverMatching.length - stale.length - never.length;
 
+  resendSmilesEntries = stale.filter((entry) => smilesQueueArgs(entry));
+  const withoutSmiles = stale.length - resendSmilesEntries.length;
+  resendQueueSmilesButton.disabled = resendSmilesEntries.length === 0;
+  resendQueueSmilesButton.textContent =
+    resendSmilesEntries.length > 0 ? `Pôr ${plural(resendSmilesEntries.length, "trecho", "trechos")} na fila da Smiles` : "Pôr na fila da Smiles";
+  resendQueueHint.textContent =
+    `Busca guiada pelo Seats Aero, com o valor da Smiles do último alerta como teto; roda ${queueWhenText(queueRunAfter() ?? new Date())} (horário da aba Fila).` +
+    (withoutSmiles > 0 ? ` ${plural(withoutSmiles, "trecho mostrado fica", "trechos mostrados ficam")} de fora: sem valor da Smiles no último alerta ou cabine que a Smiles não vende.` : "");
+
   setFacts(resendSummary, [
     plural(stale.length, `trecho sem envio há mais de ${resendData.days} dias`, `trechos sem envio há mais de ${resendData.days} dias`),
     !cabin && !airline && !program && !query && `${resendData.sentRecently} enviados nesse período`,
@@ -5676,6 +5771,20 @@ function drawResend() {
     resendList.appendChild(details);
   }
 }
+
+resendQueueSmilesButton.addEventListener("click", async () => {
+  const entries = resendSmilesEntries;
+  const when = queueWhenText(queueRunAfter() ?? new Date());
+  if (!window.confirm(`Pôr ${plural(entries.length, "busca guiada", "buscas guiadas")} da Smiles na fila, para rodar ${when}?`)) return;
+  resendQueueSmilesButton.disabled = true;
+  try {
+    showNotice(resendNotice, queuedSmilesText(await queueSmilesFromAlerts(entries)));
+  } catch (err) {
+    showNotice(resendNotice, err.message);
+  } finally {
+    resendQueueSmilesButton.disabled = false;
+  }
+});
 
 async function renderResend() {
   const request = ++resendRequest;
