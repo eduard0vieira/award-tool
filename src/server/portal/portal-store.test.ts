@@ -96,6 +96,12 @@ describe("portal store", () => {
     assert.match(fake.requests.find((request) => request.url.startsWith("/rest/v1/routes"))!.url, /order=created_at\.asc,id\.asc/);
   });
 
+  test("zero sends is an error, never a log where nothing was sent", async () => {
+    assert.ok((await store().readSentLog()).length > 0);
+    fake.sent = [];
+    await assert.rejects(store().readSentLog(), /0 envios/);
+  });
+
   test("a refused login says so", async () => {
     fake.loginStatus = 400;
     await assert.rejects(store().readRoutes(), /falha no login \(HTTP 400: Invalid login credentials\)/);

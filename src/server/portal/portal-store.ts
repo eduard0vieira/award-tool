@@ -151,7 +151,13 @@ export class SupabasePortalStore implements PortalStore {
   }
 
   async readSentLog(): Promise<SentLogRow[]> {
-    return (await this.readAll("alertas_enviados", "enviado_em.asc")).map(readSentLogRow);
+    const rows = await this.readAll("alertas_enviados", "enviado_em.asc");
+    // An empty log would list every route as never sent, and RLS answers a read it
+    // does not allow with exactly that.
+    if (rows.length === 0) {
+      throw new PortalError("Portal: 0 envios retornados. Indica login sem permissão de leitura, não histórico vazio.");
+    }
+    return rows.map(readSentLogRow);
   }
 
   async readRecipes(): Promise<PortalRecipe[]> {
