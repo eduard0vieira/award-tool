@@ -184,3 +184,25 @@ describe("Smiles sweep with two calls in flight", () => {
     }
   });
 });
+
+describe("Smiles guided sweep", () => {
+  test("details only the guided days inside the period, with no sampling", async () => {
+    const { page, asked } = fakePage(() => partnerDay);
+    const guided = [tomorrowPlus(2), tomorrowPlus(5), tomorrowPlus(30)];
+
+    const result = await searchSmilesYear(page, { origin: "GDA", destination: "GDB" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, guided);
+
+    assert.deepEqual(asked, guided.slice(0, 2));
+    assert.equal(result.days.length, 2);
+    assert.deepEqual(result.gaps, []);
+  });
+
+  test("keeps the guided days that came when a 406 does not pass", async () => {
+    const { page } = fakePage((call) => (call === 1 ? partnerDay : blocked));
+
+    const result = await searchSmilesYear(page, { origin: "GDC", destination: "GDD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [tomorrowPlus(1), tomorrowPlus(3)]);
+
+    assert.equal(result.days.length, 1);
+    assert.match(result.gaps[0]!, /bloqueio do Smiles depois de 1 dia/);
+  });
+});

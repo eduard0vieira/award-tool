@@ -621,7 +621,11 @@
             <label for="smiles-ceiling-business">Teto Executiva (K)</label>
             <input id="smiles-ceiling-business" name="ceiling-business" type="number" min="1" step="0.5" placeholder="ex.: 250" autocomplete="off" />
           </div>
-          <p class="hint smiles-ceiling-hint">Com teto, a busca só detalha os dias que custam até o <strong>maior</strong> teto preenchido, e fica bem mais rápida. O calendário da Smiles não diz a cabine, então um teto alto de Executiva faz quase todo dia entrar. Os tetos ficam guardados neste navegador.</p>
+          <label class="checkbox" title="Confere na Smiles só os dias em que o Seats Aero viu vaga dentro do teto: alguns minutos em vez de ~45 por trecho. Ele não enxerga todo roteiro, então um dia barato pode ficar de fora.">
+            <input type="checkbox" id="smiles-guided" name="guided" />
+            Guiada pelo Seats Aero
+          </label>
+          <p class="hint smiles-ceiling-hint">Com teto, a busca só detalha os dias que custam até o <strong>maior</strong> teto preenchido, e fica bem mais rápida. O calendário da Smiles não diz a cabine, então um teto alto de Executiva faz quase todo dia entrar. Os tetos ficam guardados neste navegador. <strong>Guiada</strong>: confere só os dias em que o Seats Aero viu vaga dentro do teto, em minutos e quase sem risco de bloqueio, mas pode deixar passar um roteiro que ele não enxerga.</p>
         </div>
       </form>
 

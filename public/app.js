@@ -206,6 +206,7 @@ const smilesUntilInput = document.getElementById("smiles-until");
 const smilesEconomyCeilingInput = document.getElementById("smiles-ceiling-economy");
 const smilesPremiumCeilingInput = document.getElementById("smiles-ceiling-premium");
 const smilesBusinessCeilingInput = document.getElementById("smiles-ceiling-business");
+const smilesGuidedCheckbox = document.getElementById("smiles-guided");
 const smilesNotice = document.getElementById("smiles-notice");
 const smilesQueue = document.getElementById("smiles-queue");
 const qatarForm = document.getElementById("qatar-search-form");
@@ -1272,7 +1273,7 @@ const LEG_BODIES_BY_SOURCE = {
   tap: ([origin, destination, roundTrip, ceilings]) => withReturn({ origin, destination, ceilings }, roundTrip),
   "tap-calendar": ([origin, destination, roundTrip, options]) => withReturn({ ...options, origin, destination }, roundTrip),
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
-  smiles: ([origin, destination, ceilings, roundTrip, period]) => withReturn({ origin, destination, ceilings, period }, roundTrip),
+  smiles: ([origin, destination, ceilings, roundTrip, period, guided]) => withReturn({ origin, destination, ceilings, period, ...(guided && { guided: true }) }, roundTrip),
   qatar: ([origin, destination, ceiling, roundTrip]) => withReturn({ origin, destination, ceiling }, roundTrip),
   seatsaero: ([origin, destination, options, roundTrip]) => withReturn({ ...options, origin, destination }, roundTrip),
   aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]) =>
@@ -1472,11 +1473,14 @@ const spectatedGroups = new Map();
 const SHARED_LEG_WAIT_MS = 2 * 60 * 1000;
 // The session goes in right after these arguments; a different count would put it in the wrong one.
 // AA searches saved before "Contar assentos" have seven arguments; they did not count seats.
+// Smiles searches saved before the guided option have five; they swept the whole year.
 function upgradedArgs(source, args) {
-  return source === "aa" && args.length === 7 ? [...args, false] : args;
+  if (source === "aa" && args.length === 7) return [...args, false];
+  if (source === "smiles" && args.length === 5) return [...args, false];
+  return args;
 }
 
-const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 5, aa: 8, latam: 4, iberia: 7, qatar: 4, seatsaero: 4 };
+const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 6, aa: 8, latam: 4, iberia: 7, qatar: 4, seatsaero: 4 };
 
 function followSharedGroup(group, fromSnapshot) {
   if (ownGroupIds.has(group.id)) return;
@@ -2599,11 +2603,11 @@ function showSpreadsheetLink(card, url, label) {
 }
 
 // One direction per job (the endpoint is one-way), all three cabins together.
-async function startSmilesSearch(origin, destination, ceilings, roundTrip, period, session) {
-  session = session || newSession("smiles", [origin, destination, ceilings, roundTrip, period]);
-  const card = createJobCard(smilesQueue, { program: "Smiles", origin, destination, roundTrip });
+async function startSmilesSearch(origin, destination, ceilings, roundTrip, period, guided, session) {
+  session = session || newSession("smiles", [origin, destination, ceilings, roundTrip, period, guided]);
+  const card = createJobCard(smilesQueue, { program: "Smiles", detail: guided ? "guiada pelo Seats Aero" : undefined, origin, destination, roundTrip });
   const partialNotices = [];
-  const legBodies = LEG_BODIES_BY_SOURCE.smiles([origin, destination, ceilings, roundTrip, period]);
+  const legBodies = LEG_BODIES_BY_SOURCE.smiles([origin, destination, ceilings, roundTrip, period, guided]);
 
   try {
     const outbound = await runOnServer(
@@ -2614,6 +2618,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
     );
     const outboundLegs = outbound.result;
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
+    for (const notice of outbound.notices || []) partialNotices.push(roundTrip ? `Ida: ${notice}` : notice);
     renderLegSections(card.resultEl, roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`, outboundLegs[0].sections);
     recordLegForCopy(card, outboundLegs[0].sections);
 
@@ -2631,6 +2636,7 @@ async function startSmilesSearch(origin, destination, ceilings, roundTrip, perio
       returnSpreadsheetUrl = inbound.spreadsheetUrl;
       returnSearchId = inbound.searchId;
       if (inbound.partialNotice) partialNotices.push(inbound.partialNotice);
+      for (const notice of inbound.notices || []) partialNotices.push(`Volta: ${notice}`);
       renderLegSections(card.resultEl, `Volta: ${destination} → ${origin}`, returnLegs[0].sections);
       recordLegForCopy(card, returnLegs[0].sections);
     }
@@ -4863,17 +4869,18 @@ function smilesArgs() {
     invalidInput.focus();
     return null;
   }
-  return [
-    origin,
-    destination,
-    {
-      economy: ceilingInMiles(smilesEconomyCeilingInput),
-      premium: ceilingInMiles(smilesPremiumCeilingInput),
-      business: ceilingInMiles(smilesBusinessCeilingInput),
-    },
-    smilesRoundTripCheckbox.checked,
-    period,
-  ];
+  const ceilings = {
+    economy: ceilingInMiles(smilesEconomyCeilingInput),
+    premium: ceilingInMiles(smilesPremiumCeilingInput),
+    business: ceilingInMiles(smilesBusinessCeilingInput),
+  };
+  const guided = smilesGuidedCheckbox.checked;
+  if (guided && Object.values(ceilings).every((ceiling) => ceiling == null)) {
+    showNotice(smilesNotice, "A busca guiada precisa de pelo menos um teto: é ele que escolhe os dias que o Seats Aero mostra.");
+    smilesEconomyCeilingInput.focus();
+    return null;
+  }
+  return [origin, destination, ceilings, smilesRoundTripCheckbox.checked, period, guided];
 }
 
 // The ceilings are what keeps a sweep short, so the form keeps the last ones.

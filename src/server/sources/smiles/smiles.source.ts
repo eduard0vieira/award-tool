@@ -2,13 +2,16 @@ import { Inject, Injectable } from "@nestjs/common";
 import { SessionPool } from "../../../core/session-pool.ts";
 import { createSearchSheet, type FlightRow } from "../../../outputs/spreadsheet.ts";
 import { storedSmilesDays } from "../../../scrapers/smiles/smiles-flights.ts";
+import { seatsAeroGuide, SmilesGuideError, type SmilesGuide } from "../../../scrapers/smiles/smiles-guide.ts";
 import {
   buildSmilesReport,
+  periodBounds,
   smilesBookingLink,
   searchSmilesYear,
   type SmilesPeriod,
   type SmilesSession,
 } from "../../../scrapers/smiles/smiles.scraper.ts";
+import { config } from "../../config.ts";
 import { JobRunner } from "../../jobs/job-runner.service.ts";
 import { JobStore } from "../../jobs/job-store.service.ts";
 import type { SearchSource } from "../../search/search-source.ts";
@@ -16,6 +19,15 @@ import { recordSearch, type Leg } from "../record-search.ts";
 import { SmilesSearchDto, type SmilesPeriodDto } from "./smiles-search.dto.ts";
 
 export const SMILES_POOL = Symbol("SMILES_POOL");
+
+function guideNotice(guide: SmilesGuide): string {
+  const age = guide.oldestUpdate ? Math.round((Date.now() - Date.parse(guide.oldestUpdate)) / 3_600_000) : null;
+  return (
+    `Busca guiada: conferidos na Smiles só os ${guide.dates.length} dia(s) em que o Seats Aero via vaga dentro do teto` +
+    `${age !== null ? ` (dado dele de até ${age}h atrás)` : ""}, de ${guide.seen} com vaga. ` +
+    "O Seats Aero não enxerga todo roteiro (um trecho GOL até o hub da parceira, por exemplo), então um dia barato pode ter ficado de fora; a busca completa cobre o ano todo."
+  );
+}
 
 function asDate(value: string | undefined, endOfMonth: boolean): string | undefined {
   if (!value) return undefined;
@@ -51,6 +63,7 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
       business: request.ceilings?.business ?? null,
       // Normalized, so "2026-11" and "2026-11-01" are the same period.
       period: toPeriod(request.period),
+      guided: request.guided ?? false,
     };
   }
 
@@ -71,6 +84,13 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
 
     return this.runner.run(this.pool, jobId, async ({ page }) => {
       const job = this.jobs.callbacks(jobId);
+      let guide: SmilesGuide | null = null;
+      if (request.guided) {
+        if (!config.seatsAeroKey) {
+          throw new SmilesGuideError("A busca guiada usa o Seats Aero, e a chave dele não está configurada neste servidor. Falta SEATS_AERO_API_KEY no .env.");
+        }
+        guide = await seatsAeroGuide({ controller: new AbortController() }, config.seatsAeroKey, { origin, destination }, ceilings, periodBounds(period), job.log);
+      }
       const { days, failedDays, gaps, fromCache } = await searchSmilesYear(
         page,
         { origin, destination },
@@ -79,6 +99,7 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
         job.progress,
         job.shouldStop,
         period,
+        guide?.dates ?? null,
       );
 
       // From the stored flights, so each quoted day says who flies it: the alert
@@ -134,7 +155,7 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
         ceilings: { "Econômica": ceilings.economy, Conforto: ceilings.premium, Executiva: ceilings.business },
       });
       this.jobs.keepFlights(jobId, stored);
-      this.jobs.complete(jobId, { legs, partialNotice, spreadsheetUrl });
+      this.jobs.complete(jobId, { legs, partialNotice, spreadsheetUrl, notices: guide ? [guideNotice(guide)] : [] });
     });
   }
 }

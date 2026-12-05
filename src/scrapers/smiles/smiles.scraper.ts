@@ -776,6 +776,8 @@ function highestCeiling(ceilings: SmilesCeilings): number | null {
 //
 // When there is no calendar (partner-only routes), stage 1 covers nothing and
 // the sweep falls back to day by day over the whole window.
+//
+// `guideDates` replaces both stages: only those days are detailed (see smiles-guide.ts).
 export async function searchSmilesYear(
   page: Page,
   route: SmilesRoute,
@@ -784,6 +786,7 @@ export async function searchSmilesYear(
   onProgress: (fraction: number) => void = () => {},
   shouldStop: ShouldStop = () => false,
   period: SmilesPeriod = {},
+  guideDates: string[] | null = null,
 ): Promise<SmilesYearResult> {
   const { start, end } = periodBounds(period);
   const ceiling = highestCeiling(ceilings);
@@ -868,7 +871,7 @@ export async function searchSmilesYear(
 
   // Without the old 25-day cap this loop can run ~280 days, so a systematic
   // error has to stop it the same way it stops the sampling.
-  const fetchDays = async (dates: string[]) => {
+  const fetchDays = async (dates: string[], progressFrom = 0.6) => {
     consecutiveDayFailures = 0;
     let done = 0;
     let stopReason: "cancel" | "failures" | null = null;
@@ -879,7 +882,7 @@ export async function searchSmilesYear(
       }
       if (!withinSaleWindow(date)) return true;
       await fetchDay(date);
-      onProgress(0.6 + 0.4 * (++done / dates.length));
+      onProgress(progressFrom + (1 - progressFrom) * (++done / dates.length));
       if (consecutiveDayFailures >= MAX_CONSECUTIVE_FAILURES) {
         stopReason = "failures";
         return false;
@@ -893,6 +896,30 @@ export async function searchSmilesYear(
       if (notStarted > 0) gaps.push(`a varredura parou cedo: ${notStarted} dia(s) do período não chegaram a ser consultados`);
     }
   };
+
+  // What already came is worth keeping: return a partial result with the gap
+  // explained instead of losing a whole sweep to a block at its end.
+  const keepWhatCame = (err: unknown) => {
+    if (err instanceof SearchCancelledError) {
+      reportCancel(`a busca foi cancelada durante a espera do bloqueio do Smiles, em ${err.date}`);
+    } else if (err instanceof SmilesBlockedError) {
+      onLog(err.message);
+      gaps.push(`a busca foi interrompida pelo bloqueio do Smiles depois de ${days.length} dia(s): ${err.gapSummary}`);
+    } else {
+      throw err;
+    }
+  };
+
+  if (guideDates) {
+    const dates = guideDates.filter((date) => date >= start && date <= end);
+    onLog(`Busca guiada em ${route.origin.toUpperCase()} → ${route.destination.toUpperCase()}: ${dates.length} dia(s) de ${start} a ${end}.`);
+    try {
+      await fetchDays(dates, 0);
+    } catch (err) {
+      keepWhatCame(err);
+    }
+    return finishSweep();
+  }
 
   const samples: string[] = [];
   for (let date = start; date <= end; date = addDays(date, SAMPLING_STEP_DAYS)) samples.push(date);
@@ -977,36 +1004,31 @@ export async function searchSmilesYear(
       await fetchDays(chosen.map(([date]) => date));
     }
   } catch (err) {
-    // What already came is worth keeping: return a partial result with the gap
-    // explained instead of losing a whole sweep to a block at its end.
-    if (err instanceof SearchCancelledError) {
-      reportCancel(`a busca foi cancelada durante a espera do bloqueio do Smiles, em ${err.date}`);
-    } else if (err instanceof SmilesBlockedError) {
-      onLog(err.message);
-      gaps.push(`a busca foi interrompida pelo bloqueio do Smiles depois de ${days.length} dia(s): ${err.gapSummary}`);
-    } else {
-      throw err;
-    }
+    keepWhatCame(err);
   }
 
-  if (saleWindow.rejectedFrom) {
-    onLog(`O Smiles só vende até ${addDays(saleWindow.rejectedFrom, -1)}. A varredura parou aí.`);
-    // `end` is already cut at the known window. A rejection before it means the
-    // window shrank, and the days in between were never queried.
-    if (saleWindow.rejectedFrom < end) {
-      gaps.push(
-        `o Smiles recusou as datas a partir de ${saleWindow.rejectedFrom} como fora da venda, antes do fim esperado ` +
-          `(${end}); os dias entre elas não foram consultados`,
-      );
-    }
-  }
+  return finishSweep();
 
-  onProgress(1);
-  days.sort((a, b) => a.date.localeCompare(b.date));
-  if (daysFromCache > 0) {
-    onLog(`${daysFromCache} dia(s) vieram do cache (validade de ${Math.round(CACHE_TTL_MS / 60000)} min).`);
+  function finishSweep(): SmilesYearResult {
+    if (saleWindow.rejectedFrom) {
+      onLog(`O Smiles só vende até ${addDays(saleWindow.rejectedFrom, -1)}. A varredura parou aí.`);
+      // `end` is already cut at the known window. A rejection before it means the
+      // window shrank, and the days in between were never queried.
+      if (saleWindow.rejectedFrom < end) {
+        gaps.push(
+          `o Smiles recusou as datas a partir de ${saleWindow.rejectedFrom} como fora da venda, antes do fim esperado ` +
+            `(${end}); os dias entre elas não foram consultados`,
+        );
+      }
+    }
+
+    onProgress(1);
+    days.sort((a, b) => a.date.localeCompare(b.date));
+    if (daysFromCache > 0) {
+      onLog(`${daysFromCache} dia(s) vieram do cache (validade de ${Math.round(CACHE_TTL_MS / 60000)} min).`);
+    }
+    return { days, failedDays, gaps, fromCache: daysFromCache };
   }
-  return { days, failedDays, gaps, fromCache: daysFromCache };
 }
 
 const SMILES_CABINS = [
