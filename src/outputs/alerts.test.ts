@@ -31,7 +31,7 @@ describe("return caption", () => {
   });
 
   test("refuses a route line it does not recognize instead of guessing", () => {
-    assert.throws(() => mirrorCaption("GRU - MAD\n🚨 *Classe Econômica Iberia*"), /mudou de formato/);
+    assert.throws(() => mirrorCaption("GRU - MAD\n🚨 *Classe Econômica Iberia*"), /formato desconhecido/);
   });
 
   test("names who flies the dates the way the portal knows the airline", () => {

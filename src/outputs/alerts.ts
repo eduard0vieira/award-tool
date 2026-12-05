@@ -76,7 +76,7 @@ export function mirrorCaption(caption: string): string {
   const [first = "", ...rest] = caption.split("\n");
   const match = first.match(ROUTE_LINE);
   if (!match) {
-    throw new Error(`A legenda do portal mudou de formato e a da volta não pôde ser montada. Primeira linha: "${first}"`);
+    throw new Error(`Portal: legenda em formato desconhecido; legenda da volta não montada. Primeira linha: "${first}"`);
   }
   const [, originCity, origin, originFlag, destinationCity, destination, destinationFlag] = match;
   return [`✈️ *${destinationCity} (${destination}) ${destinationFlag} - ${originCity} (${origin})* ${originFlag}`, ...rest].join(
@@ -229,7 +229,7 @@ export async function generateAlert(
     const renderError = page.locator("[data-render-erro]");
     await firstCard.or(renderError).first().waitFor({ timeout: 30000 });
     if (await renderError.count()) {
-      throw new Error("A página de render do portal rejeitou os dados do alerta.");
+      throw new Error("Portal: página de render rejeitou os dados do alerta.");
     }
     await page.evaluate(() => document.fonts?.ready);
 
@@ -260,7 +260,7 @@ export async function generateAlert(
     };
     // An older portal build ignores the tip, and an upgrade alert without it reads as a plain business fare.
     if (request.tip && !alert.caption.includes(request.tip.trim())) {
-      throw new Error("O portal de alertas não colocou a explicação na legenda. Atualize o build do portal (npm run build) e gere de novo.");
+      throw new Error("Portal: legenda gerada sem a explicação. Atualize o build do portal (npm run build) e gere o alerta novamente.");
     }
     // A return caption only when the portal split the alert into an outbound card
     // and a return card, sent as two messages. One card already shows both

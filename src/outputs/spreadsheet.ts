@@ -195,11 +195,11 @@ async function createTab(token: string, title: string): Promise<{ gid: number; n
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title: name } } }] }),
   });
   if (!response.ok) {
-    throw new Error(`Falha ao criar a aba da busca (${response.status}): ${(await response.text()).slice(0, 200)}`);
+    throw new Error(`Planilha: falha ao criar a aba da busca (HTTP ${response.status}): ${(await response.text()).slice(0, 200)}`);
   }
   const body = (await response.json()) as { replies?: { addSheet?: { properties?: { sheetId?: number } } }[] };
   const gid = body.replies?.[0]?.addSheet?.properties?.sheetId;
-  if (typeof gid !== "number") throw new Error("O Google criou a aba mas não devolveu o id dela.");
+  if (typeof gid !== "number") throw new Error("Planilha: aba criada sem id na resposta do Google.");
   return { gid, name };
 }
 
@@ -236,14 +236,14 @@ export async function createSearchSheet(
       },
     );
     if (!response.ok) {
-      throw new Error(`Falha ao escrever na aba da busca (${response.status}): ${(await response.text()).slice(0, 200)}`);
+      throw new Error(`Planilha: falha ao escrever na aba da busca (HTTP ${response.status}): ${(await response.text()).slice(0, 200)}`);
     }
 
     const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit#gid=${gid}`;
     onLog(`Aba "${name}" criada com ${params.rows.length} voo(s): ${url}`);
     return url;
   } catch (err) {
-    onLog(`Falha ao criar a aba da busca: ${err instanceof Error ? err.message : String(err)}`);
+    onLog(`Planilha: aba da busca não criada: ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
 }
@@ -289,7 +289,7 @@ async function getAccessToken(account: ServiceAccount): Promise<string> {
   }
 
   const body = (await response.json()) as { access_token?: string; expires_in?: number };
-  if (!body.access_token) throw new Error("Google não devolveu access_token para a conta de serviço.");
+  if (!body.access_token) throw new Error("Google: access_token ausente na resposta da conta de serviço.");
 
   cachedToken = { value: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000 };
   return body.access_token;
@@ -298,11 +298,11 @@ async function getAccessToken(account: ServiceAccount): Promise<string> {
 function readServiceAccount(): ServiceAccount | null {
   if (!CREDENTIALS_PATH || !SPREADSHEET_ID) return null;
   if (!fs.existsSync(CREDENTIALS_PATH)) {
-    throw new Error(`GOOGLE_CREDENTIALS aponta para um arquivo que não existe: ${CREDENTIALS_PATH}`);
+    throw new Error(`GOOGLE_CREDENTIALS aponta para arquivo inexistente: ${CREDENTIALS_PATH}. Confira GOOGLE_CREDENTIALS no .env.`);
   }
   const raw = JSON.parse(fs.readFileSync(CREDENTIALS_PATH, "utf8")) as Partial<ServiceAccount>;
   if (!raw.client_email || !raw.private_key) {
-    throw new Error("O arquivo de credenciais não tem client_email/private_key. Não é uma conta de serviço.");
+    throw new Error("Arquivo de credenciais sem client_email/private_key: não é uma conta de serviço.");
   }
   return { client_email: raw.client_email, private_key: raw.private_key };
 }
@@ -348,7 +348,7 @@ async function appendToSheet(account: ServiceAccount, rows: SearchRow[]) {
         `O Sheets recusou a escrita (403). Compartilhe a planilha com ${account.client_email} como Editor. Resposta: ${text}`,
       );
     }
-    throw new Error(`O Sheets recusou a escrita (${response.status}): ${text}`);
+    throw new Error(`Planilha: escrita recusada pelo Google Sheets (HTTP ${response.status}): ${text}`);
   }
 }
 
@@ -363,14 +363,14 @@ export async function saveSearch(search: SearchToSave, onLog: (message: string) 
   try {
     appendSearchCsv(rows);
   } catch (err) {
-    onLog(`Falha ao gravar o CSV de buscas: ${err instanceof Error ? err.message : String(err)}`);
+    onLog(`Planilha: falha ao gravar o CSV de buscas: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   let account: ServiceAccount | null = null;
   try {
     account = readServiceAccount();
   } catch (err) {
-    onLog(`Planilha do Google desligada: ${err instanceof Error ? err.message : String(err)}`);
+    onLog(`Planilha desligada: ${err instanceof Error ? err.message : String(err)}`);
     return;
   }
 
@@ -389,8 +389,8 @@ export async function saveSearch(search: SearchToSave, onLog: (message: string) 
 
   try {
     await appendToSheet(account, rows);
-    onLog(`${rows.length} linha(s) enviadas para a planilha.`);
+    onLog(`Planilha: ${rows.length} linha(s) enviada(s).`);
   } catch (err) {
-    onLog(`Falha ao enviar para a planilha: ${err instanceof Error ? err.message : String(err)}`);
+    onLog(`Planilha: falha no envio: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
