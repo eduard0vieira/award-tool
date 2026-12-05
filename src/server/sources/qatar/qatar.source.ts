@@ -39,8 +39,8 @@ export class QatarSource implements SearchSource<QatarSearchDto> {
       const section = { label: QATAR_SECTION_LABEL, ...buildQatarReport(days, ceiling, route) };
       const firstFailure = failedMonths[0];
       const partialNotice = firstFailure
-        ? `${failedMonths.length} mês(es) não puderam ser buscados. O resultado abaixo é parcial. ` +
-          `Primeira falha (${firstFailure.month}): ${firstFailure.error}`
+        ? `Cobertura parcial: ${failedMonths.length} mês(es) não consultados ` +
+          `(primeira falha em ${firstFailure.month}: ${firstFailure.error.replace(/\.$/, "")}).`
         : undefined;
 
       recordSearch(jobId, {

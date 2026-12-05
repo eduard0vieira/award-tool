@@ -153,7 +153,7 @@ describe("Qatar year sweep", () => {
       assert.equal(site.filled['#j-login-form input[type="text"]'], "member@example.com");
       assert.equal(site.filled['#j-login-form input[type="password"]'], "not-a-real-password");
       assert.equal(site.filled["#loginButtonInvoke"], "clicked");
-      assert.match(notices[0]!, /já colocou o e-mail e a senha/);
+      assert.match(notices[0]!, /E-mail e senha já preenchidos/);
     } finally {
       delete process.env.QATAR_EMAIL;
       delete process.env.QATAR_PASSWORD;

@@ -63,7 +63,7 @@ describe("Qatar award calendar", () => {
     const report = buildQatarReport(onlyFlexi, null);
 
     assert.deepEqual(report.days, []);
-    assert.match(report.emptyReason!, /Só tem a tarifa Flexi.*100K/);
+    assert.match(report.emptyReason!, /Apenas tarifa Flexi.*100K/);
   });
 
   test("with nothing under the ceiling the report says so", () => {

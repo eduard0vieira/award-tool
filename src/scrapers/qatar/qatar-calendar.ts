@@ -14,7 +14,7 @@ type RawCalendarDay = Record<string, unknown>;
 
 function requiredBoolean(day: RawCalendarDay, field: string, date: string): boolean {
   const value = day[field];
-  if (typeof value !== "boolean") throw new Error(`Calendário da Qatar sem o campo "${field}" no dia ${date}.`);
+  if (typeof value !== "boolean") throw new Error(`Qatar: campo "${field}" ausente no calendário em ${date}.`);
   return value;
 }
 
@@ -26,7 +26,7 @@ function bandOf(day: RawCalendarDay, date: string): QatarFareBand {
       ["privilegePickIndicator", "privilege_pick"],
     ] as const
   ).filter(([field]) => requiredBoolean(day, field, date));
-  if (flags.length > 1) throw new Error(`Calendário da Qatar marcou mais de uma faixa de tarifa no dia ${date}.`);
+  if (flags.length > 1) throw new Error(`Qatar: mais de uma faixa de tarifa no calendário em ${date}.`);
   return flags[0]?.[1] ?? null;
 }
 
@@ -48,13 +48,13 @@ export function readCalendar(text: string, cabin: QatarCabin): QatarDay[] {
     if (raw.lowestPrice === undefined) continue;
 
     if (typeof raw.lowestPrice !== "number" || raw.lowestPrice <= 0) {
-      throw new Error(`Calendário da Qatar com "lowestPrice" inválido no dia ${date}: ${String(raw.lowestPrice)}.`);
+      throw new Error(`Qatar: "lowestPrice" inválido no calendário em ${date} (${String(raw.lowestPrice)}).`);
     }
     if (raw.currencyCode !== "AVIOS") {
-      throw new Error(`Calendário da Qatar com preço em "${String(raw.currencyCode)}", não em Avios, no dia ${date}.`);
+      throw new Error(`Qatar: preço em "${String(raw.currencyCode)}" em vez de Avios no calendário em ${date}.`);
     }
     if (raw.cabinClass !== cabin) {
-      throw new Error(`Calendário da Qatar respondeu a cabine "${String(raw.cabinClass)}" em vez de ${cabin} no dia ${date}.`);
+      throw new Error(`Qatar: cabine "${String(raw.cabinClass)}" em vez de ${cabin} no calendário em ${date}.`);
     }
     days.push({ date, avios: raw.lowestPrice, band });
   }
@@ -107,7 +107,7 @@ export function buildQatarReport(days: QatarDay[], ceilingAvios: number | null, 
     const flexi = days.filter((day) => day.band === "flexi");
     if (ceilingAvios == null && flexi.length > 0) {
       const lowest = Math.min(...flexi.map((day) => day.avios)) / 1000;
-      const reason = `Só tem a tarifa Flexi nesse período, a partir de ${lowest}K. Preencha o teto para ver essas datas.`;
+      const reason = `Apenas tarifa Flexi no período, a partir de ${lowest}K. Preencha o teto para exibir essas datas.`;
       return { min: null, max: null, days: [], text: reason, emptyReason: reason };
     }
     return { min: null, max: null, days: [], text: "Nenhuma disponibilidade encontrada nesse período." };

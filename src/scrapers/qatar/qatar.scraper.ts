@@ -68,7 +68,7 @@ async function fillQatarLogin(page: Page, onLog: OnLog): Promise<boolean> {
   const email = process.env.QATAR_EMAIL;
   const password = process.env.QATAR_PASSWORD;
   if (!email || !password) {
-    onLog("Sem QATAR_EMAIL/QATAR_PASSWORD no .env: o login da Qatar é todo manual.");
+    onLog("Qatar: QATAR_EMAIL/QATAR_PASSWORD ausentes no .env. Login manual.");
     return false;
   }
   try {
@@ -76,11 +76,11 @@ async function fillQatarLogin(page: Page, onLog: OnLog): Promise<boolean> {
     await form.locator('input[type="text"]').first().fill(email, { timeout: LOGIN_FIELD_TIMEOUT_MS });
     await form.locator('input[type="password"]').first().fill(password, { timeout: LOGIN_FIELD_TIMEOUT_MS });
     await page.locator("#loginButtonInvoke").click({ timeout: LOGIN_FIELD_TIMEOUT_MS });
-    onLog("Login da Qatar: e-mail e senha enviados.");
+    onLog("Qatar: e-mail e senha enviados no login.");
     return true;
   } catch (err) {
     const reason = err instanceof Error ? err.message.split("\n")[0] : String(err);
-    onLog(`Login da Qatar: o formulário não foi preenchido (${reason}). O login fica manual.`);
+    onLog(`Qatar: formulário de login não preenchido (${reason}). Login manual.`);
     return false;
   }
 }
@@ -88,11 +88,11 @@ async function fillQatarLogin(page: Page, onLog: OnLog): Promise<boolean> {
 // Not logged in, the deep link lands on the home page. The login page is
 // opened for the person, and the calendar is reopened once the tab leaves it.
 async function openCalendar(page: Page, route: QatarRoute, date: string, onLog: OnLog, onNotice: OnNotice): Promise<CalendarCall> {
-  onLog(`Abrindo o calendário da Qatar ${route.origin} → ${route.destination}...`);
+  onLog(`Qatar: abrindo calendário ${route.origin} → ${route.destination}.`);
   const first = await loadCalendar(page, route, date);
   if (first) return first;
   if (/award-calendar/.test(new URL(page.url()).pathname)) {
-    throw new Error("O calendário da Qatar abriu, mas não fez a chamada de preços. A página pode ter mudado.");
+    throw new Error("Qatar: calendário aberto sem chamada de preços. Possível mudança na página.");
   }
 
   await page.goto(LOGIN_PAGE, { waitUntil: "domcontentloaded", timeout: 60_000 });
@@ -100,9 +100,9 @@ async function openCalendar(page: Page, route: QatarRoute, date: string, onLog: 
   const filled = await fillQatarLogin(page, onLog);
   const message =
     (filled
-      ? "A sessão da Qatar caiu. O bot já colocou o e-mail e a senha: digite na janela do Chrome do bot o código que chegou no e-mail."
-      : "A sessão da Qatar caiu. Faça o login no Privilege Club na janela do Chrome do bot, com o código que chega no e-mail.") +
-    ` A busca espera até ${LOGIN_WAIT_MINUTES} min e continua sozinha.`;
+      ? "Qatar: sessão expirada. E-mail e senha já preenchidos; informe na janela do Chrome do bot o código enviado por e-mail."
+      : "Qatar: sessão expirada. Faça o login no Privilege Club na janela do Chrome do bot, com o código enviado por e-mail.") +
+    ` A busca aguarda até ${LOGIN_WAIT_MINUTES} min e continua em seguida.`;
   onNotice(message);
   onLog(message);
 
@@ -111,12 +111,12 @@ async function openCalendar(page: Page, route: QatarRoute, date: string, onLog: 
     if (isOnLoginPage(page)) continue;
     const call = await loadCalendar(page, route, date);
     if (call) {
-      onLog("Login na Qatar feito; seguindo com a busca.");
+      onLog("Qatar: login concluído. Busca retomada.");
       return call;
     }
     await page.goto(LOGIN_PAGE, { waitUntil: "domcontentloaded", timeout: 60_000 });
   }
-  throw new QatarLoginError(`Ninguém fez o login na Qatar em ${LOGIN_WAIT_MINUTES} min. A busca não foi feita.`);
+  throw new QatarLoginError(`Qatar: login não concluído em ${LOGIN_WAIT_MINUTES} min. Busca cancelada.`);
 }
 
 // Headers the browser sets on its own are refused by fetch; the request id is per call.
@@ -144,9 +144,9 @@ async function fetchMonth(page: Page, call: CalendarCall, route: QatarRoute, mon
     { url: `https://www.qatarairways.com${CALENDAR_PATH}`, headers: replayHeaders(call.headers), body },
   );
 
-  if (answer.status === 401) throw new SessionExpiredError("A Qatar recusou o token da sessão (401).");
+  if (answer.status === 401) throw new SessionExpiredError("Qatar: token da sessão recusado (HTTP 401).");
   if (answer.status !== 200) {
-    throw new Error(`O calendário da Qatar respondeu HTTP ${answer.status}: ${answer.text.slice(0, 160)}`);
+    throw new Error(`Qatar: calendário respondeu HTTP ${answer.status} (${answer.text.slice(0, 160)}).`);
   }
   // With ±15 days around the 16th the answer also brings the first days of the next month.
   return readCalendar(answer.text, "ECONOMY").filter((day) => day.date.startsWith(month));
@@ -182,11 +182,11 @@ export async function searchQatarYear(
 
   for (const [index, month] of months.entries()) {
     if (shouldStop()) {
-      for (const skipped of months.slice(index)) failedMonths.push({ month: skipped, error: "busca cancelada pela tela" });
+      for (const skipped of months.slice(index)) failedMonths.push({ month: skipped, error: "busca cancelada" });
       break;
     }
     if (consecutiveFailures >= MAX_CONSECUTIVE_FAILED_MONTHS) {
-      const reason = `parou depois de ${MAX_CONSECUTIVE_FAILED_MONTHS} meses seguidos com erro`;
+      const reason = `varredura interrompida após ${MAX_CONSECUTIVE_FAILED_MONTHS} meses seguidos com erro`;
       for (const skipped of months.slice(index)) failedMonths.push({ month: skipped, error: reason });
       break;
     }
@@ -198,7 +198,7 @@ export async function searchQatarYear(
         monthDays = await fetchMonth(page, call, route, month);
       } catch (err) {
         if (!(err instanceof SessionExpiredError)) throw err;
-        onLog(`${month}: ${err.message} Reabrindo o calendário para renovar a sessão.`);
+        onLog(`${month}: ${err.message} Calendário reaberto para renovar a sessão.`);
         call = await openCalendar(page, route, tomorrow, onLog, onNotice);
         await qatarRateLimiter.waitTurn();
         monthDays = await fetchMonth(page, call, route, month);
@@ -212,13 +212,13 @@ export async function searchQatarYear(
       const error = err instanceof Error ? err.message : String(err);
       failedMonths.push({ month, error });
       consecutiveFailures++;
-      onLog(`${month}: falhou (${error}).`);
+      onLog(`${month}: falha (${error}).`);
     }
     onProgress(0.05 + 0.95 * ((index + 1) / months.length));
   }
 
   if (days.length === 0 && failedMonths.length === months.length) {
-    throw new Error(`Nenhum mês do calendário da Qatar pôde ser lido. Primeira falha (${failedMonths[0]!.month}): ${failedMonths[0]!.error}`);
+    throw new Error(`Qatar: nenhum mês do calendário lido (primeira falha em ${failedMonths[0]!.month}: ${failedMonths[0]!.error}).`);
   }
   days.sort((a, b) => a.date.localeCompare(b.date));
   return { days, failedMonths };
