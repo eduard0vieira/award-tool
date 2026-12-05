@@ -78,6 +78,23 @@ describe("AA seat count", () => {
     assert.match(failedMonths[0]!.error, /contando 3 assentos/);
   });
 
+  test("a month answered without its weeks fails instead of counting as empty", async () => {
+    const withoutWeeks = (passengers: number) => {
+      const answer = recordedAnswer(passengers);
+      if (passengers !== 2) return answer;
+      const body = JSON.parse(answer.text) as { calendarMonths: Record<string, unknown>[] };
+      delete body.calendarMonths[0]!.weeks;
+      return { status: 200, text: JSON.stringify(body) };
+    };
+    const { page } = fakePage(withoutWeeks);
+
+    const { seats, failedMonths } = await countAaSeats(page, params, oneAdult);
+
+    assert.equal(seats.get(`${month}-23`), 1);
+    assert.equal(failedMonths.length, 1);
+    assert.match(failedMonths[0]!.error, /sem o campo "weeks"/);
+  });
+
   test("writes the seats in the alert's date format", () => {
     const seats = new Map([
       [`${month}-23`, 4],

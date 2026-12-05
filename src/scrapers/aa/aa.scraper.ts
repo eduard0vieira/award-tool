@@ -298,11 +298,17 @@ async function fetchMonth(page: Page, params: AaSearchParams, departureDate: str
     throw new Error(`AA: erro no calendário (${body.error}).`);
   }
 
+  // Without 309 the month must come with its weeks: a missing list is a changed
+  // response, and reading it as empty would report the month as "no availability".
+  const where = `mês de ${departureDate}`;
+  if (!Array.isArray(body.calendarMonths)) throw new Error(`AA: calendário sem o campo "calendarMonths" (${where}).`);
   const today = isoDate(new Date());
   const days: AaDay[] = [];
-  for (const month of body.calendarMonths ?? []) {
-    for (const week of month.weeks ?? []) {
-      for (const day of week.days ?? []) {
+  for (const month of body.calendarMonths) {
+    if (!Array.isArray(month.weeks)) throw new Error(`AA: calendário de ${month.month}/${month.year} sem o campo "weeks" (${where}).`);
+    for (const week of month.weeks) {
+      if (!Array.isArray(week.days)) throw new Error(`AA: semana do calendário de ${month.month}/${month.year} sem o campo "days" (${where}).`);
+      for (const day of week.days) {
         if (!day?.validDay || !day.solution || !day.date) continue;
         if (day.date <= today) continue; // the current month includes past days
         days.push({ date: day.date, miles: day.solution.perPassengerAwardPoints });
