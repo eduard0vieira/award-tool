@@ -4,15 +4,25 @@ import { assessDates, type DateAssessment } from "./route-dates.ts";
 
 export type BotSearch = { origin: string; destination: string; createdAt: Date };
 
-// The Seats Aero search the team saved for the route in the portal. `others`
-// counts the older recipes on the same route, which the entry does not use.
+export type RecipeProgramCeiling = { program: string; outbound: number | null; return: number | null };
+
+// Every Seats Aero search the team saved for the route, joined the way the
+// portal's own search joins them (seats-aero-search, read on 2026-12-05): the
+// union of the programs, each with the highest ceiling per direction among the
+// recipes that name it, and none if any of them has none. The bot's tab takes a
+// single ceiling, so `ceiling` is the one that cuts no program's days: the
+// highest, or none when a program has none; `uniform` says whether it is exact.
 export type ResendRecipe = {
-  name: string;
+  // Distinct names: the portal names most recipes after the route, so copies repeat.
+  names: string[];
+  count: number;
   programs: string[];
   unknownPrograms: string[];
-  ceiling: RecipeCeiling;
+  ceilings: RecipeProgramCeiling[];
+  ceiling: number | null;
+  uniform: boolean;
+  unclear: string[];
   updatedAt: string;
-  others: number;
 };
 
 // The Smiles value of the route's last alert, the ceiling a queued Smiles
@@ -64,19 +74,49 @@ function latest(a: string | null, b: string | null): string | null {
 
 const DATES_RANK: Record<DateAssessment["kind"], number> = { ready: 0, check: 1, unreadable: 2, expired: 3, no_dates: 4 };
 
+function higher(a: number | null, b: number | null): number | null {
+  return a === null || b === null ? null : Math.max(a, b);
+}
+
 function recipeFor(routeIds: string[], recipes: PortalRecipe[]): ResendRecipe | null {
   const matching = recipes
-    .filter((recipe) => routeIds.includes(recipe.routeId))
+    .filter((recipe) => routeIds.includes(recipe.routeId) && recipe.programs.length > 0)
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   const newest = matching[0];
   if (!newest) return null;
+
+  const unclear = new Set<string>();
+  const miles = (ceiling: RecipeCeiling): number | null => {
+    if (ceiling.kind === "unclear") unclear.add(ceiling.text);
+    return ceiling.kind === "miles" ? ceiling.miles : null;
+  };
+  const byProgram = new Map<string, { outbound: number | null; return: number | null }>();
+  const unknownPrograms = new Set<string>();
+  for (const recipe of matching) {
+    const general = miles(recipe.ceiling);
+    const legs = { outbound: miles(recipe.ceilingOutbound) ?? general, return: miles(recipe.ceilingReturn) ?? general };
+    for (const program of recipe.programs) {
+      if (!SEATS_AERO_PROGRAM_IDS.includes(program)) {
+        unknownPrograms.add(program);
+        continue;
+      }
+      const current = byProgram.get(program);
+      byProgram.set(program, current ? { outbound: higher(current.outbound, legs.outbound), return: higher(current.return, legs.return) } : legs);
+    }
+  }
+
+  const ceilings = [...byProgram].map(([program, legs]) => ({ program, ...legs }));
+  const values = ceilings.flatMap((entry) => [entry.outbound, entry.return]);
   return {
-    name: newest.name,
-    programs: newest.programs.filter((program) => SEATS_AERO_PROGRAM_IDS.includes(program)),
-    unknownPrograms: newest.programs.filter((program) => !SEATS_AERO_PROGRAM_IDS.includes(program)),
-    ceiling: newest.ceiling,
+    names: [...new Set(matching.map((recipe) => recipe.name))],
+    count: matching.length,
+    programs: ceilings.map((entry) => entry.program),
+    unknownPrograms: [...unknownPrograms],
+    ceilings,
+    ceiling: values.length > 0 && values.every((value) => value !== null) ? Math.max(...(values as number[])) : null,
+    uniform: values.every((value) => value === values[0]),
+    unclear: [...unclear],
     updatedAt: newest.updatedAt,
-    others: matching.length - 1,
   };
 }
 

@@ -154,13 +154,14 @@ export type PortalRecipe = {
   routeId: string;
   programs: string[];
   ceiling: RecipeCeiling;
+  // Per-direction ceilings, sent by the portal since 2026-11-25; none falls back to `ceiling`.
+  ceilingOutbound: RecipeCeiling;
+  ceilingReturn: RecipeCeiling;
   updatedAt: string;
 };
 
-// The portal reads only `maxMiles`, for both directions (handleRunReceita in its
-// App.jsx); `maxMilesIda`/`maxMilesVolta` are left from an older editor and
-// nothing reads them. A value under 1,000 ("90", "108") is most likely thousands
-// typed short, but which it is cannot be told, so it is not applied.
+// A value under 1,000 ("90", "108") is most likely thousands typed short, but
+// which it is cannot be told, so it is not applied.
 export function recipeCeiling(text: string | null): RecipeCeiling {
   if (text === null || text.trim() === "") return { kind: "none" };
   const trimmed = text.trim();
@@ -179,7 +180,7 @@ export function readPortalRecipe(row: Row): PortalRecipe {
     throw new Error(`${configContext}: o campo "sources" não é uma lista de textos (${JSON.stringify(programs)}).`);
   }
   // Absent and empty both mean no ceiling in the portal; only a present value is read.
-  const maxMiles = "maxMiles" in (config as Row) ? optionalText(config as Row, "maxMiles", configContext) : null;
+  const ceilingField = (name: string) => recipeCeiling(name in (config as Row) ? optionalText(config as Row, name, configContext) : null);
   const updatedAt = timestamp(row, "updated_at", context);
   if (updatedAt === null) throw new Error(`${context}: campo "updated_at" vazio.`);
   return {
@@ -187,7 +188,9 @@ export function readPortalRecipe(row: Row): PortalRecipe {
     name: text(row, "name", context),
     routeId: text(config as Row, "routeId", configContext),
     programs: programs as string[],
-    ceiling: recipeCeiling(maxMiles),
+    ceiling: ceilingField("maxMiles"),
+    ceilingOutbound: ceilingField("maxMilesIda"),
+    ceilingReturn: ceilingField("maxMilesVolta"),
     updatedAt,
   };
 }

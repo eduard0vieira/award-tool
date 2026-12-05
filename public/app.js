@@ -4629,12 +4629,26 @@ function refreshSeatsAeroProgramsState() {
     names.length === 0 ? "nenhum marcado: escolha a companhia ou marque aqui" : names.length <= 3 ? names.join(", ") : `${names.length} marcados`;
 }
 
+function recipeCeilingText({ program, outbound, return: inbound }) {
+  const value = (miles) => (miles === null ? "sem teto" : milesK(miles));
+  return outbound === inbound ? `${program} ${value(outbound)}` : `${program} ida ${value(outbound)} / volta ${value(inbound)}`;
+}
+
 function recipeNotice(recipe) {
-  const parts = [`Preenchido pela receita "${recipe.name}" do portal, de ${calendarDate(recipe.updatedAt)}.`];
-  if (recipe.others > 0) parts.push(`O trecho tem mais ${plural(recipe.others, "receita", "receitas")}; aplicada a mais recente.`);
-  if (recipe.ceiling.kind === "unclear") parts.push(`O teto da receita ("${recipe.ceiling.text}") não é um valor em milhas e foi ignorado. Confira no portal.`);
+  const names = recipe.names.map((name) => `"${name}"`).join(", ");
+  const parts = [
+    `Preenchido ${recipe.count > 1 ? `pelas ${recipe.count} receitas do trecho (${names})` : `pela receita ${names}`} do portal (última alteração em ${calendarDate(recipe.updatedAt)}).`,
+  ];
+  for (const text of recipe.unclear) parts.push(`Teto "${text}" de receita não é um valor em milhas e foi ignorado. Confira no portal.`);
   if (recipe.unknownPrograms.length > 0) parts.push(`Programas da receita que o Seats Aero não atende: ${recipe.unknownPrograms.join(", ")}.`);
   if (recipe.programs.length === 0) parts.push("Nenhum programa da receita é atendido; marcados os programas da companhia.");
+  if (!recipe.uniform) {
+    const applied = recipe.ceiling === null ? "nenhum, porque um programa não tem teto" : `o maior, ${milesK(recipe.ceiling)}`;
+    parts.push(
+      `Tetos diferentes por programa ou sentido (${recipe.ceilings.map(recipeCeilingText).join("; ")}); aplicado ${applied}. ` +
+        "Confira os dias de cada programa contra o teto dele antes de enviar.",
+    );
+  }
   return parts.join(" ");
 }
 
@@ -4657,7 +4671,7 @@ async function prefillSeatsAero({ origin, destination, roundTrip, cabin, carrier
   seatsaeroCarrierSelect.value = seatsAeroCarrier(carrier) ? carrier : "";
   const recipePrograms = recipe?.programs.length ? recipe.programs : null;
   checkSeatsAeroPrograms(recipePrograms ?? programs ?? seatsAeroCarrier(carrier)?.programs ?? []);
-  const ceilingMiles = recipe ? (recipe.ceiling.kind === "miles" ? recipe.ceiling.miles : null) : (ceiling ?? null);
+  const ceilingMiles = recipe ? recipe.ceiling : (ceiling ?? null);
   seatsaeroCeilingInput.value = ceilingMiles ? String(ceilingMiles / 1000) : "";
   if (maxAgeHours && [...seatsaeroMaxAgeSelect.options].some((option) => option.value === String(maxAgeHours))) {
     seatsaeroMaxAgeSelect.value = String(maxAgeHours);
@@ -5575,7 +5589,7 @@ function createResendItem(entry) {
     ...resendDatesFacts(entry.dates),
     entry.lastBotSearchAt && `bot buscou o par ${formatRelativeTime(Date.parse(entry.lastBotSearchAt))}`,
     entry.routeIds.length > 1 && `${entry.routeIds.length} cadastros iguais no portal`,
-    entry.recipe && `receita: ${entry.recipe.name}`,
+    entry.recipe && (entry.recipe.count > 1 ? `${entry.recipe.count} receitas: ${entry.recipe.names.join(", ")}` : `receita: ${entry.recipe.names[0]}`),
   ]);
   const programs = programsText(entry.programs);
   if (programs) {
@@ -5629,7 +5643,7 @@ function createResendItem(entry) {
     button.type = "button";
     button.className = "action-button";
     setIconLabel(button, "repeat", "Receita no Seats Aero");
-    button.title = `Abre a aba Seats Aero com os programas e o teto da receita "${entry.recipe.name}" do portal.`;
+    button.title = `Abre a aba Seats Aero com os programas e o teto das receitas do trecho no portal (${entry.recipe.names.join(", ")}).`;
     button.setAttribute("aria-label", `Receita no Seats Aero para ${entry.origin} para ${entry.destination}, ${entry.airline}, ${entry.cabin}`);
     button.addEventListener("click", () =>
       prefillSeatsAero({

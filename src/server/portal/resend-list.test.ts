@@ -90,8 +90,9 @@ describe("portal recipes", () => {
     assert.deepEqual(recipeCeiling("65k"), { kind: "unclear", text: "65k" });
   });
 
-  test("only maxMiles counts, as in the portal, even with per-leg values", () => {
-    assert.deepEqual(byName("BOG-DOH · Qatar Airways").ceiling, { kind: "miles", miles: 94500 });
+  test("reads the per-direction ceilings the portal sends since 2026-11-25", () => {
+    assert.deepEqual(byName("BOG-DOH · Qatar Airways").ceilingOutbound, { kind: "miles", miles: 94500 });
+    assert.deepEqual(byName("LHR-HND · Qatar Airways").ceilingReturn, { kind: "none" });
   });
 
   test("a recipe without its programs is an error", () => {
@@ -100,20 +101,36 @@ describe("portal recipes", () => {
     assert.throws(() => readPortalRecipe(raw), /config: campo "sources" ausente no portal/);
   });
 
-  test("an entry takes the newest recipe of its routes and counts the others", () => {
+  test("an entry joins every recipe of its routes, as the portal's search does", () => {
     const scl = buildResendList(routes, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!;
-    const [newer, older] = [byName("GRU-CMN · Royal Air Maroc"), recipes.filter((r: { name: string }) => r.name === "GRU-CMN · Royal Air Maroc")[1]!];
+    const [qatar, alaska] = recipes.filter((r: { name: string }) => r.name === "GRU-CMN · Royal Air Maroc");
     const onScl = [
-      { ...older, routeId: scl.routeIds[0]! },
-      { ...newer, routeId: scl.routeIds[1]!, programs: [...newer.programs, "tap"] },
+      { ...alaska, routeId: scl.routeIds[0]! },
+      { ...qatar, routeId: scl.routeIds[1]!, programs: [...qatar.programs, "tap"] },
     ];
     const recipe = buildResendList(routes, log, [], now, 3, onScl).stale.find((entry) => entry.destination === "SCL")!.recipe!;
     assert.equal(recipe.updatedAt, "2026-11-23T16:16:26.904989+00:00");
-    assert.deepEqual(recipe.programs, ["qatar"]);
+    assert.deepEqual(recipe.programs.sort(), ["alaska", "qatar"]);
     assert.deepEqual(recipe.unknownPrograms, ["tap"]);
-    assert.deepEqual(recipe.ceiling, { kind: "miles", miles: 77250 });
-    assert.equal(recipe.others, 1);
+    assert.deepEqual(recipe.ceilings.find((entry) => entry.program === "qatar"), { program: "qatar", outbound: 77250, return: 77250 });
+    // Alaska has no ceiling, so any single ceiling would cut its days.
+    assert.equal(recipe.ceiling, null);
+    assert.equal(recipe.uniform, false);
     assert.equal(buildResendList(routes, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!.recipe, null);
+  });
+
+  test("a program in two recipes keeps the higher ceiling per direction", () => {
+    const scl = buildResendList(routes, log, [], now, 3, []).stale.find((entry) => entry.destination === "SCL")!;
+    const base = byName("LHR-HND · Qatar Airways");
+    const onScl = [
+      { ...base, routeId: scl.routeIds[0]!, ceilingOutbound: { kind: "miles", miles: 90000 } },
+      { ...base, routeId: scl.routeIds[0]!, ceiling: { kind: "miles", miles: 60000 } },
+    ];
+    const recipe = buildResendList(routes, log, [], now, 3, onScl).stale.find((entry) => entry.destination === "SCL")!.recipe!;
+    assert.deepEqual(recipe.ceilings, [{ program: "qatar", outbound: 90000, return: 80000 }]);
+    assert.deepEqual([recipe.names, recipe.count], [["LHR-HND · Qatar Airways"], 2]);
+    assert.equal(recipe.ceiling, 90000);
+    assert.equal(recipe.uniform, false);
   });
 });
 
