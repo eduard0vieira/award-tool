@@ -4490,7 +4490,7 @@ iberiaForm.addEventListener("submit", (event) => {
   startIberiaSearch(
     origin,
     destination,
-    Number.isFinite(ceilingK) && ceilingK > 0 ? ceilingK * 1000 : null,
+    Number.isFinite(ceilingK) && ceilingK > 0 ? Math.round(ceilingK * 1000) : null,
     iberiaRoundTripCheckbox.checked,
     Number(iberiaDetailDaysSelect.value) || 0,
     iberiaStopsSelect.value === "" ? null : Number(iberiaStopsSelect.value),
@@ -4512,7 +4512,7 @@ function aaArgs() {
     destination,
     aaCabinSelect.value,
     aaStopsSelect.value === "" ? null : Number(aaStopsSelect.value),
-    Number.isFinite(ceilingK) && ceilingK > 0 ? ceilingK * 1000 : null,
+    Number.isFinite(ceilingK) && ceilingK > 0 ? Math.round(ceilingK * 1000) : null,
     aaRoundTripCheckbox.checked,
     Number(aaPassengersSelect.value) || 1,
     aaCountSeatsCheckbox.checked,
@@ -4565,7 +4565,7 @@ function qatarArgs() {
     return null;
   }
   const ceilingK = parseFloat(qatarCeilingInput.value);
-  return [origin, destination, Number.isFinite(ceilingK) && ceilingK > 0 ? ceilingK * 1000 : null, qatarRoundTripCheckbox.checked];
+  return [origin, destination, Number.isFinite(ceilingK) && ceilingK > 0 ? Math.round(ceilingK * 1000) : null, qatarRoundTripCheckbox.checked];
 }
 
 qatarForm.addEventListener("submit", (event) => {
@@ -4737,7 +4737,7 @@ function seatsaeroArgs() {
     options.connections = true;
   }
   const ceilingK = parseFloat(seatsaeroCeilingInput.value);
-  if (Number.isFinite(ceilingK) && ceilingK > 0) options.ceiling = ceilingK * 1000;
+  if (Number.isFinite(ceilingK) && ceilingK > 0) options.ceiling = Math.round(ceilingK * 1000);
   return [origin, destination, options, seatsaeroRoundTripCheckbox.checked];
 }
 
