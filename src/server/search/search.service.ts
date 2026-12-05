@@ -65,8 +65,8 @@ export class SearchService {
       if (recent?.result && recent.finishedAt) {
         const by = recent.user?.username ?? null;
         const notice =
-          `Resultado de uma busca${by ? ` de ${by}` : ""} feita às ${timeInSaoPaulo(recent.finishedAt)}. ` +
-          "Para dados de agora, busque de novo.";
+          `Resultado reaproveitado da busca${by ? ` de ${by}` : ""} das ${timeInSaoPaulo(recent.finishedAt)}. ` +
+          "Para dados atuais, busque novamente.";
         const jobId = this.jobs.createFinished(JSON.parse(recent.result) as Record<string, unknown>, notice);
         trackLeg(jobId, false);
         return { jobId, reused: { by, finishedAt: recent.finishedAt.toISOString(), id: recent.id } };

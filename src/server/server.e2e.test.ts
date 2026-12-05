@@ -451,7 +451,7 @@ describe("server with auth", () => {
     assert.equal(reused.reused?.id, jobId);
     assert.equal(fake.starts, before);
     const events = readEvents(`${url}/api/searches/${reused.jobId}/events`, cookie);
-    assert.match(String((await nextEvent(events, "notice")).message), /Resultado de uma busca de thiago/);
+    assert.match(String((await nextEvent(events, "notice")).message), /Resultado reaproveitado da busca de thiago/);
     assert.deepEqual((await nextEvent(events, "done")).legs, [{ label: "GRU", sections: [] }]);
 
     const fresh = await startSearch(cookie, { origin: "GRU", destination: "CCC" });

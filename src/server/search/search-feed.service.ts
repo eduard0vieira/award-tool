@@ -34,7 +34,7 @@ function currentVersion(): string | null {
     }).trim();
   } catch (err) {
     console.error(
-      "Não deu para ler o commit atual; o aviso de versão nova fica desligado:",
+      "Falha ao ler o commit atual. Aviso de versão nova desativado:",
       err instanceof Error ? err.message : err,
     );
     return null;

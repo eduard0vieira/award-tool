@@ -25,7 +25,7 @@ export function loadSessionSecret(): Buffer {
     const secret = Buffer.from(fs.readFileSync(SESSION_SECRET_FILE, "utf8").trim(), "hex");
     if (secret.length < 32) {
       throw new Error(
-        `${SESSION_SECRET_FILE} está corrompido. Apague o arquivo para gerar outro (todos vão precisar entrar de novo).`,
+        `${SESSION_SECRET_FILE} corrompido. Apague o arquivo para gerar outro; todas as sessões serão encerradas.`,
       );
     }
     return secret;

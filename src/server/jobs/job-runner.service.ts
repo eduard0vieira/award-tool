@@ -25,7 +25,7 @@ export class JobRunner {
       const browserClosed = /Target page, context or browser has been closed/i.test(message);
       this.jobs.fail(
         jobId,
-        browserClosed ? "A janela do navegador foi fechada durante a busca. Tente buscar de novo." : message,
+        browserClosed ? "Chrome: janela do navegador fechada durante a busca. Busque novamente." : message,
       );
     } finally {
       job.abort = undefined;

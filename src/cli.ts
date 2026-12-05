@@ -41,7 +41,7 @@ async function searchFromTerminal() {
       (message) => console.log(message),
     );
     if (failedWindows.length > 0) {
-      console.log(`\n⚠️  ${failedWindows.length} janela(s) não puderam ser buscadas e foram puladas.`);
+      console.log(`\nCobertura parcial: ${failedWindows.length} janela(s) não consultada(s).`);
     }
     const report = buildTapReport(days);
 

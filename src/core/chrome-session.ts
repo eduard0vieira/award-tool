@@ -61,7 +61,7 @@ export async function openChromeSession(headless: boolean, label: string): Promi
       if (attempt === 1) throw err;
     }
   }
-  throw new Error("Falha ao abrir uma aba no navegador do bot.");
+  throw new Error("Chrome: falha ao abrir uma aba no navegador do bot.");
 }
 
 function sharedBrowser(headless: boolean, label: string): Promise<BotBrowser> {
@@ -122,9 +122,8 @@ async function launchOwnChrome(headless: boolean, label: string): Promise<BotBro
     // `npm run chrome` does), another one can neither open nor take over.
     if (/existing browser session|already in use|ProcessSingleton/i.test(message)) {
       throw new Error(
-        "O perfil do bot já está em uso por outra janela do Chrome, e a conexão com ela falhou. " +
-          "Feche com `npm run chrome:stop` e busque de novo. O bot abre a janela dele sozinho, " +
-          "não é mais preciso rodar `npm run chrome` antes.",
+        "Chrome: perfil do bot em uso por outra janela e conexão com ela recusada. " +
+          "Feche com `npm run chrome:stop` e busque novamente. O bot abre a própria janela; `npm run chrome` não é necessário.",
       );
     }
     throw err;
