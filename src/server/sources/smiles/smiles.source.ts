@@ -152,7 +152,7 @@ export class SmilesSource implements SearchSource<SmilesSearchDto> {
           url: smilesBookingLink({ origin, destination }, flight.detail.departureDate),
         })),
       );
-      const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+      const stamp = new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).slice(0, 16);
       const spreadsheetUrl = await createSearchSheet({ title: `Smiles ${origin}-${destination} ${stamp}`, rows }, job.log);
 
       recordSearch(jobId, {
