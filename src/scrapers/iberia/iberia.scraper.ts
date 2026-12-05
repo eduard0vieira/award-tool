@@ -746,6 +746,12 @@ export async function fetchDayFlights(
   return readFlights(response.text, date);
 }
 
+function dateTime(value: unknown, field: string, date: string): [string, string] {
+  const match = typeof value === "string" ? /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(value) : null;
+  if (!match) throw new Error(`Iberia: campo '${field}' ausente ou fora do formato "AAAA-MM-DD HH:MM" na resposta de ${date} (${JSON.stringify(value)}).`);
+  return [match[1]!, match[2]!];
+}
+
 export function readFlights(text: string, date: string): IberiaFlight[] {
   let body: AvailabilityResponse;
   try {
@@ -759,12 +765,15 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
 
   const flights: IberiaFlight[] = [];
   for (const originDestination of body.originDestinations) {
-    for (const slice of originDestination.slices ?? []) {
-      const segments = slice.segments ?? [];
+    if (!Array.isArray(originDestination.slices)) throw new Error(`Iberia: campo 'slices' ausente na resposta de ${date}.`);
+    for (const slice of originDestination.slices) {
+      if (!Array.isArray(slice.segments)) throw new Error(`Iberia: campo 'segments' ausente num itinerário de ${date}.`);
+      const segments = slice.segments;
       if (segments.length === 0) continue;
 
-      const [departureDate = "", departureTime = ""] = (slice.departureDateTime ?? "").split(" ");
-      const [arrivalDate = "", arrivalTime = ""] = (slice.arrivalDateTime ?? "").split(" ");
+      const [departureDate, departureTime] = dateTime(slice.departureDateTime, "departureDateTime", date);
+      const [arrivalDate, arrivalTime] = dateTime(slice.arrivalDateTime, "arrivalDateTime", date);
+      if (typeof slice.duration !== "number") throw new Error(`Iberia: campo 'duration' ausente num itinerário de ${date}.`);
 
       const offers = segments.flatMap((segment) => segment.offers ?? []);
       const seats = offers.map((offer) => offer.remainingSeats).filter((n): n is number => typeof n === "number");
@@ -783,7 +792,7 @@ export function readFlights(text: string, date: string): IberiaFlight[] {
           .map((segment) => segment.arrival?.airport?.code)
           .filter(Boolean)
           .join(", "),
-        durationMinutes: slice.duration ?? 0,
+        durationMinutes: slice.duration,
         cabins: unique(offers.map((offer) => offer.bookingClass)).join(", "),
         airlines: unique(segments.map((segment) => segment.flight?.operationalCarrier?.code)).join(", "),
         serviceClasses: unique(offers.map((offer) => offer.rbd)).join(", "),

@@ -31,6 +31,17 @@ describe("Iberia availability parser", () => {
     });
   });
 
+  test("a slice without its date or duration is an error naming the field", () => {
+    const withSlice = (change: (slice: Record<string, unknown>) => void) => {
+      const body = JSON.parse(fixture("iberia-real.json")) as { originDestinations: { slices: Record<string, unknown>[] }[] };
+      change(body.originDestinations[0]!.slices[0]!);
+      return JSON.stringify(body);
+    };
+    assert.throws(() => readFlights(withSlice((slice) => delete slice.departureDateTime), "2026-12-15"), /'departureDateTime'/);
+    assert.throws(() => readFlights(withSlice((slice) => (slice.arrivalDateTime = "15/12/2026 18:05")), "2026-12-15"), /'arrivalDateTime'/);
+    assert.throws(() => readFlights(withSlice((slice) => delete slice.duration), "2026-12-15"), /'duration'/);
+  });
+
   test("filters flights by stops and by cabin", () => {
     const flights = readFlights(fixture("iberia-real-plus1.json"), "2026-12-16");
     assert.equal(flights.length, 9);
