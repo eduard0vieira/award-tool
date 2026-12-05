@@ -30,6 +30,7 @@ export class SmilesFlightsController {
       filter,
       { origin: row.origin, destination: row.destination },
       searchedSmilesCabins(request, request.guided ?? false),
+      { economy: request.economy ?? null, premium: request.premium ?? null, business: request.business ?? null },
     );
   }
 }

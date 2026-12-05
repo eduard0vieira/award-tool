@@ -2,6 +2,7 @@ import {
   buildSmilesReport,
   type SmilesCabin,
   type SmilesCarrier,
+  type SmilesCeilings,
   type SmilesDayResponse,
   type SmilesRoute,
   type SmilesSection,
@@ -70,6 +71,7 @@ export function filterSmilesFlights(
   filter: SmilesFlightFilter,
   route?: SmilesRoute,
   searched?: readonly SmilesCabin[],
+  ceilings: SmilesCeilings = {},
 ): FilteredSmiles {
   const options = new Map<string, CarrierOption>();
   let flightsWithoutCarrier = 0;
@@ -112,7 +114,7 @@ export function filterSmilesFlights(
       .map(([miles, option]) => ({ miles, flights: option.flights, days: option.days.size }));
 
   const kept = days.map((day) => ({ date: day.date, flights: day.flights.filter((flight) => passes(flight, filter)) }));
-  const sections = buildSmilesReport(kept, {}, route, searched).map((section) => ({
+  const sections = buildSmilesReport(kept, ceilings, route, searched).map((section) => ({
     ...section,
     carriers: [...new Set(section.days.flatMap((day) => day.carriers?.map((carrier) => carrier.code) ?? []))].sort(),
   }));

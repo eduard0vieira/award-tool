@@ -19,6 +19,17 @@ describe("Smiles flight filter", () => {
     );
   });
 
+  test("keeps the search's ceilings, so a filter never brings back days above them", () => {
+    const ceilings = { economy: 100000, premium: null, business: 200000 };
+    const { sections } = filterSmilesFlights(days, {}, undefined, undefined, ceilings);
+    const report = buildSmilesReport([congener], ceilings);
+    assert.deepEqual(
+      sections.map((section) => [section.label, section.text, section.min, section.max]),
+      report.map((section) => [section.label, section.text, section.min, section.max]),
+    );
+    assert.notDeepEqual(report, buildSmilesReport([congener]));
+  });
+
   test("keeps only flights whose every leg is flown by the chosen airlines", () => {
     const onlyAf = filterSmilesFlights(days, { carriers: ["AF"] });
     const kept = days[0]!.flights.filter((flight) => flight.carriers?.every((carrier) => carrier.code === "AF"));
