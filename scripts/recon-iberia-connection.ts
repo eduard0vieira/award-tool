@@ -58,7 +58,7 @@ try {
     const response = await request.response();
     const body = (await response?.text().catch(() => "")) ?? "";
     const id = String(++seq).padStart(3, "0");
-    const route = new URL(request.url()).pathname;
+    const route = new URL(request.url()).pathname.replace(/\/members\/\d+/, "/members/[número]");
     log(`${id} ${request.method()} ${response?.status()} ${body.length}B ${route}`);
     fs.writeFileSync(path.join(OUT_DIR, `${id}.json`), JSON.stringify({ route, postData: request.postData(), status: response?.status(), body }, null, 2));
   });
