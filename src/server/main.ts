@@ -19,7 +19,7 @@ let migrationsPending = true;
 try {
   migrationsPending = hasPendingMigrations(DATABASE_FILE, path.join(ROOT_DIR, "prisma", "migrations"));
 } catch (err) {
-  console.error("Não deu para conferir as migrações pendentes; rodando o prisma migrate deploy:", err);
+  console.error("Falha ao conferir as migrações pendentes; executando prisma migrate deploy:", err);
 }
 if (migrationsPending) {
   // A migration comes with a schema change, and the generated client is not in
@@ -51,12 +51,12 @@ if (config.loginDisabled) {
   if (!config.credentials) {
     console.warn(
       "Aviso: BOT_AUTH_USER/BOT_AUTH_PASS não configurados no .env. O gerador de alertas e o supervisor " +
-        "não vão conseguir entrar no servidor.",
+        "ficam sem acesso ao servidor.",
     );
   }
   const users = await prisma.user.count();
   if (users === 0) {
-    console.warn("Aviso: nenhum usuário cadastrado, ninguém consegue entrar. Defina SEED_USERS no .env e reinicie.");
+    console.warn("Aviso: nenhum usuário cadastrado; login indisponível. Defina SEED_USERS no .env e reinicie.");
   }
 }
 configureApp(app, config.loginDisabled ? null : { machineCredentials: config.credentials });

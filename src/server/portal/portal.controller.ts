@@ -11,7 +11,7 @@ const DEFAULT_DAYS = 7;
 function unwrap<T>(result: PortalResult<T>): T {
   if (result.kind === "ok") return result.value;
   if (result.kind === "not_configured") throw new HttpException(result.reason, 503);
-  throw new HttpException(`Não foi possível falar com o portal de alertas. ${result.reason}`, 502);
+  throw new HttpException(`Portal de alertas indisponível. ${result.reason}`, 502);
 }
 
 @Controller("api/portal")

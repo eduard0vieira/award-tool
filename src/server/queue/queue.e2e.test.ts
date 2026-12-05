@@ -264,7 +264,7 @@ describe("search queue", () => {
     assert.match(bad.body.error, /destination/);
     const asking = await enqueue(roundTrip("tap", "GRU", "LIS"));
     assert.equal(asking.status, 400);
-    assert.match(asking.body.error, /não roda buscas de "tap"/);
+    assert.match(asking.body.error, /fonte "tap" não suportada/);
     assert.equal(await prisma.queueItem.count(), 0);
   });
 

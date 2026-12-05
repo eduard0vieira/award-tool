@@ -30,14 +30,14 @@ export type SentLogRow = {
 type Row = Record<string, unknown>;
 
 function field(row: Row, name: string, context: string): unknown {
-  if (!(name in row)) throw new Error(`${context}: o campo "${name}" não veio do portal.`);
+  if (!(name in row)) throw new Error(`${context}: campo "${name}" ausente no portal.`);
   return row[name];
 }
 
 function text(row: Row, name: string, context: string): string {
   const value = field(row, name, context);
   if (typeof value !== "string" || value.trim() === "") {
-    throw new Error(`${context}: o campo "${name}" veio vazio ou não é texto (${JSON.stringify(value)}).`);
+    throw new Error(`${context}: campo "${name}" vazio ou não textual (${JSON.stringify(value)}).`);
   }
   return value.trim();
 }
@@ -75,7 +75,7 @@ function readPrograms(row: Row, context: string): PortalProgram[] {
   if (!Array.isArray(value)) throw new Error(`${context}: o campo "programas" não é uma lista (${JSON.stringify(value)}).`);
   return value.map((item, index) => {
     const itemContext = `${context}, programa ${index + 1}`;
-    if (typeof item !== "object" || item === null) throw new Error(`${itemContext}: não é um objeto.`);
+    if (typeof item !== "object" || item === null) throw new Error(`${itemContext}: valor não é um objeto.`);
     const read = (name: string, numberAllowed = false) => {
       const value = field(item as Row, name, itemContext);
       if (numberAllowed && typeof value === "number") return String(value);
@@ -128,7 +128,7 @@ export function readSentLogRow(row: Row): SentLogRow {
   }
   const snapshotContext = `${context}, rota_snapshot`;
   const sentAt = timestamp(row, "enviado_em", context);
-  if (sentAt === null) throw new Error(`${context}: o campo "enviado_em" veio vazio.`);
+  if (sentAt === null) throw new Error(`${context}: campo "enviado_em" vazio.`);
   return {
     id,
     routeId: optionalText(row, "route_id", context),
@@ -181,7 +181,7 @@ export function readPortalRecipe(row: Row): PortalRecipe {
   // Absent and empty both mean no ceiling in the portal; only a present value is read.
   const maxMiles = "maxMiles" in (config as Row) ? optionalText(config as Row, "maxMiles", configContext) : null;
   const updatedAt = timestamp(row, "updated_at", context);
-  if (updatedAt === null) throw new Error(`${context}: o campo "updated_at" veio vazio.`);
+  if (updatedAt === null) throw new Error(`${context}: campo "updated_at" vazio.`);
   return {
     id,
     name: text(row, "name", context),

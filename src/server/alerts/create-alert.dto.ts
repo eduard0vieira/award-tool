@@ -87,7 +87,7 @@ export class CreateAlertDto {
   @IsArray({ message: "O campo operators deve ser uma lista de companhias." })
   @ArrayMinSize(1, { message: "O campo operators precisa de pelo menos uma companhia." })
   @ArrayMaxSize(2, {
-    message: "As datas desse alerta têm voos de mais de duas companhias. Filtre os voos por companhia para o alerta dizer quem opera.",
+    message: "Alerta com voos de mais de duas companhias. Filtre os voos por companhia para identificar a operadora.",
   })
   @ValidateNested({ each: true })
   @Type(() => OperatorDto)

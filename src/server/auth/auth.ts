@@ -103,7 +103,7 @@ export function createAuth(prisma: PrismaClient, machineCredentials: Credentials
       res.redirect(302, `/login?next=${encodeURIComponent(req.originalUrl)}`);
       return;
     }
-    res.status(401).json({ error: "Sessão expirada ou ausente. Entre de novo." });
+    res.status(401).json({ error: "Sessão expirada ou ausente. Faça login novamente." });
   };
 
   const login = async (req: Request, res: Response) => {

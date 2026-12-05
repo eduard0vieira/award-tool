@@ -139,7 +139,7 @@ export class SearchHistory implements OnModuleInit {
     }
     const rows = [...byLeg.values()];
     const first = rows[0];
-    if (!first?.groupArgs) throw new NotFoundException("Essa busca não está no histórico.");
+    if (!first?.groupArgs) throw new NotFoundException("Busca não encontrada no histórico.");
     return {
       id: groupId,
       source: first.source,

@@ -89,7 +89,7 @@ describe("portal store", () => {
 
   test("a refused login says so", async () => {
     fake.loginStatus = 400;
-    await assert.rejects(store().readRoutes(), /login no portal falhou \(HTTP 400: Invalid login credentials\)/);
+    await assert.rejects(store().readRoutes(), /falha no login \(HTTP 400: Invalid login credentials\)/);
   });
 
   test("a token the portal stops accepting gets one fresh login", async () => {

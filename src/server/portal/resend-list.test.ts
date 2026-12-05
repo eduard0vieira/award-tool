@@ -97,7 +97,7 @@ describe("portal recipes", () => {
   test("a recipe without its programs is an error", () => {
     const raw = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-recipes.json"), "utf8"))[0];
     delete raw.config.sources;
-    assert.throws(() => readPortalRecipe(raw), /config: o campo "sources" não veio do portal/);
+    assert.throws(() => readPortalRecipe(raw), /config: campo "sources" ausente no portal/);
   });
 
   test("an entry takes the newest recipe of its routes and counts the others", () => {
@@ -121,13 +121,13 @@ describe("portal rows", () => {
   test("a missing field is an error naming it, not a default", () => {
     const raw = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8"))[1];
     delete raw.companhia;
-    assert.throws(() => readPortalRoute(raw), /"companhia" não veio do portal/);
+    assert.throws(() => readPortalRoute(raw), /"companhia" ausente no portal/);
   });
 
   test("a sent row without a snapshot airline is an error", () => {
     const raw = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8"))[0];
     delete raw.rota_snapshot.companhia;
-    assert.throws(() => readSentLogRow(raw), /rota_snapshot: o campo "companhia"/);
+    assert.throws(() => readSentLogRow(raw), /rota_snapshot: campo "companhia"/);
   });
 });
 

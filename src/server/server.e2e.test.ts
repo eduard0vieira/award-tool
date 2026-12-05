@@ -241,7 +241,7 @@ describe("server without auth", () => {
     for (const path of ["state", "events"]) {
       const response = await fetch(`${url}/api/searches/missing/${path}`);
       assert.equal(response.status, 404);
-      assert.deepEqual(await response.json(), { error: "Busca não existe mais." });
+      assert.deepEqual(await response.json(), { error: "Busca não encontrada." });
     }
     assert.equal((await post(`${url}/api/searches/missing/cancel`)).status, 404);
   });
@@ -283,7 +283,7 @@ describe("server with auth", () => {
     }
     const api = await fetch(`${url}/api/searches/x/state`);
     assert.equal(api.status, 401);
-    assert.match((await api.json()).error, /Entre de novo/);
+    assert.match((await api.json()).error, /Faça login novamente/);
     assert.equal(api.headers.get("www-authenticate"), null);
   });
 

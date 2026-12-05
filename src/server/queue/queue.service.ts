@@ -72,7 +72,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
   async add(body: QueueItemDto, actor?: Actor) {
     if (!LANES[body.source]) {
-      throw new BadRequestException(`A fila não roda buscas de "${body.source}". Use uma destas: ${Object.keys(LANES).join(", ")}.`);
+      throw new BadRequestException(`Fila: fonte "${body.source}" não suportada. Use uma destas: ${Object.keys(LANES).join(", ")}.`);
     }
     const id = randomUUID();
     // Checked now, with the person still at the screen, not when it runs at night.
@@ -110,12 +110,12 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
   async cancel(id: string) {
     const item = await this.prisma.queueItem.findUnique({ where: { id } });
-    if (!item) throw new NotFoundException("Esse item não está na fila.");
+    if (!item) throw new NotFoundException("Item não encontrado na fila.");
     if (item.status === "waiting") {
       await this.finish(id, { status: "cancelled", finishedAt: new Date() });
       return;
     }
-    if (item.status !== "running") throw new ConflictException("Esse item já terminou.");
+    if (item.status !== "running") throw new ConflictException("Item já concluído.");
     this.cancelRequested.add(id);
     // Only this item's own leg: a joined leg is someone else's search too.
     if (item.jobId && this.ownJobs.has(item.jobId)) {
@@ -129,7 +129,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
   async runNow(id: string) {
     const updated = await this.prisma.queueItem.updateMany({ where: { id, status: "waiting" }, data: { runAfter: new Date() } });
-    if (updated.count === 0) throw new ConflictException("Só um item aguardando pode rodar agora.");
+    if (updated.count === 0) throw new ConflictException("Apenas itens aguardando podem ser executados agora.");
     this.feed.queueChanged();
     if (this.autoRun) void this.runDue();
   }
@@ -234,7 +234,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
             if (!(err instanceof ConflictException)) throw err;
           }
         }
-        resolve({ status: "error", error: `A busca passou de ${LEG_MAX_MS / 3_600_000} h e foi parada pela fila.` });
+        resolve({ status: "error", error: `Busca interrompida pela fila após ${LEG_MAX_MS / 3_600_000} h.` });
       }, LEG_MAX_MS);
       deadline.unref();
       const subscription = job.events.subscribe({

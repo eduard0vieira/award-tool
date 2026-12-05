@@ -43,7 +43,7 @@ export class JobStore {
 
   get(jobId: string): Job {
     const job = this.jobs.get(jobId);
-    if (!job) throw new NotFoundException("Busca não existe mais.");
+    if (!job) throw new NotFoundException("Busca não encontrada.");
     return job;
   }
 
@@ -105,7 +105,7 @@ export class JobStore {
 
   cancel(jobId: string) {
     const job = this.get(jobId);
-    if (ended(job)) throw new ConflictException("Essa busca já terminou.");
+    if (ended(job)) throw new ConflictException("Busca já concluída.");
     job.cancelled = true;
     // Waiting on an open question would hold a browser slot for nothing.
     job.answer?.(false);
@@ -115,9 +115,9 @@ export class JobStore {
 
   answer(jobId: string, questionId: string | undefined, proceed: boolean) {
     const job = this.get(jobId);
-    if (!job.question || !job.answer) throw new ConflictException("Não há pergunta em aberto nessa busca.");
+    if (!job.question || !job.answer) throw new ConflictException("Nenhuma pergunta pendente nesta busca.");
     // An answer from a stale tab or a double click must not land on a newer question.
-    if (questionId && questionId !== job.question.id) throw new ConflictException("Essa pergunta já foi respondida.");
+    if (questionId && questionId !== job.question.id) throw new ConflictException("Pergunta já respondida.");
     job.answer(proceed);
   }
 
@@ -184,7 +184,7 @@ export class JobStore {
         resolve(proceed);
       };
       const deadline = setTimeout(() => {
-        console.log(`[${jobId}] ninguém respondeu em ${Math.round(config.answerTimeoutMs / 60000)} min. Parando a busca.`);
+        console.log(`[${jobId}] sem resposta em ${Math.round(config.answerTimeoutMs / 60000)} min. Busca interrompida.`);
         settle(false);
       }, config.answerTimeoutMs);
       job.answer = settle;

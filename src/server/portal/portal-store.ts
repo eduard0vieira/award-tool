@@ -85,13 +85,13 @@ export class SupabasePortalStore implements PortalStore {
     const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
     if (!response.ok) {
       const reason = body?.msg ?? body?.error_description ?? body?.error_code ?? "sem detalhe";
-      throw new PortalError(`O login no portal falhou (HTTP ${response.status}: ${reason}). Confira PORTAL_EMAIL e PORTAL_PASSWORD no .env.`, response.status);
+      throw new PortalError(`Portal: falha no login (HTTP ${response.status}: ${reason}). Confira PORTAL_EMAIL e PORTAL_PASSWORD no .env.`, response.status);
     }
     const accessToken = body?.access_token;
     const expiresIn = body?.expires_in;
     const userId = (body?.user as Record<string, unknown> | undefined)?.id;
     if (typeof accessToken !== "string" || typeof expiresIn !== "number" || typeof userId !== "string") {
-      throw new PortalError("O login no portal respondeu sem access_token, expires_in ou user.id.");
+      throw new PortalError("Portal: resposta de login sem access_token, expires_in ou user.id.");
     }
     return { accessToken, userId, expiresAt: Date.now() + (expiresIn - 60) * 1000 };
   }
@@ -114,7 +114,7 @@ export class SupabasePortalStore implements PortalStore {
     }
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      throw new PortalError(`O portal recusou ${init.method ?? "GET"} ${path.split("?")[0]} (HTTP ${response.status}): ${detail.slice(0, 300)}`, response.status);
+      throw new PortalError(`Portal: ${init.method ?? "GET"} ${path.split("?")[0]} recusado (HTTP ${response.status}): ${detail.slice(0, 300)}`, response.status);
     }
     return response;
   }
@@ -128,10 +128,10 @@ export class SupabasePortalStore implements PortalStore {
       });
       const range = response.headers.get("content-range");
       const match = range?.match(/\/(\d+)$/);
-      if (!match) throw new PortalError(`${table}: o portal não disse quantas linhas a tabela tem (content-range "${range}").`);
+      if (!match) throw new PortalError(`${table}: total de linhas ausente na resposta do portal (content-range "${range}").`);
       total = Number(match[1]);
       const page = (await response.json()) as unknown;
-      if (!Array.isArray(page)) throw new PortalError(`${table}: o portal não devolveu uma lista.`);
+      if (!Array.isArray(page)) throw new PortalError(`${table}: resposta do portal não é uma lista.`);
       if (page.length === 0 && rows.length < total) {
         throw new PortalError(`${table}: página vazia depois de ${rows.length} de ${total} linhas.`);
       }
@@ -143,7 +143,7 @@ export class SupabasePortalStore implements PortalStore {
   async readRoutes(): Promise<PortalRoute[]> {
     const rows = await this.readAll("routes", "created_at.asc");
     if (rows.length === 0) {
-      throw new PortalError("O portal devolveu 0 trechos. Isso é o que acontece quando o login não tem permissão de leitura, não um portal vazio.");
+      throw new PortalError("Portal: 0 trechos retornados. Indica login sem permissão de leitura, não portal vazio.");
     }
     return rows.map(readPortalRoute);
   }
@@ -173,7 +173,7 @@ export class SupabasePortalStore implements PortalStore {
     });
     const body = (await response.json()) as unknown;
     const id = Array.isArray(body) ? (body[0] as Record<string, unknown> | undefined)?.id : undefined;
-    if (typeof id !== "string") throw new PortalError("O portal aceitou o envio mas não devolveu o id da linha gravada.");
+    if (typeof id !== "string") throw new PortalError("Portal: envio aceito sem o id da linha gravada.");
     return { id };
   }
 
@@ -192,7 +192,7 @@ export class SupabasePortalStore implements PortalStore {
     for (const id of routeIds) {
       const path = `routes?id=eq.${encodeURIComponent(id)}`;
       const rows = (await (await this.request(`${path}&select=programas`)).json()) as unknown;
-      if (!Array.isArray(rows) || rows.length !== 1) throw new PortalError(`O trecho ${id} do portal não foi encontrado para atualizar os programas.`);
+      if (!Array.isArray(rows) || rows.length !== 1) throw new PortalError(`Portal: trecho ${id} não encontrado para atualizar os programas.`);
       const merged = mergePortalPrograms((rows[0] as Record<string, unknown>).programas, programs, `Trecho ${id} do portal`);
       await this.request(path, {
         method: "PATCH",
