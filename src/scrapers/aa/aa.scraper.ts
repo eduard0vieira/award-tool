@@ -121,9 +121,8 @@ export async function startAaSession(headless = false): Promise<AaSession> {
   if (/access denied/i.test(await session.page.title())) {
     throw new Error(
       session.viaCdp
-        ? "AA bloqueou o acesso mesmo pelo Chrome do usuário. Aguarde alguns minutos antes de repetir."
-        : "A AA bloqueou o acesso ao navegador do bot. Rode `npm run chrome` no terminal pra o bot buscar " +
-          "numa aba do seu próprio navegador, que costuma passar.",
+        ? "AA: acesso bloqueado também no Chrome do usuário. Aguarde alguns minutos antes de repetir."
+        : "AA: acesso bloqueado no navegador do bot. Rode `npm run chrome` para a busca usar uma aba do Chrome do usuário.",
     );
   }
 
@@ -188,7 +187,7 @@ class AaCalendarStatusError extends Error {
     readonly status: number,
     departureDate: string,
   ) {
-    super(`Calendário respondeu com status ${status} (mês de ${departureDate}).`);
+    super(`AA: calendário respondeu HTTP ${status} (mês de ${departureDate}).`);
   }
 }
 
@@ -196,7 +195,7 @@ const isBlock = (err: unknown) => err instanceof AaCalendarStatusError && err.st
 
 class BeyondSaleWindowError extends Error {
   constructor(departureDate: string) {
-    super(`Mês de ${departureDate} está além do período de venda da AA.`);
+    super(`AA: mês de ${departureDate} fora do período de venda.`);
   }
 }
 
@@ -219,18 +218,18 @@ type CalendarResponse = {
 async function openResultsPage(page: Page, params: AaSearchParams, firstDate: string, onLog: OnLog) {
   const url = aaSearchUrl(params, firstDate);
 
-  onLog(`Abrindo busca de prêmios ${params.origin} → ${params.destination}...`);
+  onLog(`AA: abrindo busca de prêmios ${params.origin} → ${params.destination}.`);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   // The deep link redirects on its own before the results: reading the page
   // in the middle of that ("Execution context was destroyed") failed a search.
   await page.waitForURL(/choose-flights/, { timeout: 30_000 }).catch((error: Error) => {
-    onLog(`A AA não chegou à página de resultados em 30s (${error.message.split("\n")[0]}).`);
+    onLog(`AA: página de resultados não carregou em 30 s (${error.message.split("\n")[0]}).`);
   });
   await page.waitForTimeout(8000);
 
   if (/access denied/i.test(await page.title())) {
     throw new Error(
-      "AA bloqueou o acesso (Access Denied). Aguarde alguns minutos e repita; se persistir, aumente AA_SEARCH_INTERVAL_MS no .env.",
+      "AA: acesso bloqueado (Access Denied). Aguarde alguns minutos e repita; se persistir, aumente AA_SEARCH_INTERVAL_MS no .env.",
     );
   }
   if (!page.url().includes("choose-flights")) {
@@ -238,7 +237,7 @@ async function openResultsPage(page: Page, params: AaSearchParams, firstDate: st
     await page.waitForLoadState("domcontentloaded");
     const pageText = await page.evaluate(() => document.body.innerText.slice(0, 400));
     throw new Error(
-      `A busca não chegou à página de resultados (URL: ${page.url()}). Confira se a rota ${params.origin} → ${params.destination} existe. Texto da página: ${pageText.slice(0, 150)}`,
+      `AA: busca não chegou à página de resultados (URL: ${page.url()}). Confira se a rota ${params.origin} → ${params.destination} existe. Texto da página: ${pageText.slice(0, 150)}`,
     );
   }
 }
@@ -274,7 +273,7 @@ async function fetchMonth(page: Page, params: AaSearchParams, departureDate: str
     if (reasons.some((reason) => /outside of available schedule/i.test(reason))) {
       throw new BeyondSaleWindowError(departureDate);
     }
-    throw new Error(`A AA recusou a busca: ${reasons.join(" ") || badRequest.message || result.text.slice(0, 200)}`);
+    throw new Error(`AA: busca recusada (${reasons.join(" ") || badRequest.message || result.text.slice(0, 200)}).`);
   }
   if (result.status !== 200) {
     throw new AaCalendarStatusError(result.status, departureDate);
@@ -284,7 +283,7 @@ async function fetchMonth(page: Page, params: AaSearchParams, departureDate: str
   try {
     body = JSON.parse(result.text) as CalendarResponse;
   } catch {
-    throw new Error(`Calendário devolveu uma resposta que não é JSON (mês de ${departureDate}).`);
+    throw new Error(`AA: calendário em formato diferente de JSON (mês de ${departureDate}).`);
   }
   // 309 is NOT a failure: it means "no award this month on this route", sent
   // with HTTP 200, `calendarMonths: []` and `lowestMonthlyPrice: 0`. Measured on
@@ -296,7 +295,7 @@ async function fetchMonth(page: Page, params: AaSearchParams, departureDate: str
   // reported "no availability" for the WHOLE year, hiding dozens of real dates.
   if (body.error === "309") return [];
   if (body.error) {
-    throw new Error(`Calendário devolveu erro: ${body.error}`);
+    throw new Error(`AA: erro no calendário (${body.error}).`);
   }
 
   const today = isoDate(new Date());
@@ -343,7 +342,7 @@ export async function searchAaYear(
 
   for (let i = 0; i < dates.length; i++) {
     if (shouldStop()) {
-      onLog("Busca cancelada. Devolvendo os meses já consultados.");
+      onLog("Busca cancelada. Resultado parcial com os meses já consultados.");
       break;
     }
     const departureDate = dates[i]!;
@@ -361,7 +360,7 @@ export async function searchAaYear(
         succeeded = true;
       } catch (err) {
         if (err instanceof BeyondSaleWindowError) {
-          onLog(`Mês ${monthLabel} ainda não está à venda. Fim da varredura.`);
+          onLog(`Mês ${monthLabel} fora do período de venda. Varredura encerrada.`);
           beyondSaleWindow = true;
           break;
         }
@@ -369,8 +368,8 @@ export async function searchAaYear(
         if (isBlock(err) && attempt < MAX_BLOCK_RETRIES) {
           const waitMs = BLOCK_COOLDOWN_MS * attempt;
           const waitMin = Math.round((waitMs / 60000) * 10) / 10;
-          onNotice(`A AA bloqueou temporariamente (403). Esperando ${waitMin} min antes de tentar de novo...`);
-          onLog(`Bloqueio 403 no mês ${monthLabel}; cooldown de ${waitMin} min (tentativa ${attempt}).`);
+          onNotice(`AA: bloqueio temporário (HTTP 403). Nova tentativa em ${waitMin} min.`);
+          onLog(`AA: bloqueio 403 no mês ${monthLabel}. Espera de ${waitMin} min (tentativa ${attempt}).`);
           await page.waitForTimeout(waitMs);
           onNotice("");
         } else {
@@ -388,7 +387,7 @@ export async function searchAaYear(
     } else {
       consecutiveFailures++;
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILED_MONTHS) {
-        onLog(`${consecutiveFailures} meses seguidos falharam. Parando por aqui e devolvendo o que já foi coletado.`);
+        onLog(`${consecutiveFailures} meses seguidos com falha. Varredura interrompida.`);
         break;
       }
     }
@@ -444,7 +443,7 @@ export async function countAaSeats(
       }
     }
     for (const date of stillStanding) seats.set(date, passengers);
-    onLog(`${passengers} passageiros: ${stillStanding.length} dia(s) ainda com assento pelo mesmo valor.`);
+    onLog(`${passengers} passageiros: ${stillStanding.length} dia(s) com assento pelo mesmo valor.`);
     standing = stillStanding;
   }
   return { seats, failedMonths, stopped: false };
@@ -457,7 +456,7 @@ async function fetchMonthRetryingBlock(page: Page, params: AaSearchParams, depar
     return await fetchMonth(page, params, departureDate);
   } catch (err) {
     if (!isBlock(err)) throw err;
-    onLog(`Bloqueio 403 ao contar assentos; esperando ${BLOCK_COOLDOWN_MS / 60000} min.`);
+    onLog(`AA: bloqueio 403 na contagem de assentos. Espera de ${BLOCK_COOLDOWN_MS / 60000} min.`);
     await page.waitForTimeout(BLOCK_COOLDOWN_MS);
     await aaRateLimiter.waitTurn();
     return fetchMonth(page, params, departureDate);

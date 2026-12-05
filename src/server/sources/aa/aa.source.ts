@@ -49,8 +49,8 @@ export class AaSource implements SearchSource<AaSearchDto> {
       const firstFailure = failedMonths[0];
       if (firstFailure) {
         notices.push(
-          `${failedMonths.length} mês(es) não puderam ser buscados. O resultado abaixo é parcial. ` +
-            `Primeira falha (${firstFailure.month}): ${firstFailure.error}`,
+          `Cobertura parcial: ${failedMonths.length} mês(es) não consultados ` +
+            `(primeira falha em ${firstFailure.month}: ${firstFailure.error.replace(/\.$/, "")}).`,
         );
       }
 
@@ -58,25 +58,25 @@ export class AaSource implements SearchSource<AaSearchDto> {
       let seats: Map<string, number> | undefined;
       if (request.countSeats) {
         const shown = days.filter((day) => ceiling == null || day.miles <= ceiling);
-        job.notice("Contando assentos: buscando de novo com mais passageiros…");
+        job.notice("Contagem de assentos: nova busca com mais passageiros…");
         const count = await countAaSeats(page, params, shown, job.log, job.shouldStop);
         job.notice("");
         seats = count.seats;
         const firstCountFailure = count.failedMonths[0];
         if (firstCountFailure) {
           notices.push(
-            `A contagem de assentos falhou em ${count.failedMonths.length} mês(es); nesses meses o número é o mínimo garantido. ` +
-              `Primeira falha (${firstCountFailure.month}): ${firstCountFailure.error}`,
+            `Contagem de assentos com falha em ${count.failedMonths.length} mês(es); nesses meses o número é o mínimo garantido ` +
+              `(primeira falha em ${firstCountFailure.month}: ${firstCountFailure.error.replace(/\.$/, "")}).`,
           );
         }
-        if (count.stopped) notices.push("A contagem de assentos foi cancelada; os números mostrados são o mínimo garantido");
+        if (count.stopped) notices.push("Contagem de assentos cancelada; os números mostrados são o mínimo garantido.");
       }
 
       const section = {
         label: AA_CABIN_LABELS[cabin],
         ...buildAaReport(days, ceiling, { origin, destination, passengers, cabin }, seats),
       };
-      const partialNotice = notices.length > 0 ? notices.join(". ") : undefined;
+      const partialNotice = notices.length > 0 ? notices.join(" ") : undefined;
 
       recordSearch(jobId, {
         source: "AA",
