@@ -5408,24 +5408,50 @@ function smilesQueueArgs(entry) {
   return [entry.origin, entry.destination, ceilings, entry.roundTrip, {}, true];
 }
 
+// One search per route: the guide reads every cabin in a single Seats Aero call,
+// so a route alerted in two cabins merges both ceilings.
+function mergedSmilesArgs(entries) {
+  const byRoute = new Map();
+  for (const entry of entries) {
+    const [origin, destination, ceilings, roundTrip, period, guided] = smilesQueueArgs(entry);
+    const key = `${origin}-${destination}`;
+    const merged = byRoute.get(key);
+    if (!merged) {
+      byRoute.set(key, [origin, destination, ceilings, roundTrip, period, guided]);
+      continue;
+    }
+    for (const [cabin, miles] of Object.entries(ceilings)) {
+      if (miles != null) merged[2][cabin] = Math.max(miles, merged[2][cabin] ?? 0);
+    }
+    merged[3] = merged[3] || roundTrip;
+  }
+  return [...byRoute.values()];
+}
+
 async function queueSmilesFromAlerts(entries) {
   const response = await apiFetch("/api/queue");
   const items = await response.json().catch(() => null);
   if (!response.ok || !Array.isArray(items)) throw new Error(items?.error || "Não deu para ler a fila.");
-  const busy = new Set(
-    items.filter((item) => item.source === "smiles" && (item.status === "waiting" || item.status === "running")).map((item) => `${item.args[0]}-${item.args[1]}`),
-  );
+  const busy = new Set();
+  for (const item of items) {
+    if (item.source !== "smiles" || (item.status !== "waiting" && item.status !== "running")) continue;
+    for (const [cabin, miles] of Object.entries(item.args[2] || {})) {
+      if (miles != null) busy.add(`${item.args[0]}-${item.args[1]}-${cabin}`);
+    }
+  }
   const runAfter = queueRunAfter();
   let queued = 0;
   let skipped = 0;
   let when = null;
-  for (const entry of entries) {
-    const args = smilesQueueArgs(entry);
-    const key = `${entry.origin}-${entry.destination}`;
-    if (busy.has(key)) {
+  for (const args of mergedSmilesArgs(entries)) {
+    const [origin, destination, ceilings] = args;
+    const cabins = Object.keys(ceilings).filter((cabin) => ceilings[cabin] != null);
+    const fresh = cabins.filter((cabin) => !busy.has(`${origin}-${destination}-${cabin}`));
+    if (fresh.length === 0) {
       skipped++;
       continue;
     }
+    for (const cabin of cabins) if (!fresh.includes(cabin)) ceilings[cabin] = null;
     const added = await apiFetch("/api/queue", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -5438,8 +5464,8 @@ async function queueSmilesFromAlerts(entries) {
       }),
     });
     const body = await added.json().catch(() => null);
-    if (!added.ok) throw new Error(`${queued} entraram na fila; ${key} falhou: ${body?.error || `o servidor respondeu ${added.status}`}`);
-    busy.add(key);
+    if (!added.ok) throw new Error(`${queued} entraram na fila; ${origin}-${destination} falhou: ${body?.error || `o servidor respondeu ${added.status}`}`);
+    for (const cabin of fresh) busy.add(`${origin}-${destination}-${cabin}`);
     queued++;
     when = new Date(body.runAfter);
   }
@@ -5729,9 +5755,9 @@ function drawResend() {
 
   resendSmilesEntries = stale.filter((entry) => smilesQueueArgs(entry));
   const withoutSmiles = stale.length - resendSmilesEntries.length;
-  resendQueueSmilesButton.disabled = resendSmilesEntries.length === 0;
-  resendQueueSmilesButton.textContent =
-    resendSmilesEntries.length > 0 ? `Pôr ${plural(resendSmilesEntries.length, "trecho", "trechos")} na fila da Smiles` : "Pôr na fila da Smiles";
+  const smilesRoutes = mergedSmilesArgs(resendSmilesEntries).length;
+  resendQueueSmilesButton.disabled = smilesRoutes === 0;
+  resendQueueSmilesButton.textContent = smilesRoutes > 0 ? `Pôr ${plural(smilesRoutes, "trecho", "trechos")} na fila da Smiles` : "Pôr na fila da Smiles";
   resendQueueHint.textContent =
     `Busca guiada pelo Seats Aero, com o valor da Smiles do último alerta como teto; roda ${queueWhenText(queueRunAfter() ?? new Date())} (horário da aba Fila).` +
     (withoutSmiles > 0 ? ` ${plural(withoutSmiles, "trecho mostrado fica", "trechos mostrados ficam")} de fora: sem valor da Smiles no último alerta ou cabine que a Smiles não vende.` : "");
@@ -5775,7 +5801,7 @@ function drawResend() {
 resendQueueSmilesButton.addEventListener("click", async () => {
   const entries = resendSmilesEntries;
   const when = queueWhenText(queueRunAfter() ?? new Date());
-  if (!window.confirm(`Pôr ${plural(entries.length, "busca guiada", "buscas guiadas")} da Smiles na fila, para rodar ${when}?`)) return;
+  if (!window.confirm(`Pôr ${plural(mergedSmilesArgs(entries).length, "busca guiada", "buscas guiadas")} da Smiles na fila, para rodar ${when}?`)) return;
   resendQueueSmilesButton.disabled = true;
   try {
     showNotice(resendNotice, queuedSmilesText(await queueSmilesFromAlerts(entries)));
