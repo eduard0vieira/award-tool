@@ -183,6 +183,17 @@ function calendarRequestBody(params: AaSearchParams, departureDate: string) {
   };
 }
 
+class AaCalendarStatusError extends Error {
+  constructor(
+    readonly status: number,
+    departureDate: string,
+  ) {
+    super(`Calendário respondeu com status ${status} (mês de ${departureDate}).`);
+  }
+}
+
+const isBlock = (err: unknown) => err instanceof AaCalendarStatusError && err.status === 403;
+
 class BeyondSaleWindowError extends Error {
   constructor(departureDate: string) {
     super(`Mês de ${departureDate} está além do período de venda da AA.`);
@@ -266,7 +277,7 @@ async function fetchMonth(page: Page, params: AaSearchParams, departureDate: str
     throw new Error(`A AA recusou a busca: ${reasons.join(" ") || badRequest.message || result.text.slice(0, 200)}`);
   }
   if (result.status !== 200) {
-    throw new Error(`Calendário respondeu com status ${result.status} (mês de ${departureDate}).`);
+    throw new AaCalendarStatusError(result.status, departureDate);
   }
 
   let body: CalendarResponse;
@@ -355,8 +366,7 @@ export async function searchAaYear(
           break;
         }
         const message = err instanceof Error ? err.message : String(err);
-        const looksBlocked = /status 403/.test(message);
-        if (looksBlocked && attempt < MAX_BLOCK_RETRIES) {
+        if (isBlock(err) && attempt < MAX_BLOCK_RETRIES) {
           const waitMs = BLOCK_COOLDOWN_MS * attempt;
           const waitMin = Math.round((waitMs / 60000) * 10) / 10;
           onNotice(`A AA bloqueou temporariamente (403). Esperando ${waitMin} min antes de tentar de novo...`);
@@ -446,7 +456,7 @@ async function fetchMonthRetryingBlock(page: Page, params: AaSearchParams, depar
   try {
     return await fetchMonth(page, params, departureDate);
   } catch (err) {
-    if (!(err instanceof Error) || !/status 403/.test(err.message)) throw err;
+    if (!isBlock(err)) throw err;
     onLog(`Bloqueio 403 ao contar assentos; esperando ${BLOCK_COOLDOWN_MS / 60000} min.`);
     await page.waitForTimeout(BLOCK_COOLDOWN_MS);
     await aaRateLimiter.waitTurn();
