@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
 import { readPortalRecipe, readPortalRoute, readSentLogRow, recipeCeiling } from "./portal-rows.ts";
-import { buildResendList } from "./resend-list.ts";
+import { buildResendList, smilesFromAlert } from "./resend-list.ts";
 
 const routes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8")).map(readPortalRoute);
 const log = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8")).map(readSentLogRow);
@@ -130,3 +130,33 @@ describe("portal rows", () => {
     assert.throws(() => readSentLogRow(raw), /rota_snapshot: o campo "companhia"/);
   });
 });
+
+describe("smiles value of the last alert", () => {
+  const list = buildResendList(routes, log, [], now, 7, []);
+  const entry = (name: string) => [...list.stale, ...list.neverSent].find((candidate) => label(candidate) === name)!;
+
+  test("takes the top of the range the alert showed", () => {
+    assert.deepEqual(entry("FOR-LIS Air France Executiva").smiles, { kind: "miles", miles: 621500 });
+  });
+
+  test("takes the single value when the alert showed one", () => {
+    assert.deepEqual(entry("GRU-MIA American Airlines Primeira Classe").smiles, { kind: "miles", miles: 300000 });
+  });
+
+  test("a route whose alert had no smiles has none", () => {
+    assert.equal(entry("FCO-DXB ITA Airways Executiva").smiles, null);
+  });
+
+  test("a value in another unit is unreadable, not a ceiling", () => {
+    assert.deepEqual(smilesFromAlert([{ name: "Smiles", unit: "Avios", miles: "203700", milesMax: "211300" }]), { kind: "unreadable", text: "203700 a 211300 Avios" });
+  });
+
+  test("an old row with miles as a number and no range still reads", () => {
+    const route = readPortalRoute({ ...rawRoute(), programas: [{ name: "Smiles", unit: "milhas", miles: 95000 }] });
+    assert.deepEqual(smilesFromAlert(route.programs), { kind: "miles", miles: 95000 });
+  });
+});
+
+function rawRoute() {
+  return JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8"))[0];
+}

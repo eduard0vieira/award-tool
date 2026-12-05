@@ -1,6 +1,7 @@
 import type { DateText } from "./route-dates.ts";
 
-export type PortalProgram = { name: string; unit: string; miles: string };
+// `milesMax` is the top of the range the alert showed ("134K a 200K"); empty when it showed one value.
+export type PortalProgram = { name: string; unit: string; miles: string; milesMax: string };
 
 export type PortalRoute = {
   id: string;
@@ -81,8 +82,10 @@ function readPrograms(row: Row, context: string): PortalProgram[] {
       if (typeof value !== "string") throw new Error(`${itemContext}: o campo "${name}" não é texto (${JSON.stringify(value)}).`);
       return value.trim();
     };
-    // Older rows keep "miles" as a number, newer ones as text.
-    return { name: read("name"), unit: read("unit"), miles: read("miles", true) };
+    // Older rows keep "miles" as a number, newer ones as text, and have no
+    // "milesMax"; the portal itself shows a range only when it is filled.
+    const hasMax = "milesMax" in (item as Row) && (item as Row).milesMax !== null;
+    return { name: read("name"), unit: read("unit"), miles: read("miles", true), milesMax: hasMax ? read("milesMax", true) : "" };
   });
 }
 

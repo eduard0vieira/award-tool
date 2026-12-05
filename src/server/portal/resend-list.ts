@@ -15,6 +15,20 @@ export type ResendRecipe = {
   others: number;
 };
 
+// The Smiles value of the route's last alert, the ceiling a queued Smiles
+// search uses: the top of the range when the alert showed one.
+export type SmilesFromAlert = { kind: "miles"; miles: number } | { kind: "unreadable"; text: string } | null;
+
+export function smilesFromAlert(programs: PortalProgram[]): SmilesFromAlert {
+  const smiles = programs.find((program) => program.name.trim().toLowerCase() === "smiles" && program.miles !== "");
+  if (!smiles) return null;
+  const values = [smiles.miles, smiles.milesMax].filter((value) => value !== "");
+  if (smiles.unit.trim().toLowerCase() !== "milhas" || values.some((value) => !/^\d+$/.test(value))) {
+    return { kind: "unreadable", text: `${values.join(" a ")} ${smiles.unit}`.trim() };
+  }
+  return { kind: "miles", miles: Math.max(...values.map(Number)) };
+}
+
 export type ResendEntry = {
   origin: string;
   destination: string;
@@ -29,6 +43,7 @@ export type ResendEntry = {
   dates: DateAssessment;
   programs: PortalProgram[];
   recipe: ResendRecipe | null;
+  smiles: SmilesFromAlert;
 };
 
 export type ResendList = {
@@ -118,6 +133,7 @@ export function buildResendList(
       dates,
       programs: route.programs,
       recipe: null,
+      smiles: null,
     });
   }
 
@@ -134,6 +150,7 @@ export function buildResendList(
   const botByPair = latestBotSearches(botSearches);
   for (const entry of entries.values()) {
     entry.recipe = recipeFor(entry.routeIds, recipes);
+    entry.smiles = smilesFromAlert(entry.programs);
     const searches = [botByPair.get(`${entry.origin}-${entry.destination}`), botByPair.get(`${entry.destination}-${entry.origin}`)];
     const newest = searches.filter((date) => date !== undefined).sort((a, b) => b.getTime() - a.getTime())[0];
     entry.lastBotSearchAt = newest ? newest.toISOString() : null;

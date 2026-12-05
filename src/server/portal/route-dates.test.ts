@@ -63,7 +63,7 @@ describe("portal route dates", () => {
   });
 
   test("reads the programs as the portal lists them", () => {
-    assert.deepEqual(route("VCP", "MDZ").programs, [{ name: "Azul Fidelidade", unit: "pontos", miles: "56000" }]);
+    assert.deepEqual(route("VCP", "MDZ").programs, [{ name: "Azul Fidelidade", unit: "pontos", miles: "56000", milesMax: "128000" }]);
   });
 });
 
