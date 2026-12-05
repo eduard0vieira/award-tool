@@ -18,6 +18,8 @@ class FakeSupabase {
   logins = 0;
   rejectNextToken = false;
   loginStatus = 200;
+  dropNext = 0;
+  dropped: string[] = [];
   requests: { method: string; url: string; body: string }[] = [];
   private token = "";
   private server = http.createServer((req, res) => this.handle(req, res));
@@ -32,6 +34,12 @@ class FakeSupabase {
   }
 
   private handle(req: http.IncomingMessage, res: http.ServerResponse) {
+    if (this.dropNext > 0) {
+      this.dropNext--;
+      this.dropped.push(`${req.method} ${req.url}`);
+      req.socket.destroy();
+      return;
+    }
     let body = "";
     req.on("data", (chunk) => (body += chunk));
     req.on("end", () => {
@@ -77,6 +85,8 @@ describe("portal store", () => {
     fake.sent = realSent;
     fake.requests = [];
     fake.loginStatus = 200;
+    fake.dropNext = 0;
+    fake.dropped = [];
   });
 
   test("reads every route across pages", async () => {
@@ -100,6 +110,26 @@ describe("portal store", () => {
     assert.ok((await store().readSentLog()).length > 0);
     fake.sent = [];
     await assert.rejects(store().readSentLog(), /0 envios/);
+  });
+
+  test("a dropped connection on a read gets one more try", async () => {
+    const portal = store();
+    await portal.readRoutes();
+    fake.dropNext = 1;
+    assert.ok((await portal.readRoutes()).length > 0);
+    assert.equal(fake.dropped.length, 1);
+  });
+
+  test("a dropped connection on a write is not retried and says to check the portal", async () => {
+    const portal = store();
+    await portal.readRoutes();
+    fake.requests = [];
+    fake.dropNext = 1;
+    await assert.rejects(
+      portal.recordSent({ routeId: "route-1", snapshot: {}, outboundText: "Dez 2026: 07 (7)", returnText: "", group: "especiais", note: "teste" }),
+      /sem conexão \(POST alertas_enviados\).*Confira no portal/,
+    );
+    assert.equal(fake.requests.length, 0);
   });
 
   test("a refused login says so", async () => {

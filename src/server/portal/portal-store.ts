@@ -64,6 +64,13 @@ export class UnconfiguredPortalStore implements PortalStore {
 type Session = { accessToken: string; userId: string; expiresAt: number };
 
 const PAGE_SIZE = 500;
+const RETRY_DELAY_MS = 1000;
+
+// Node's fetch says only "fetch failed"; the network code sits in the cause.
+function connectionCause(err: TypeError): string {
+  const cause = err.cause as { code?: string; message?: string } | undefined;
+  return cause?.code ?? cause?.message ?? err.message;
+}
 
 // Talks to the portal's Supabase through its REST API with a person's portal
 // login: the publishable key alone passes the request but RLS hides every row,
@@ -76,12 +83,32 @@ export class SupabasePortalStore implements PortalStore {
     this.base = config.url.replace(/\/$/, "");
   }
 
+  // A dropped connection on a read gets one more try. A write does not: the first
+  // one may have landed, and a second insert would record the send twice.
+  private async send(url: string, init: RequestInit, label: string, retryable: boolean): Promise<Response> {
+    try {
+      return await fetch(url, init);
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      if (retryable) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        try {
+          return await fetch(url, init);
+        } catch (retryErr) {
+          if (!(retryErr instanceof TypeError)) throw retryErr;
+          throw new PortalError(`Portal: sem conexão (${label}), mesmo depois de uma nova tentativa: ${connectionCause(retryErr)}.`);
+        }
+      }
+      throw new PortalError(`Portal: sem conexão (${label}): ${connectionCause(err)}. Confira no portal se a alteração foi gravada.`);
+    }
+  }
+
   private async login(): Promise<Session> {
-    const response = await fetch(`${this.base}/auth/v1/token?grant_type=password`, {
+    const response = await this.send(`${this.base}/auth/v1/token?grant_type=password`, {
       method: "POST",
       headers: { apikey: this.config.key, "content-type": "application/json" },
       body: JSON.stringify({ email: this.config.email, password: this.config.password }),
-    });
+    }, "login", true);
     const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
     if (!response.ok) {
       const reason = body?.msg ?? body?.error_description ?? body?.error_code ?? "sem detalhe";
@@ -104,10 +131,13 @@ export class SupabasePortalStore implements PortalStore {
   // A token the portal stopped accepting gets one fresh login, then the error stands.
   private async request(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
     const session = await this.currentSession();
-    const response = await fetch(`${this.base}/rest/v1/${path}`, {
-      ...init,
-      headers: { apikey: this.config.key, authorization: `Bearer ${session.accessToken}`, ...init.headers },
-    });
+    const method = init.method ?? "GET";
+    const response = await this.send(
+      `${this.base}/rest/v1/${path}`,
+      { ...init, headers: { apikey: this.config.key, authorization: `Bearer ${session.accessToken}`, ...init.headers } },
+      `${method} ${path.split("?")[0]}`,
+      method === "GET",
+    );
     if (response.status === 401 && !retried) {
       this.session = null;
       return this.request(path, init, true);
