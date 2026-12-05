@@ -127,7 +127,7 @@ describe("portal store", () => {
     fake.dropNext = 1;
     await assert.rejects(
       portal.recordSent({ routeId: "route-1", snapshot: {}, outboundText: "Dez 2026: 07 (7)", returnText: "", group: "especiais", note: "teste" }),
-      /sem conexão \(POST alertas_enviados\).*Confira no portal/,
+      /sem conexão \(POST alertas_enviados, .+\)\. Confira no portal/,
     );
     assert.equal(fake.requests.length, 0);
   });

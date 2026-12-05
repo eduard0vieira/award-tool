@@ -96,10 +96,10 @@ export class SupabasePortalStore implements PortalStore {
           return await fetch(url, init);
         } catch (retryErr) {
           if (!(retryErr instanceof TypeError)) throw retryErr;
-          throw new PortalError(`Portal: sem conexão (${label}), mesmo depois de uma nova tentativa: ${connectionCause(retryErr)}.`);
+          throw new PortalError(`Portal: sem conexão (${label}, ${connectionCause(retryErr)}) após 1 nova tentativa. Tente novamente em alguns minutos.`);
         }
       }
-      throw new PortalError(`Portal: sem conexão (${label}): ${connectionCause(err)}. Confira no portal se a alteração foi gravada.`);
+      throw new PortalError(`Portal: sem conexão (${label}, ${connectionCause(err)}). Confira no portal se a alteração foi gravada.`);
     }
   }
 
