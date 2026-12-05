@@ -48,15 +48,22 @@ type SectionSummary = { label: string; min: number | null; max: number | null; d
 
 type StoredSection = { label?: string; min: number | null; max: number | null; days?: unknown[]; unit?: string; text?: string; emptyReason?: string };
 
-// The three shapes the sources complete with: { legs }, { report: { sections } } and { section }.
+// The shapes the sources complete with: { legs }, { report: { sections } },
+// TAP's { report: { business, economy } } and { section }.
 function storedSections(result: Record<string, unknown>): StoredSection[] | null {
   const legs = result.legs as { label?: string; sections?: StoredSection[] }[] | undefined;
   if (Array.isArray(legs)) {
     if (legs.length === 1) return legs[0]!.sections ?? null;
     return legs.flatMap((leg) => (leg.sections ?? []).map((section) => ({ ...section, label: `${leg.label ?? ""} ${section.label ?? ""}`.trim() })));
   }
-  const report = result.report as { sections?: StoredSection[] } | undefined;
+  const report = result.report as { sections?: StoredSection[]; business?: StoredSection; economy?: StoredSection } | undefined;
   if (Array.isArray(report?.sections)) return report.sections;
+  if (report?.business && report.economy) {
+    return [
+      { ...report.business, label: "Executiva" },
+      { ...report.economy, label: "Econômica" },
+    ];
+  }
   const section = result.section as StoredSection | undefined;
   return section ? [section] : null;
 }

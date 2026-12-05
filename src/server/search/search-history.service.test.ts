@@ -89,6 +89,15 @@ describe("section summaries", () => {
     assert.deepEqual(sectionSummaries({ section: section("Executiva", null) }), [{ label: "Executiva", min: null, max: null, days: 0 }]);
   });
 
+  test("reads the tap report by cabin", () => {
+    const reason = "Nenhuma data da TAP no AwardTool.";
+    const empty = { min: null, max: null, days: [], text: reason, emptyReason: reason };
+    assert.deepEqual(sectionSummaries({ report: { business: { min: 80, max: 95, days: [{}, {}], text: "Mar 2027: 03, 10" }, economy: empty }, appliedCeilings: {} }), [
+      { label: "Executiva", min: 80, max: 95, days: 2 },
+      { label: "Econômica", min: null, max: null, days: 0, emptyReason: reason },
+    ]);
+  });
+
   test("names the leg when there is more than one", () => {
     const legs = [
       { label: "Ida", sections: [section("Econômica", 40)] },

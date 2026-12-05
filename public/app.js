@@ -2282,7 +2282,7 @@ async function showPreviousSearch(legEl, searchId) {
   }
 }
 
-function renderTapLeg(targetEl, label, report) {
+function renderTapLeg(targetEl, label, report, searchId) {
   renderLeg(targetEl, label, "columns", (columns) => {
     for (const [title, columnClass, section, colorClass] of [
       ["Executiva", "column-business", report.business, "cabin-business"],
@@ -2292,7 +2292,7 @@ function renderTapLeg(targetEl, label, report) {
       columns.appendChild(column);
       renderColumn(column, section, colorClass);
     }
-  });
+  }, searchId);
 }
 
 // For sources whose cabins come from the server, so columns are built on the fly.
@@ -2526,7 +2526,7 @@ async function runTapSearch(session, source, legBodies, origin, destination, rou
     if (outbound.partialNotice) partialNotices.push(outbound.partialNotice);
     notices.push(...(outbound.notices || []).map((notice) => (roundTrip ? `Ida: ${notice}` : notice)));
     const outboundLabel = roundTrip ? `Ida: ${origin} → ${destination}` : `${origin} → ${destination}`;
-    renderTapLeg(card.resultEl, outboundLabel, outboundReport);
+    renderTapLeg(card.resultEl, outboundLabel, outboundReport, outbound.searchId);
     card.upgradeLegs.push({
       label: outboundLabel,
       business: outboundReport.business.days,
@@ -2556,7 +2556,7 @@ async function runTapSearch(session, source, legBodies, origin, destination, rou
       notices.push(...(inbound.notices || []).map((notice) => `Volta: ${notice}`));
       if (outbound.appliedCeilings && inbound.coverage) setTapFacts(card, [outbound, inbound]);
       const returnLabel = `Volta: ${destination} → ${origin}`;
-      renderTapLeg(card.resultEl, returnLabel, returnReport);
+      renderTapLeg(card.resultEl, returnLabel, returnReport, inbound.searchId);
       card.upgradeLegs.push({
         label: returnLabel,
         business: returnReport.business.days,
