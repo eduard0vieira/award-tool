@@ -123,7 +123,9 @@ export class SupabasePortalStore implements PortalStore {
     const rows: Record<string, unknown>[] = [];
     let total: number | null = null;
     while (total === null || rows.length < total) {
-      const response = await this.request(`${table}?select=*&order=${order}`, {
+      // The id breaks ties: rows sharing a timestamp have no fixed order between
+      // pages otherwise, and a page boundary there repeats one row and skips another.
+      const response = await this.request(`${table}?select=*&order=${order},id.asc`, {
         headers: { prefer: "count=exact", range: `${rows.length}-${rows.length + PAGE_SIZE - 1}` },
       });
       const range = response.headers.get("content-range");

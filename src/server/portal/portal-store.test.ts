@@ -8,11 +8,13 @@ import { FIXTURES_DIR } from "../../core/paths.ts";
 import { SupabasePortalStore } from "./portal-store.ts";
 
 const realRoutes = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-routes.json"), "utf8"));
+const realSent = JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, "portal-sent-alerts.json"), "utf8"));
 
 // A stand-in for the portal's Supabase: answers like PostgREST does, including
 // RLS hiding every row from a request without a valid user token.
 class FakeSupabase {
   routes: unknown[] = realRoutes;
+  sent: unknown[] = realSent;
   logins = 0;
   rejectNextToken = false;
   loginStatus = 200;
@@ -49,8 +51,9 @@ class FakeSupabase {
         this.rejectNextToken = false;
         return json(401, { code: "PGRST301", message: "JWT expired" });
       }
-      if (req.url!.startsWith("/rest/v1/routes") && req.method === "GET") {
-        const rows = authorized ? this.routes : [];
+      const table = req.url!.startsWith("/rest/v1/routes") ? this.routes : req.url!.startsWith("/rest/v1/alertas_enviados") ? this.sent : null;
+      if (table && req.method === "GET") {
+        const rows = authorized ? table : [];
         const [from, to] = String(req.headers.range).split("-").map(Number);
         const page = rows.slice(from, to! + 1);
         return json(200, page, { "content-range": `${page.length ? `${from}-${from! + page.length - 1}` : "*"}/${rows.length}` });
@@ -71,6 +74,7 @@ describe("portal store", () => {
   after(() => fake.stop());
   beforeEach(() => {
     fake.routes = realRoutes;
+    fake.sent = realSent;
     fake.requests = [];
     fake.loginStatus = 200;
   });
@@ -85,6 +89,11 @@ describe("portal store", () => {
   test("zero routes is an error, never an empty portal", async () => {
     fake.routes = [];
     await assert.rejects(store().readRoutes(), /0 trechos/);
+  });
+
+  test("orders pages by a unique key so a shared timestamp cannot repeat a row", async () => {
+    await store().readRoutes();
+    assert.match(fake.requests.find((request) => request.url.startsWith("/rest/v1/routes"))!.url, /order=created_at\.asc,id\.asc/);
   });
 
   test("a refused login says so", async () => {
