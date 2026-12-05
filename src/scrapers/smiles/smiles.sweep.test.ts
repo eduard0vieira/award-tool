@@ -206,3 +206,37 @@ describe("Smiles guided sweep", () => {
     assert.match(result.gaps[0]!, /bloqueio do Smiles depois de 1 dia/);
   });
 });
+
+describe("Smiles partner flights", () => {
+  const golDay = { status: 200, text: fixture("smiles-real-gol-with-partners.json") };
+  const partnersDay = { status: 200, text: fixture("smiles-real-partners.json") };
+
+  test("asks for the partners when GOL's answer says they fly, and keeps both", async () => {
+    const asked: string[] = [];
+    const page = {
+      evaluate: async (_fn: unknown, { url }: { url: string }) => {
+        const params = new URL(url).searchParams;
+        asked.push(`${params.get("departureDate")} ${params.get("forceCongener")}`);
+        return params.get("forceCongener") === "true" ? partnersDay : golDay;
+      },
+      goto: async () => ({ status: () => 403 }),
+      waitForTimeout: async () => {},
+      context: () => ({ clearCookies: async () => {} }),
+    } as unknown as Page;
+    const day = tomorrowPlus(4);
+
+    const result = await searchSmilesYear(page, { origin: "PTA", destination: "PTB" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [day]);
+
+    assert.deepEqual(asked, [`${day} false`, `${day} true`]);
+    const business = result.days[0]!.flights.filter((flight) => flight.cabin === "business");
+    assert.equal(Math.min(...business.map((flight) => flight.miles)), 192100);
+    assert.ok(business.some((flight) => flight.detail.operatingCarriers?.every((carrier) => carrier.code === "AA")));
+    assert.ok(result.days[0]!.flights.some((flight) => flight.detail.operatingCarriers?.some((carrier) => carrier.code === "G3")));
+  });
+
+  test("a partner-only answer needs no second call", async () => {
+    const { page, asked } = fakePage(() => partnerDay);
+    await searchSmilesYear(page, { origin: "PTC", destination: "PTD" }, { business: 300000 }, () => {}, () => {}, () => false, tenDays, [tomorrowPlus(4)]);
+    assert.equal(asked.length, 1);
+  });
+});

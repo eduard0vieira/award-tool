@@ -208,7 +208,7 @@ async function refreshSmilesSession(page: Page): Promise<void> {
   await page.waitForTimeout(3000);
 }
 
-function searchUrl(route: SmilesRoute, date: string): string {
+function searchUrl(route: SmilesRoute, date: string, partners: boolean): string {
   const query = new URLSearchParams({
     originAirportCode: route.origin.toUpperCase(),
     destinationAirportCode: route.destination.toUpperCase(),
@@ -216,7 +216,7 @@ function searchUrl(route: SmilesRoute, date: string): string {
     adults: "1",
     children: "0",
     infants: "0",
-    forceCongener: "false",
+    forceCongener: String(partners),
   });
   return `${API_HOST}/v1/airlines/search?${query}`;
 }
@@ -245,6 +245,8 @@ type RawFlight = {
   duration?: { hours?: unknown; minutes?: unknown };
 };
 type RawResponse = {
+  resultType?: unknown;
+  hasCongener?: unknown;
   requestedFlightSegmentList?: {
     flightList?: RawFlight[];
     calendarDayList?: { date?: unknown; miles?: unknown }[];
@@ -501,14 +503,14 @@ export function error452(text: string, route: SmilesRoute, date: string): Error 
 // the whole sweep with no error. Now a hang becomes a failed day.
 const SEARCH_TIMEOUT_MS = Number(process.env.SMILES_SEARCH_TIMEOUT_MS) || 60_000;
 
-async function callApi(page: Page, route: SmilesRoute, date: string) {
+async function callApi(page: Page, route: SmilesRoute, date: string, partners = false) {
   await smilesRateLimiter.waitTurn();
   const call = page.evaluate(
     async ({ url, headers, timeoutMs }) => {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
       return { status: response.status, text: await response.text() };
     },
-    { url: searchUrl(route, date), headers: API_HEADERS, timeoutMs: SEARCH_TIMEOUT_MS },
+    { url: searchUrl(route, date, partners), headers: API_HEADERS, timeoutMs: SEARCH_TIMEOUT_MS },
   );
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -582,6 +584,17 @@ export function readSmilesResponse(text: string, date: string, onLog: OnLog = ()
   return { date, flights, calendar };
 }
 
+// GOL's own answer leaves the partners out even when it says they fly that day:
+// GRU-MCO on 2026-12-07 showed Avianca business at 313.9K, while the partner
+// call had American at 192.1K. A partner-only route already answers "congener".
+export function hasHiddenPartners(text: string, date: string): boolean {
+  const body = JSON.parse(text) as RawResponse;
+  const resultType = requireText(body.resultType, "resultType", `resposta de ${date}`);
+  if (resultType === "congener") return false;
+  if (typeof body.hasCongener !== "boolean") throw new SmilesFieldError("hasCongener", `resposta de ${date}`);
+  return body.hasCongener;
+}
+
 const TRANSIENT_RETRIES = 2;
 const TRANSIENT_RETRY_MS = Number(process.env.SMILES_TRANSIENT_RETRY_MS) || 5000;
 
@@ -627,10 +640,30 @@ export async function fetchSmilesDay(
   }
 
   noteCleanCall(onLog);
-  const response = readSmilesResponse(result.text, date, onLog);
-  if (!response) return { date, flights: [], calendar: [] };
+  const response = readSmilesResponse(result.text, date, onLog) ?? { date, flights: [], calendar: [] };
+  if (hasHiddenPartners(result.text, date)) {
+    const partners = await callPartners(page, route, date, onLog);
+    response.flights.push(...partners);
+  }
   dayCache.set(cacheKey(route, date), response);
   return response;
+}
+
+async function callPartners(page: Page, route: SmilesRoute, date: string, onLog: OnLog): Promise<SmilesFlight[]> {
+  let result = await callApi(page, route, date, true);
+  for (let attempt = 1; attempt <= TRANSIENT_RETRIES && isTransient452(result, route, date); attempt++) {
+    onLog(`O Smiles falhou do lado dele nas parceiras de ${date}. Tentando de novo (${attempt}/${TRANSIENT_RETRIES}).`);
+    await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_MS));
+    result = await callApi(page, route, date, true);
+  }
+  if (result.status === 406) throw new SmilesBudgetError();
+  if (result.status === 403) throw new SmilesAccessDeniedError(akamaiReference(result.text));
+  if (result.status === 452) throw error452(result.text, route, date);
+  if (result.status !== 200) {
+    throw new Error(`O Smiles respondeu ${result.status} para as parceiras de ${date}. ${summarizeBody(result.text)}`);
+  }
+  noteCleanCall(onLog);
+  return readSmilesResponse(result.text, date, onLog)?.flights ?? [];
 }
 
 export type SmilesCeilings = {

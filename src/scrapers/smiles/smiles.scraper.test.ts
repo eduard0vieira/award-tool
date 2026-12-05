@@ -110,3 +110,13 @@ describe("Smiles response parser", () => {
     assert.match(economy!.days[0]!.link!, /departureDate=1791892800000&.*originAirport=GRU&destinationAirport=MIA$/);
   });
 });
+
+describe("Smiles partner flag", () => {
+  test("a GOL answer without hasCongener is an error naming the field", async () => {
+    const { hasHiddenPartners } = await import("./smiles.scraper.ts");
+    const raw = JSON.parse(fixture("smiles-real-gol-with-partners.json"));
+    assert.equal(hasHiddenPartners(JSON.stringify(raw), "2026-12-07"), true);
+    delete raw.hasCongener;
+    assert.throws(() => hasHiddenPartners(JSON.stringify(raw), "2026-12-07"), /hasCongener/);
+  });
+});
