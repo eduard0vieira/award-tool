@@ -126,7 +126,7 @@ describe("Smiles response parser", () => {
 
     const [, onlyEconomyCap] = buildSmilesReport([response], { economy: 140000 });
     assert.deepEqual(onlyEconomyCap!.days, []);
-    assert.equal(onlyEconomyCap!.text, "Nenhuma disponibilidade até 140K (maior teto preenchido) nesse período.");
+    assert.equal(onlyEconomyCap!.emptyReason, "Nenhuma disponibilidade até 140K (maior teto preenchido) nesse período.");
   });
 
   test("links each date to the site's search for that day", () => {

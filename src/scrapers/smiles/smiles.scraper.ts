@@ -1135,17 +1135,9 @@ export function buildSmilesReport(
       .filter((day): day is SmilesSectionDay => day !== null);
 
     if (perDay.length === 0) {
-      return {
-        label,
-        colorClass,
-        min: null,
-        max: null,
-        days: [],
-        text:
-          sweepCap != null
-            ? `Nenhuma disponibilidade até ${(sweepCap / 1000).toLocaleString("pt-BR")}K (maior teto preenchido) nesse período.`
-            : "Nenhuma disponibilidade encontrada nesse período.",
-      };
+      if (sweepCap == null) return { label, colorClass, min: null, max: null, days: [], text: "Nenhuma disponibilidade encontrada nesse período." };
+      const reason = `Nenhuma disponibilidade até ${(sweepCap / 1000).toLocaleString("pt-BR")}K (maior teto preenchido) nesse período.`;
+      return { label, colorClass, min: null, max: null, days: [], text: reason, emptyReason: reason };
     }
 
     const values = perDay.map((day) => day.valueK);
