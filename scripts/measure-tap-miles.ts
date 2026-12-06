@@ -24,7 +24,9 @@ function addDays(date: string, offset: number): string {
   day.setUTCDate(day.getUTCDate() + offset);
   return day.toISOString().slice(0, 10);
 }
-const [year, month, day] = start.split("-");
+// The results page of some days never finishes loading (2027-01-02 on 2026-12-06);
+// TAP_PAGE_DATE opens another one, the token is the same.
+const [year, month, day] = (process.env.TAP_PAGE_DATE ?? start).split("-");
 const deeplink =
   `https://booking.flytap.com/booking/flights/deeplink?market=BR&language=en&origin=${origin}` +
   `&destination=${destination}&flightType=single&adt=1&chd=0&inf=0&flexibleDates=false&depDate=${day}.${month}.${year}`;
@@ -52,6 +54,8 @@ try {
     Object.entries(headers).filter(([name]) => /^(authorization|accept|content-type|x-dtpc)$/i.test(name)),
   );
   console.log(`cabeçalhos repetidos: ${Object.keys(replayHeaders).join(", ")}`);
+  const claims = JSON.parse(Buffer.from((replayHeaders.authorization ?? "").split(".")[1] ?? "", "base64url").toString() || "{}");
+  console.log(`token: escopos ${JSON.stringify(claims.scopes)}, válido por ${claims.exp && claims.iat ? Math.round((claims.exp - claims.iat) / 60) : "?"} min`);
 
   const started = Date.now();
   for (let index = 0; index < days; index++) {
