@@ -92,6 +92,11 @@ signed in (the login lives in cookies) and lasts 300 min. The refusal is HTTP
 So the cheap-flights pace no longer gets through, and neither pace covers a
 year (355 requests) in one session.
 
+Once flagged, the profile stays flagged: an hour after the parallel run the
+results page itself loaded the captcha in an iframe (`geo.captcha-delivery.com`)
+and even the cash search answered 401. The source then waits
+`TAP_CAPTCHA_WAIT_MS` (5 min) for a person to solve it in the bot window.
+
 ## 5. The source (`tap-miles`)
 
 - Opens the results page, turns on Pay with Miles, signs in from `.env` when the
