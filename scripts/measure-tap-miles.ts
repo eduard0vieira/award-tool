@@ -58,8 +58,9 @@ try {
   console.log(`token: escopos ${JSON.stringify(claims.scopes)}, válido por ${claims.exp && claims.iat ? Math.round((claims.exp - claims.iat) / 60) : "?"} min`);
 
   const started = Date.now();
-  for (let index = 0; index < days; index++) {
-    const date = addDays(start, index);
+  // TAP_BATCH days go out at once, like cheap-flights (3, no pause between batches).
+  const batch = Number(process.env.TAP_BATCH) || 1;
+  const fetchDay = async (date: string) => {
     const [y, m, d] = date.split("-");
     const dayBody = { ...body, ...(process.env.TAP_CABIN_CLASS ? { cabinClass: process.env.TAP_CABIN_CLASS } : {}), starAlliance, departureDate: [`${d}${m}${y}`], returnDate: `${d}${m}${y}` };
     const result = await page.evaluate(
@@ -85,10 +86,14 @@ try {
     } catch {
       summary = `não é JSON: ${result.text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 160)}`;
     }
-    const elapsed = Math.round((Date.now() - started) / 1000);
-    console.log(`${date} HTTP ${result.status} (${elapsed}s): ${summary}`);
-    if (result.status !== 200) break;
-    await page.waitForTimeout(intervalMs);
+    console.log(`${date} HTTP ${result.status} (${Math.round((Date.now() - started) / 1000)}s): ${summary}`);
+    return result.status;
+  };
+  for (let index = 0; index < days; index += batch) {
+    const dates = Array.from({ length: Math.min(batch, days - index) }, (_, offset) => addDays(start, index + offset));
+    const statuses = await Promise.all(dates.map(fetchDay));
+    if (statuses.some((status) => status !== 200)) break;
+    if (intervalMs > 0) await page.waitForTimeout(intervalMs);
   }
 } finally {
   await closeChromeSession(session).catch(() => {});
