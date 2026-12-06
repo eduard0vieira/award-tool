@@ -26,6 +26,7 @@ the 406 in `docs/CONTEXT.md`).
 | `tap-miles-no-itinerary.json` | TAP Miles&Go, error 931 for a day outside the schedule | `npx tsx scripts/measure-tap-miles.ts GRU FCO 2027-12-20 1` |
 | `tap-miles-sold-out.json` | TAP Miles&Go, error 977 GRU→FCO on 2027-01-02: flights listed, no seat left | `TAP_BATCH=3 npx tsx scripts/measure-tap-miles.ts GRU FCO 2027-01-02 60 0` |
 | `tap-miles-no-fare.json` | TAP Miles&Go, error 866 GRU→FCO on 2027-01-06: flights listed, no miles fare | same run |
+| `tap-miles-captcha.json` | TAP Miles&Go, HTTP 401 DataDome captcha after 48 days at 3 in parallel (ids redacted) | same run |
 | `latam-redemption-options-real.json` | LATAM, the 4 miles+cash combinations of a round-trip pair | `npm run recon:latam GRU JNB <outbound> <return>` (logged-in session) |
 | `seatspy-route-options.json` | SeatSpy, not an API response: the airport options of the search form as the scraper reads them (`key`, `iata`, `iatas`, `title`), after picking the airline and GRU | `npx tsx scripts/recon-seatspy-routes.ts AF GRU MAD` and `IB GRU MAD` (logged-in session, no credit spent) |
 | `seatspy-route-map-AF.json` | SeatSpy, not an API response: every Air France origin in the search form's `#outbound` options with its `destinations`, as the page holds them (DOM references removed) | `ROUTE_MAP=1 npx tsx scripts/recon-seatspy-routes.ts AF GRU MAD` (logged-in session, no credit spent) |

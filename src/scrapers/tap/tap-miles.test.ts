@@ -148,17 +148,12 @@ describe("TAP Miles&Go sweep", () => {
     assert.deepEqual(result.failedDays, []);
   });
 
-  test("an expired authorization reopens the page and asks the same day again", async () => {
-    const { result, opened, asked } = await run([ok, { status: 401, text: "" }, ok, ok, ok]);
-    assert.equal(opened(), 2);
-    assert.deepEqual(asked, ["2027-03-01", "2027-03-02", "2027-03-02", "2027-03-03", "2027-03-04"]);
-    assert.equal(result.days.size, 4);
-    assert.equal(result.refused, null);
-  });
-
-  test("a 401 right after reopening is a refusal and the rest is declared missing", async () => {
-    const { result } = await run([ok, { status: 401, text: "" }, { status: 401, text: "" }]);
-    assert.equal(result.refused, "HTTP 401");
+  test("the anti-bot captcha is a refusal and the rest is declared missing", async () => {
+    const captcha = { status: 401, text: fixture("tap-miles-captcha.json") };
+    const { result, opened, asked } = await run([ok, captcha, ok]);
+    assert.equal(opened(), 1);
+    assert.deepEqual(asked, ["2027-03-01", "2027-03-02"]);
+    assert.match(result.refused!, /captcha/);
     assert.deepEqual(
       result.failedDays.map((day) => day.date),
       ["2027-03-02", "2027-03-03", "2027-03-04"],

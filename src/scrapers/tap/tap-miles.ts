@@ -169,7 +169,14 @@ const REQUEST_TIMEOUT_MS = 45_000;
 const MILES_SEARCH = /\/bfm\/rest\/booking\/availability\/search\?payWithMiles=true/;
 const looksLikeWafPage = (text: string) => /ACCESS DENIED|blocked by our security/i.test(text);
 // The same error this many days in a row is the search being wrong, not the days.
+const looksLikeCaptcha = (text: string) => text.includes("captcha-delivery.com");
 const REPEATED_ERROR_LIMIT = 3;
+
+function refusalOf(answer: DayAnswer): string {
+  if (looksLikeCaptcha(answer.text)) return `captcha anti-robô da TAP (HTTP ${answer.status})`;
+  if (looksLikeWafPage(answer.text)) return `bloqueio do firewall da TAP (HTTP ${answer.status})`;
+  return `HTTP ${answer.status}`;
+}
 
 function compactDate(date: string): string {
   const [year, month, day] = date.split("-");
@@ -322,10 +329,9 @@ export function sweepTapMiles(
 }
 
 // One day per call, spaced by the rate limiter. A refusal (HTTP other than 200,
-// or the WAF page) ends the sweep: the rest becomes declared failures, never
-// "no availability". A 401 is the token expiring (it came after ~17 min of
-// sweep on 2026-12-06): the page is reopened for a new one, and a 401 right after
-// reopening is a refusal.
+// the WAF page or the DataDome captcha) ends the sweep: the rest becomes
+// declared failures, never "no availability". The 401 seen mid-sweep is the
+// captcha, not the token: the token lasts 300 min and a new page does not help.
 export async function runTapMilesSweep(
   deps: TapMilesSweepDeps,
   dates: string[],
@@ -335,8 +341,7 @@ export async function runTapMilesSweep(
 ): Promise<TapMilesSweep> {
   const sweep: TapMilesSweep = { days: new Map(), failedDays: [], refused: null, stopped: false };
   if (dates.length === 0) return sweep;
-  let headers = await deps.openSearch();
-  let justReopened = false;
+  const headers = await deps.openSearch();
   let lastError = "";
   let repeated = 0;
 
@@ -377,27 +382,12 @@ export async function runTapMilesSweep(
       continue;
     }
 
-    if (answer.status === 401 && !justReopened) {
-      onLog(`TAP: autorização expirada em ${date}. Página reaberta para uma nova.`);
-      try {
-        headers = await deps.openSearch();
-      } catch (error) {
-        sweep.refused = `autorização não renovada: ${error instanceof Error ? error.message : String(error)}`;
-        onLog(`TAP: ${sweep.refused}.`);
-        for (const rest of dates.slice(index)) sweep.failedDays.push({ date: rest, error: sweep.refused });
-        break;
-      }
-      justReopened = true;
-      index--;
-      continue;
-    }
     if (answer.status !== 200 || looksLikeWafPage(answer.text)) {
-      sweep.refused = looksLikeWafPage(answer.text) ? `bloqueio do firewall da TAP (HTTP ${answer.status})` : `HTTP ${answer.status}`;
+      sweep.refused = refusalOf(answer);
       onLog(`TAP: consulta de ${date} recusada (${sweep.refused}). Varredura encerrada para não prolongar o bloqueio.`);
       for (const rest of dates.slice(index)) sweep.failedDays.push({ date: rest, error: sweep.refused });
       break;
     }
-    justReopened = false;
 
     try {
       const day = readMilesDay(answer.text, date);
