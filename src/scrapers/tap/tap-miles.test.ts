@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, test } from "node:test";
+import { FIXTURES_DIR } from "../../core/paths.ts";
+import { buildTapMilesReport, readMilesDay, TapMilesFormatError, type TapMilesDay } from "./tap-miles.ts";
+
+const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8");
+const route = { origin: "GRU", destination: "FCO" };
+
+function okDay(text: string, date: string) {
+  const day = readMilesDay(text, date);
+  assert.equal(day.kind, "ok");
+  return day as Extract<TapMilesDay, { kind: "ok" }>;
+}
+
+describe("TAP Miles&Go day parser", () => {
+  test("reads every itinerary with its cheapest fare per cabin and the seats of that itinerary", () => {
+    const day = okDay(fixture("tap-miles-gru-fco.json"), "2027-03-15");
+    assert.equal(day.itineraries.length, 11);
+    assert.equal(day.mixedCabinOffers, 0);
+    const first = day.itineraries[0]!;
+    assert.deepEqual(
+      first.legs.map((leg) => `${leg.flight} ${leg.from}-${leg.to}`),
+      ["TP88 GRU-LIS", "TP836 LIS-FCO"],
+    );
+    assert.equal(first.stops, 1);
+    assert.equal(first.durationMinutes, 930);
+    assert.deepEqual(first.economy, { points: 38000, taxUsd: 61.3, seats: 7 });
+    assert.deepEqual(first.business, { points: 175000, taxUsd: 63.3, seats: 8 });
+  });
+
+  test("an itinerary only in a dearer economy offer keeps that offer's price", () => {
+    const day = okDay(fixture("tap-miles-gru-fco.json"), "2027-03-15");
+    assert.deepEqual(
+      day.itineraries.map((itinerary) => itinerary.economy?.points),
+      [38000, 38000, 38000, 38000, 38000, 38000, 38000, 60000, 60000, 74000, 89000],
+    );
+    assert.ok(day.itineraries.every((itinerary) => itinerary.business?.points === 175000));
+  });
+
+  test("a partner leg comes through with its own carrier", () => {
+    const day = okDay(fixture("tap-miles-gru-fra-star.json"), "2027-03-15");
+    const viaLondon = day.itineraries.find((itinerary) => itinerary.legs.length === 3)!;
+    assert.deepEqual(
+      viaLondon.legs.map((leg) => leg.flight),
+      ["TP88", "TP1356", "LH917"],
+    );
+    assert.equal(viaLondon.legs[2]!.operator, "LH");
+    assert.equal(viaLondon.business, null);
+  });
+
+  test("error 931 is a day with no itinerary, not a failure", () => {
+    assert.deepEqual(readMilesDay(fixture("tap-miles-no-itinerary.json"), "2027-12-20"), { kind: "no_itinerary" });
+  });
+
+  test("any other error in the body is a failure", () => {
+    const body = JSON.parse(fixture("tap-miles-no-itinerary.json"));
+    body.errors[0].code = "500";
+    assert.throws(() => readMilesDay(JSON.stringify(body), "2027-12-20"), /recusada \(status 400/);
+  });
+
+  test("the WAF page and missing fields are format errors", () => {
+    assert.throws(() => readMilesDay("<html>ACCESS DENIED</html>", "2027-03-15"), TapMilesFormatError);
+    const body = JSON.parse(fixture("tap-miles-gru-fco.json"));
+    delete body.data.offers.listOffers[0].groupFlights[0].seatOutBound;
+    assert.throws(() => readMilesDay(JSON.stringify(body), "2027-03-15"), /'seatOutBound'.*oferta 1 de 2027-03-15/);
+  });
+
+  test("an offer with executive on only one leg counts as neither cabin", () => {
+    const body = JSON.parse(fixture("tap-miles-gru-fco.json"));
+    for (const offer of body.data.offers.listOffers) {
+      if (offer.outCabin === "C") offer.outbound.cabin = ["Executive", "Economy"];
+    }
+    const day = okDay(JSON.stringify(body), "2027-03-15");
+    assert.equal(day.mixedCabinOffers, 2);
+    assert.ok(day.itineraries.every((itinerary) => itinerary.business === null));
+  });
+});
+
+describe("TAP Miles&Go report", () => {
+  const days = new Map<string, TapMilesDay>([
+    ["2027-03-15", readMilesDay(fixture("tap-miles-gru-fco.json"), "2027-03-15")],
+    ["2027-12-20", { kind: "no_itinerary" }],
+  ]);
+
+  test("each cabin takes the cheapest fare of the day with its seats", () => {
+    const report = buildTapMilesReport(days, { businessK: 181, economyK: 53 }, {}, route);
+    assert.equal(report.business.text, "Mar 2027: 15 (9)");
+    assert.equal(report.economy.text, "Mar 2027: 15 (8)");
+    assert.equal(report.economy.days[0]!.valueK, 38);
+    assert.match(report.economy.days[0]!.link!, /depDate=15\.03\.2027/);
+  });
+
+  test("a ceiling below the fare leaves the cabin empty", () => {
+    const report = buildTapMilesReport(days, { businessK: 150, economyK: 53 }, {}, route);
+    assert.deepEqual(report.business.days, []);
+    assert.equal(report.business.min, null);
+  });
+
+  test("a stop limit drops the connecting itineraries", () => {
+    const report = buildTapMilesReport(days, { businessK: 181, economyK: 53 }, { maxStops: 0 }, route);
+    assert.deepEqual(report.economy.days, []);
+  });
+});
