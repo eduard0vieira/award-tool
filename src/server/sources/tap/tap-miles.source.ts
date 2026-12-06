@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { ChromeSession } from "../../../core/chrome-session.ts";
 import { SessionPool } from "../../../core/session-pool.ts";
 import { buildTapMilesReport, sweepTapMiles, type TapMilesSweep } from "../../../scrapers/tap/tap-miles.ts";
+import { buildTapUpgradeSection, tapUpgradeCost } from "../../../scrapers/tap/tap-upgrade.ts";
 import { DEFAULT_BUSINESS_CEILING_K, DEFAULT_ECONOMY_CEILING_K } from "../../../scrapers/tap/tap.scraper.ts";
 import { JobRunner } from "../../jobs/job-runner.service.ts";
 import { JobStore } from "../../jobs/job-store.service.ts";
@@ -99,7 +100,10 @@ export class TapMilesSource implements SearchSource<TapMilesSearchDto> {
         ],
         ceilings: { Executiva: appliedCeilings.businessK, "Econômica": appliedCeilings.economyK },
       });
-      this.jobs.complete(jobId, { report, appliedCeilings, filters, notices, partialNotice: partialNoticeOf(sweep) });
+      const upgradeCost = tapUpgradeCost(origin, destination);
+      const costK = upgradeCost?.costK ?? null;
+      const upgrade = { costK, note: upgradeCost?.note ?? null, section: buildTapUpgradeSection(report.business.days, report.economy.days, costK) };
+      this.jobs.complete(jobId, { report, appliedCeilings, notices, partialNotice: partialNoticeOf(sweep), upgrade });
     });
   }
 }
