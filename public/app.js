@@ -280,6 +280,7 @@ const TOLERANCE_MS = TOLERANCE_DAYS * 24 * 60 * 60 * 1000;
 
 const PROGRAM_LABELS = {
   tap: "TAP",
+  "tap-miles": "TAP (site Miles&Go)",
   "tap-calendar": "TAP (Panorama)",
   "tap-showcase": "Vitrine TAP",
   "latam-pairs": "LATAM (datas)",
@@ -353,7 +354,7 @@ function activateTab(tab) {
 // The history used to live under another key with Portuguese fields. It is
 // moved once, then the old key goes away so clearing the history cannot bring it back.
 // The history is the server's: every search anyone ran, kept in its database.
-const PROGRAM_BY_SOURCE = { tap: "tap", "tap-calendar": "tap-calendar", "tap-showcase": "tap-showcase", "latam-pairs": "latam-pairs", "google-latam": "google-latam", aa: "AA", latam: "LATAM", smiles: "SMILES", iberia: "IBERIA", qatar: "QATAR", seatsaero: "SEATSAERO" };
+const PROGRAM_BY_SOURCE = { tap: "tap", "tap-miles": "tap-miles", "tap-calendar": "tap-calendar", "tap-showcase": "tap-showcase", "latam-pairs": "latam-pairs", "google-latam": "google-latam", aa: "AA", latam: "LATAM", smiles: "SMILES", iberia: "IBERIA", qatar: "QATAR", seatsaero: "SEATSAERO" };
 // Failed and cancelled searches stay on the server, but nobody has dates from them.
 const LISTED_STATUSES = new Set(["queued", "running", "done", "partial"]);
 let currentUser = null;
@@ -489,7 +490,7 @@ function repeatSearch(item) {
     activateTab("tap");
     selectTapMode(tapModeButtons[0]);
     tapCalendarOriginInput.focus();
-  } else if (item.program === "tap") {
+  } else if (item.program === "tap" || item.program === "tap-miles") {
     tapOriginInput.value = item.origin;
     tapDestinationInput.value = item.destination;
     tapRoundTripCheckbox.checked = Boolean(item.roundTrip);
@@ -662,7 +663,7 @@ async function renderHistory() {
 }
 
 function historyCabins(item) {
-  if (item.program === "tap" || item.program === "tap-calendar" || item.program === "tap-showcase") return [["Executiva", "cabin-business"], ["Econômica", "cabin-economy"]];
+  if (item.program === "tap" || item.program === "tap-miles" || item.program === "tap-calendar" || item.program === "tap-showcase") return [["Executiva", "cabin-business"], ["Econômica", "cabin-economy"]];
   if (item.program === "LATAM" || item.program === "IBERIA") return [["Econômica", "cabin-economy"]];
   if (item.program === "latam-pairs" || item.program === "google-latam") {
     return item.cabin === "Economy" ? [["Econômica", "cabin-economy"]] : [["Executiva", "cabin-business"]];
@@ -760,7 +761,7 @@ function createHistoryItem(item) {
   return row;
 }
 
-const TAB_BY_SOURCE = { tap: "tap", "tap-calendar": "tap", "tap-showcase": "tap", "latam-pairs": "latam", "google-latam": "latam", seatspy: "seatspy", aa: "aa", latam: "latam", smiles: "smiles", iberia: "iberia", qatar: "qatar", seatsaero: "seatsaero" };
+const TAB_BY_SOURCE = { tap: "tap", "tap-miles": "tap", "tap-calendar": "tap", "tap-showcase": "tap", "latam-pairs": "latam", "google-latam": "latam", seatspy: "seatspy", aa: "aa", latam: "latam", smiles: "smiles", iberia: "iberia", qatar: "qatar", seatsaero: "seatsaero" };
 
 // Rebuilds the whole card from what the server saved: same dates, copy and alert
 // buttons, no new search and no credit spent.
@@ -1272,6 +1273,7 @@ function withReturn(body, roundTrip) {
 
 const LEG_BODIES_BY_SOURCE = {
   tap: ([origin, destination, roundTrip, ceilings]) => withReturn({ origin, destination, ceilings }, roundTrip),
+  "tap-miles": ([origin, destination, roundTrip, ceilings]) => withReturn({ origin, destination, ceilings }, roundTrip),
   "tap-calendar": ([origin, destination, roundTrip, options]) => withReturn({ ...options, origin, destination }, roundTrip),
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
   smiles: ([origin, destination, ceilings, roundTrip, period, guided]) => withReturn({ origin, destination, ceilings, period, ...(guided && { guided: true }) }, roundTrip),
@@ -1320,6 +1322,7 @@ function newSession(source, args) {
 // The argument order is the one each search started with, which is why `args` is kept as it came.
 const RESUME_BY_SOURCE = {
   tap: (...args) => startTapSearch(...args),
+  "tap-miles": (...args) => startTapSearch(...args),
   "tap-calendar": (...args) => startTapCalendarSearch(...args),
   "tap-showcase": (...args) => startTapShowcase(...args),
   "latam-pairs": (...args) => startLatamPairsSearch(...args),
@@ -1444,6 +1447,7 @@ function removeQuestion(card) {
 // whole search again with data from now.
 const REPEAT_WARNING_ARGS = {
   tap: ([origin, destination, roundTrip]) => ["tap", origin, destination, roundTrip],
+  "tap-miles": ([origin, destination, roundTrip]) => ["tap-miles", origin, destination, roundTrip],
   seatspy: ([program, origin, destination, roundTrip]) => [program, origin, destination, roundTrip],
 };
 
@@ -1483,7 +1487,7 @@ function upgradedArgs(source, args) {
   return args;
 }
 
-const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 6, aa: 8, latam: 4, iberia: 7, qatar: 4, seatsaero: 4 };
+const ARG_COUNT_BY_SOURCE = { tap: 4, "tap-miles": 4, "tap-calendar": 4, "tap-showcase": 1, "latam-pairs": 4, "google-latam": 5, seatspy: 5, smiles: 6, aa: 8, latam: 4, iberia: 7, qatar: 4, seatsaero: 4 };
 
 function followSharedGroup(group, fromSnapshot) {
   if (ownGroupIds.has(group.id)) return;
@@ -2333,8 +2337,8 @@ function showPartialNotices(card, notices) {
 
 function startTapSearch(origin, destination, roundTrip, ceilings, session) {
   const args = [origin, destination, roundTrip, ceilings];
-  session = session || newSession("tap", args);
-  return runTapSearch(session, "tap", LEG_BODIES_BY_SOURCE.tap(args), origin, destination, roundTrip);
+  session = session || newSession("tap-miles", args);
+  return runTapSearch(session, "tap-miles", LEG_BODIES_BY_SOURCE["tap-miles"](args), origin, destination, roundTrip, "site Miles&Go");
 }
 
 // The stored calendar costs no query and is refreshed by AwardTool all the time,
@@ -2512,7 +2516,7 @@ function renderShowcase(targetEl, routes, options) {
 }
 
 async function runTapSearch(session, source, legBodies, origin, destination, roundTrip, detail) {
-  const card = createJobCard(source === "tap" ? tapLiveQueue : tapQueue, { program: "TAP", detail, origin, destination, roundTrip });
+  const card = createJobCard(source === "tap-miles" ? tapLiveQueue : tapQueue, { program: "TAP", detail, origin, destination, roundTrip });
   const partialNotices = [];
   const notices = [];
 
@@ -4249,14 +4253,17 @@ function trackRunning(program, origin, destination, roundTrip, search) {
 // earlier result instead of spending a query.
 async function repeatWarning(program, origin, destination, roundTrip, { canOpen = false } = {}) {
   const quota = program === "tap" ? "do AwardTool" : "do SeatSpy";
-  const spends = `Buscar novamente consome outra consulta ${quota}.`;
+  const spends =
+    program === "tap-miles"
+      ? "Buscar novamente leva uns 40 minutos por trecho e repete todas as consultas na conta TAP."
+      : `Buscar novamente consome outra consulta ${quota}.`;
   let history;
   try {
     history = await loadHistory();
   } catch (err) {
     return askUser({
       title: "Falha ao conferir o histórico",
-      body: `${err.message} Se o trecho já foi buscado, esta busca consome outra consulta ${quota}.`,
+      body: `${err.message} Se o trecho já foi buscado: ${spends}`,
       confirmLabel: "Buscar mesmo assim",
     });
   }
@@ -4295,7 +4302,7 @@ async function repeatWarning(program, origin, destination, roundTrip, { canOpen 
     routes,
     body: running
       ? spends
-      : `Última busca feita há menos de ${TOLERANCE_DAYS} dias. ${spends}${openable ? " Abrir o resultado anterior não consome cota." : ""}`,
+      : `Última busca feita há menos de ${TOLERANCE_DAYS} dias. ${spends}${openable ? (program === "tap-miles" ? " Abrir o resultado anterior não refaz a busca." : " Abrir o resultado anterior não consome cota.") : ""}`,
     confirmLabel: "Buscar de novo",
     extraLabel: openable ? "Abrir resultado anterior" : "",
   });
@@ -4320,7 +4327,7 @@ tapForm.addEventListener("submit", async (event) => {
     showNotice(tapNotice, "Preencha origem e destino.");
     return;
   }
-  const choice = await repeatWarning("tap", origin, destination, roundTrip, { canOpen: true });
+  const choice = await repeatWarning("tap-miles", origin, destination, roundTrip, { canOpen: true });
   if (!choice) return;
   if (choice.open) {
     openFromHistory(choice.open, null, tapNotice);
@@ -4331,7 +4338,7 @@ tapForm.addEventListener("submit", async (event) => {
     return Number.isFinite(value) && value > 0 ? value : null;
   };
   const args = [origin, destination, roundTrip, { business: inK(tapBusinessCeilingInput), economy: inK(tapEconomyCeilingInput) }];
-  trackRunning("tap", origin, destination, roundTrip, startTapSearch(...args, choice === "fresh" ? freshSession("tap", args) : undefined));
+  trackRunning("tap-miles", origin, destination, roundTrip, startTapSearch(...args, choice === "fresh" ? freshSession("tap-miles", args) : undefined));
 });
 
 function selectTapMode(button) {
