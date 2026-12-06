@@ -3,8 +3,13 @@ import { describe, test } from "node:test";
 import { partialNoticeOf, sweepDates } from "./tap-miles.source.ts";
 
 describe("TAP Miles&Go source", () => {
-  test("sweeps from tomorrow, across the year turn", () => {
-    assert.deepEqual(sweepDates("2026-12-30", 3), ["2026-12-31", "2027-01-01", "2027-01-02"]);
+  test("sweeps from tomorrow by default, across the year turn", () => {
+    assert.deepEqual(sweepDates("2026-12-30", undefined, 3), ["2026-12-31", "2027-01-01", "2027-01-02"]);
+  });
+
+  test("sweeps from the chosen day and refuses one already gone", () => {
+    assert.deepEqual(sweepDates("2026-12-06", "2027-03-14", 2), ["2027-03-14", "2027-03-15"]);
+    assert.throws(() => sweepDates("2026-12-06", "2026-12-06", 2), /já passou; escolha a partir de 2026-12-07/);
   });
 
   test("a complete sweep has no partial notice", () => {

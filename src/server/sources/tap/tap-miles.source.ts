@@ -11,16 +11,19 @@ import { recordSearch } from "../record-search.ts";
 import { TapMilesSearchDto } from "./tap-miles-search.dto.ts";
 
 export const TAP_MILES_POOL = Symbol("TAP_MILES_POOL");
-export const DEFAULT_TAP_MILES_DAYS = 355;
+export const DEFAULT_TAP_MILES_DAYS = 20;
 
-export function sweepDates(today: string, days: number): string[] {
-  const dates: string[] = [];
-  const cursor = new Date(`${today}T12:00:00Z`);
-  for (let index = 0; index < days; index++) {
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-    dates.push(cursor.toISOString().slice(0, 10));
-  }
-  return dates;
+function addDays(date: string, days: number): string {
+  const cursor = new Date(`${date}T12:00:00Z`);
+  cursor.setUTCDate(cursor.getUTCDate() + days);
+  return cursor.toISOString().slice(0, 10);
+}
+
+export function sweepDates(today: string, from: string | undefined, days: number): string[] {
+  const tomorrow = addDays(today, 1);
+  const first = from ?? tomorrow;
+  if (first < tomorrow) throw new Error(`TAP: a data inicial ${first} já passou; escolha a partir de ${tomorrow}.`);
+  return Array.from({ length: days }, (_, index) => addDays(first, index));
 }
 
 export function partialNoticeOf(sweep: TapMilesSweep): string | undefined {
@@ -51,6 +54,7 @@ export class TapMilesSource implements SearchSource<TapMilesSearchDto> {
       business: request.ceilings?.business ?? null,
       economy: request.ceilings?.economy ?? null,
       maxStops: request.maxStops ?? null,
+      from: request.from ?? null,
       days: request.days ?? DEFAULT_TAP_MILES_DAYS,
     };
   }
@@ -69,10 +73,11 @@ export class TapMilesSource implements SearchSource<TapMilesSearchDto> {
       economyK: request.ceilings?.economy ?? DEFAULT_ECONOMY_CEILING_K,
     };
     const filters = { maxStops: request.maxStops ?? null };
-    const dates = sweepDates(todayInSaoPaulo(), request.days ?? DEFAULT_TAP_MILES_DAYS);
+    const days = request.days ?? DEFAULT_TAP_MILES_DAYS;
 
     return this.runner.run(this.pool, jobId, async ({ page }) => {
       const job = this.jobs.callbacks(jobId);
+      const dates = sweepDates(todayInSaoPaulo(), request.from, days);
       job.log(`TAP Miles&Go: ${dates.length} dia(s) de ${origin}-${destination}, de ${dates[0]} a ${dates.at(-1)}.`);
       const sweep = await sweepTapMiles(page, route, dates, job.log, job.progress, job.shouldStop);
       if (sweep.days.size === 0 && sweep.failedDays.length > 0) {
