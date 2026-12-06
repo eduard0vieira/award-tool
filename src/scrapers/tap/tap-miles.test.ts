@@ -50,8 +50,10 @@ describe("TAP Miles&Go day parser", () => {
     assert.equal(viaLondon.business, null);
   });
 
-  test("error 931 is a day with no itinerary, not a failure", () => {
-    assert.deepEqual(readMilesDay(fixture("tap-miles-no-itinerary.json"), "2027-12-20"), { kind: "no_itinerary" });
+  test("no schedule, no seat left and no miles fare are days with no availability, not failures", () => {
+    assert.deepEqual(readMilesDay(fixture("tap-miles-no-itinerary.json"), "2027-12-20"), { kind: "no_availability" });
+    assert.deepEqual(readMilesDay(fixture("tap-miles-sold-out.json"), "2027-01-02"), { kind: "no_availability" });
+    assert.deepEqual(readMilesDay(fixture("tap-miles-no-fare.json"), "2027-01-06"), { kind: "no_availability" });
   });
 
   test("any other error in the body is a failure", () => {
@@ -81,7 +83,7 @@ describe("TAP Miles&Go day parser", () => {
 describe("TAP Miles&Go report", () => {
   const days = new Map<string, TapMilesDay>([
     ["2027-03-15", readMilesDay(fixture("tap-miles-gru-fco.json"), "2027-03-15")],
-    ["2027-12-20", { kind: "no_itinerary" }],
+    ["2027-12-20", { kind: "no_availability" }],
   ]);
 
   test("each cabin takes the cheapest fare of the day with its seats", () => {
@@ -139,9 +141,9 @@ describe("TAP Miles&Go sweep", () => {
     return sweep.then((result) => ({ result, opened: () => opened, asked }));
   }
 
-  test("a day with nothing is no itinerary, the others carry flights", async () => {
+  test("a day with nothing is no availability, the others carry flights", async () => {
     const { result } = await run([ok, none, ok, ok]);
-    assert.equal(result.days.get("2027-03-02")?.kind, "no_itinerary");
+    assert.equal(result.days.get("2027-03-02")?.kind, "no_availability");
     assert.equal(result.days.get("2027-03-04")?.kind, "ok");
     assert.deepEqual(result.failedDays, []);
   });

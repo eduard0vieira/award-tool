@@ -24,11 +24,11 @@ export type TapMilesItinerary = {
 };
 export type TapMilesDay =
   | { kind: "ok"; itineraries: TapMilesItinerary[]; mixedCabinOffers: number }
-  | { kind: "no_itinerary" };
+  | { kind: "no_availability" };
 
-// Day outside the schedule (and, by its wording, any day with nothing to sell).
-// Measured on 2027-12-20: HTTP 200, body status "400", data null.
-const NO_ITINERARY_CODE = "931";
+// HTTP 200 with body status "400", measured: 931 is a day outside the schedule,
+// 977 flights with no seat left, 866 flights with no miles fare.
+const NO_AVAILABILITY_CODES = new Set(["931", "977", "866"]);
 
 type Json = Record<string, unknown>;
 
@@ -56,7 +56,7 @@ export function readMilesDay(text: string, date: string): TapMilesDay {
   const status = field<string>(body, "status", "string", `resposta de ${date}`);
   const errors = field<Json[]>(body, "errors", "array", `resposta de ${date}`);
   if (status !== "200") {
-    if (errors.length > 0 && errors.every((error) => error.code === NO_ITINERARY_CODE)) return { kind: "no_itinerary" };
+    if (errors.length > 0 && errors.every((error) => NO_AVAILABILITY_CODES.has(String(error.code)))) return { kind: "no_availability" };
     throw new Error(`TAP: busca de ${date} recusada (status ${status}: ${JSON.stringify(errors).slice(0, 200)}).`);
   }
   if (errors.length > 0) throw new Error(`TAP: busca de ${date} com erros: ${JSON.stringify(errors).slice(0, 200)}.`);
