@@ -167,26 +167,55 @@ const TAP_MILES_INTERVAL_MS = Number(process.env.TAP_MILES_INTERVAL_MS) || 5000;
 export const tapMilesRateLimiter = new RateLimiter(TAP_MILES_INTERVAL_MS);
 const REQUEST_TIMEOUT_MS = 45_000;
 const MILES_SEARCH = /\/bfm\/rest\/booking\/availability\/search\?payWithMiles=true/;
+const looksLikeWafPage = (text: string) => /ACCESS DENIED|blocked by our security/i.test(text);
+// The same error this many days in a row is the search being wrong, not the days.
+const REPEATED_ERROR_LIMIT = 3;
 
 function compactDate(date: string): string {
   const [year, month, day] = date.split("-");
   return `${day}${month}${year}`;
 }
 
-type SiteMilesRequest = { headers: Record<string, string>; body: Json };
+// The exact body the site sends for a signed-in miles search (2026-12-06). The
+// site has also sent one with market BR, which TAP rejects day after day with
+// 41101 "Invalid FlightSearch data", so the body is built here, not copied.
+export function milesSearchBody(route: TapRoute, date: string) {
+  const day = compactDate(date);
+  return {
+    adt: 1,
+    airlineId: "TP",
+    c14: 0,
+    cabinClass: "E",
+    chd: 0,
+    departureDate: [day],
+    destination: [route.destination],
+    inf: 0,
+    language: "en",
+    market: "US",
+    origin: [route.origin],
+    passengers: { ADT: 1, YTH: 0, CHD: 0, INF: 0 },
+    returnDate: day,
+    tripType: "O",
+    validTripType: true,
+    payWithMiles: true,
+    starAlliance: false,
+    yth: 0,
+  };
+}
 
 // The token the site holds before login is anonymous and the WAF refuses miles
 // with it, so the headers are taken from the site's own miles search, which only
-// goes out signed in. That request answering 200 is the proof of login.
-async function openSignedInSearch(page: Page, route: TapRoute, firstDate: string, onLog: OnLog): Promise<SiteMilesRequest> {
-  let captured: SiteMilesRequest | null = null;
-  let answered: number | null = null;
+// goes out signed in. That search answering JSON is the proof of login.
+async function signedInHeaders(page: Page, route: TapRoute, firstDate: string, onLog: OnLog): Promise<Record<string, string>> {
+  let headers: Record<string, string> | null = null;
+  let answer: { status: number; text: string } | null = null;
   const onRequest = (request: Request) => {
-    if (!MILES_SEARCH.test(request.url())) return;
-    captured = { headers: request.headers(), body: JSON.parse(request.postData() ?? "{}") as Json };
+    if (MILES_SEARCH.test(request.url())) headers = request.headers();
   };
   const onFinished = async (request: Request) => {
-    if (MILES_SEARCH.test(request.url())) answered = (await request.response())?.status() ?? 0;
+    if (!MILES_SEARCH.test(request.url())) return;
+    const response = await request.response();
+    answer = { status: response?.status() ?? 0, text: (await response?.text().catch(() => "")) ?? "" };
   };
   page.on("request", onRequest);
   page.on("requestfinished", onFinished);
@@ -201,23 +230,22 @@ async function openSignedInSearch(page: Page, route: TapRoute, firstDate: string
     await turnOnPayWithMiles(page, onLog);
     await logInIfAsked(page, onLog);
     const deadline = Date.now() + 60_000;
-    while (answered === null && Date.now() < deadline) await page.waitForTimeout(1000);
+    while (answer === null && Date.now() < deadline) await page.waitForTimeout(1000);
   } finally {
     page.off("request", onRequest);
     page.off("requestfinished", onFinished);
   }
-  if (answered === null || !captured) throw new Error("TAP: o site não fez a busca em milhas depois de ligar Pagar com milhas.");
-  if (answered !== 200) throw new Error(`TAP: a busca em milhas do próprio site foi recusada (HTTP ${answered}).`);
-  const { headers, body } = captured as SiteMilesRequest;
-  if (!headers.authorization) throw new Error("TAP: a busca em milhas do site saiu sem Authorization.");
-  return {
-    headers: Object.fromEntries(Object.entries(headers).filter(([name]) => /^(authorization|accept|content-type|x-dtpc)$/i.test(name))),
-    body,
-  };
+  const siteAnswer = answer as { status: number; text: string } | null;
+  if (!siteAnswer || !headers) throw new Error("TAP: o site não fez a busca em milhas depois de ligar Pagar com milhas.");
+  if (siteAnswer.status !== 200 || looksLikeWafPage(siteAnswer.text)) {
+    throw new Error(`TAP: a busca em milhas do próprio site foi recusada (HTTP ${siteAnswer.status}); login não confirmado.`);
+  }
+  const captured = headers as Record<string, string>;
+  if (!captured.authorization) throw new Error("TAP: a busca em milhas do site saiu sem Authorization.");
+  return Object.fromEntries(Object.entries(captured).filter(([name]) => /^(authorization|accept|content-type|x-dtpc)$/i.test(name)));
 }
 
-async function fetchMilesDay(page: Page, search: SiteMilesRequest, date: string): Promise<{ status: number; text: string }> {
-  const body = { ...search.body, departureDate: [compactDate(date)], returnDate: compactDate(date) };
+async function fetchMilesDay(page: Page, headers: Record<string, string>, route: TapRoute, date: string): Promise<{ status: number; text: string }> {
   return page.evaluate(
     async ({ headers, body, timeout }) => {
       const response = await fetch("/bfm/rest/booking/availability/search?payWithMiles=true&starAlliance=false", {
@@ -228,7 +256,7 @@ async function fetchMilesDay(page: Page, search: SiteMilesRequest, date: string)
       });
       return { status: response.status, text: await response.text() };
     },
-    { headers: search.headers, body, timeout: REQUEST_TIMEOUT_MS },
+    { headers, body: milesSearchBody(route, date), timeout: REQUEST_TIMEOUT_MS },
   );
 }
 
@@ -239,8 +267,6 @@ export type TapMilesSweep = {
   refused: string | null;
   stopped: boolean;
 };
-
-const looksLikeWafPage = (text: string) => /ACCESS DENIED|blocked by our security/i.test(text);
 
 // One day per call, spaced by the rate limiter. A refusal (HTTP other than 200,
 // or the WAF page) ends the sweep: the rest becomes declared failures, never
@@ -255,7 +281,30 @@ export async function sweepTapMiles(
 ): Promise<TapMilesSweep> {
   const sweep: TapMilesSweep = { days: new Map(), failedDays: [], refused: null, stopped: false };
   if (dates.length === 0) return sweep;
-  const search = await openSignedInSearch(page, route, dates[0]!, onLog);
+  const headers = await signedInHeaders(page, route, dates[0]!, onLog);
+  let lastError = "";
+  let repeated = 0;
+
+  // Records a failed day; true when the sweep must end there.
+  const fail = (index: number, error: unknown): boolean => {
+    const date = dates[index]!;
+    const reason = error instanceof Error ? error.message : String(error);
+    onLog(`TAP: ${date} sem resultado (${reason}).`);
+    sweep.failedDays.push({ date, error: reason });
+    const withoutDates = reason.replace(/\d{4}-\d{2}-\d{2}/g, "");
+    repeated = withoutDates === lastError ? repeated + 1 : 1;
+    lastError = withoutDates;
+    const stopReason =
+      error instanceof TapMilesFormatError
+        ? "não consultado após resposta em formato inesperado"
+        : repeated >= REPEATED_ERROR_LIMIT
+          ? `não consultado após ${REPEATED_ERROR_LIMIT} dias seguidos com o mesmo erro`
+          : null;
+    if (!stopReason) return false;
+    onLog(`TAP: varredura encerrada (${stopReason}).`);
+    for (const rest of dates.slice(index + 1)) sweep.failedDays.push({ date: rest, error: stopReason });
+    return true;
+  };
 
   for (let index = 0; index < dates.length; index++) {
     const date = dates[index]!;
@@ -267,18 +316,14 @@ export async function sweepTapMiles(
     await tapMilesRateLimiter.waitTurn();
     let answer: { status: number; text: string };
     try {
-      answer = await fetchMilesDay(page, search, date);
+      answer = await fetchMilesDay(page, headers, route, date);
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      onLog(`TAP: ${date} sem resposta (${reason}).`);
-      sweep.failedDays.push({ date, error: reason });
+      if (fail(index, error)) break;
       continue;
     }
 
     if (answer.status !== 200 || looksLikeWafPage(answer.text)) {
       sweep.refused = looksLikeWafPage(answer.text) ? `bloqueio do firewall da TAP (HTTP ${answer.status})` : `HTTP ${answer.status}`;
-    }
-    if (sweep.refused) {
       onLog(`TAP: consulta de ${date} recusada (${sweep.refused}). Varredura encerrada para não prolongar o bloqueio.`);
       for (const rest of dates.slice(index)) sweep.failedDays.push({ date: rest, error: sweep.refused });
       break;
@@ -287,18 +332,14 @@ export async function sweepTapMiles(
     try {
       const day = readMilesDay(answer.text, date);
       sweep.days.set(date, day);
+      repeated = 0;
+      lastError = "";
       if (day.kind === "ok") {
         const withBusiness = day.itineraries.filter((itinerary) => itinerary.business).length;
         onLog(`TAP: ${date}: ${day.itineraries.length} itinerário(s), ${withBusiness} com Executiva.`);
       }
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      onLog(reason);
-      sweep.failedDays.push({ date, error: reason });
-      if (error instanceof TapMilesFormatError) {
-        for (const rest of dates.slice(index + 1)) sweep.failedDays.push({ date: rest, error: "não consultado após resposta em formato inesperado" });
-        break;
-      }
+      if (fail(index, error)) break;
     }
     onProgress((index + 1) / dates.length);
   }

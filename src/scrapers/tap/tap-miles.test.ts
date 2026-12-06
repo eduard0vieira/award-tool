@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
-import { buildTapMilesReport, readMilesDay, TapMilesFormatError, type TapMilesDay } from "./tap-miles.ts";
+import { buildTapMilesReport, milesSearchBody, readMilesDay, TapMilesFormatError, type TapMilesDay } from "./tap-miles.ts";
 
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8");
 const route = { origin: "GRU", destination: "FCO" };
@@ -101,5 +101,15 @@ describe("TAP Miles&Go report", () => {
   test("a stop limit drops the connecting itineraries", () => {
     const report = buildTapMilesReport(days, { businessK: 181, economyK: 53 }, { maxStops: 0 }, route);
     assert.deepEqual(report.economy.days, []);
+  });
+});
+
+describe("TAP Miles&Go request", () => {
+  test("asks one day in the US market, the only one TAP accepts for miles", () => {
+    const body = milesSearchBody(route, "2027-03-05");
+    assert.deepEqual(body.departureDate, ["05032027"]);
+    assert.equal(body.returnDate, "05032027");
+    assert.equal(body.market, "US");
+    assert.deepEqual([body.origin, body.destination], [["GRU"], ["FCO"]]);
   });
 });
