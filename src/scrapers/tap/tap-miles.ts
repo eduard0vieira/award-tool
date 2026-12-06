@@ -210,6 +210,32 @@ export function milesSearchBody(route: TapRoute, date: string) {
   };
 }
 
+const CAPTCHA_WAIT_MS = Number(process.env.TAP_CAPTCHA_WAIT_MS) || 5 * 60_000;
+
+const showsCaptcha = (page: Page) => page.frames().some((frame) => frame.url().includes("captcha-delivery.com"));
+
+const payMilesAttached = (page: Page, timeout: number) =>
+  page
+    .locator("#pay-miles")
+    .first()
+    .waitFor({ state: "attached", timeout })
+    .then(() => true)
+    .catch(() => false);
+
+// Once flagged, the anti-bot puts its captcha on the page itself; it is left to
+// a person in the bot window, never answered by the bot.
+async function waitForCaptchaSolved(page: Page, onLog: OnLog) {
+  onLog(`TAP: o anti-robô pediu captcha na janela do bot. Esperando alguém resolver (até ${Math.round(CAPTCHA_WAIT_MS / 60_000)} min).`);
+  const deadline = Date.now() + CAPTCHA_WAIT_MS;
+  while (Date.now() < deadline) {
+    if (await payMilesAttached(page, 5000)) {
+      onLog("TAP: captcha resolvido.");
+      return;
+    }
+  }
+  throw new Error("TAP: captcha anti-robô na página não resolvido a tempo; a conta precisa descansar ou alguém resolver na janela do bot.");
+}
+
 // The results page of some days never finishes loading (GRU→FCO on 2027-01-02,
 // signed in, 2026-12-06), so another day is tried: any day gives the token.
 async function openResultsPage(page: Page, route: TapRoute, pageDates: string[], onLog: OnLog) {
@@ -219,13 +245,13 @@ async function openResultsPage(page: Page, route: TapRoute, pageDates: string[],
       `https://booking.flytap.com/booking/flights/deeplink?market=BR&language=en&origin=${route.origin}` +
       `&destination=${route.destination}&flightType=single&adt=1&chd=0&inf=0&flexibleDates=false&depDate=${day}.${month}.${year}`;
     await page.goto(link, { waitUntil: "domcontentloaded", timeout: 90_000 });
-    const loaded = await page
-      .locator("#pay-miles")
-      .first()
-      .waitFor({ state: "attached", timeout: 45_000 })
-      .then(() => true)
-      .catch(() => false);
+    const loaded = await payMilesAttached(page, 45_000);
     if (loaded) {
+      await page.waitForTimeout(3000);
+      return;
+    }
+    if (showsCaptcha(page)) {
+      await waitForCaptchaSolved(page, onLog);
       await page.waitForTimeout(3000);
       return;
     }
