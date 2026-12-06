@@ -25,19 +25,64 @@ So the anonymous path cheap-flights used in 2025 is closed. On the page, ticking
 Pay with Miles opens the login form (`input#login`, a password field and
 `button.login-action`). A 429 here means "refused", never "no availability".
 
-## 2. The cash answer already carries the connections
+## 2. Signed in, the miles answer
 
-`data.listOutbound` held 32 itineraries: 11 with one stop (GRU-LIS-FCO) and 21
-with two (GRU-GIG-LIS-FCO, GRU-REC-LIS-FCO, GRU-CNF-LIS-FCO...), every segment
-`carrier` TP. Each itinerary has `idFlight`, `duration` (minutes),
-`numberOfStops`, `relateOffer[]` and `listSegment[]` with `departureAirport`,
-`arrivalAirport`, `departureDate`, `arrivalDate`, `carrier`, `flightNumber`,
-`operationCarrier`, `equipment`.
+Signed in, the site sends exactly the cheap-flights body (`market: "US"`, taxes
+in USD, `cabinClass: "E"`) and gets 200 JSON. Saved in
+`fixtures/tap-miles-gru-fco.json`.
 
-`data.offers.listOffers[]` holds the fares: `idOffer`, `outCabin` and
-`groupFlights[]`, which ties each offer to itineraries (`idOutBound`) with the
-seats left (`seatOutBound`, 9 is the cap).
+**Fewer itineraries than in cash.** The same GRU→FCO day had 32 itineraries in
+cash (11 via LIS, 21 with a Brazilian feeder: GIG, REC, CNF, BSB, FOR, NAT, FLN)
+and 11 in miles, all GRU-LIS-FCO. The feeders are not sold with miles that day.
 
-Whether the miles answer has the same shape, and where the miles price sits
-(cheap-flights read `totalPoints.price`), is still to be seen on a real
-response.
+Shape:
+
+- `data.listOutbound[]`: `idFlight`, `duration` (minutes), `numberOfStops`,
+  `relateOffer[]`, `listSegment[]` (`departureAirport`, `arrivalAirport`,
+  `departureDate`, `arrivalDate`, `carrier`, `flightNumber`,
+  `operationCarrier`). Dates carry a `Z` but are the airports' local times:
+  TP88 GRU 23:15 → LIS 12:10 is a 9h55 flight only read that way.
+- `data.offers.listOffers[]`: `outCabin` Y or C, `outbound.cabin[]` one per leg
+  (`Economy`, `Executive`), `outbound.rbd[]`, `outbound.fareFamily[]`
+  (`AWBASIC`, `AWEXECU`), the miles in `totalPoints.price` and the taxes in
+  `totalPrice.tax` + `totalPrice.obFee` (USD).
+- `groupFlights[]` ties an offer to itineraries (`idOutBound`) with the seats
+  left on that itinerary (`seatOutBound`, 9 is the cap) and `lastSeatOutBound`.
+  The same itinerary sits in one Y offer and one C offer.
+- On GRU→FCO 2027-03-15: Y from 38,000 (several price levels: 38, 60, 74, 89K),
+  C 175,000. Over 20 days of March 2027 C swung between 135, 175 and 270K.
+
+**A 7-day panel comes with every answer.** `data.outPanel.listTab[]` has the
+asked day and 3 on each side: `date` (ddmmyyyy), `available` and
+`totalPoints.price`, the cheapest miles of that day in any cabin, so economy in
+practice. Sending `cabinClass: "C"` changes neither the panel nor the offers.
+Business needs the day itself.
+
+**No itinerary is an error body, not an empty list.** A day outside the schedule
+(2027-12-20) answers HTTP 200 with `status: "400"`, `data: null` and
+`errors: [{code: "931", desc: "NO ITINERARY FOUND FOR REQUESTED SEGMENT 1"}]`
+(`fixtures/tap-miles-no-itinerary.json`). A sold-out day inside the schedule has
+not been seen yet.
+
+## 3. Star Alliance mode
+
+`starAlliance=true` prices on the Star Alliance chart, much dearer: Y 85,000 and
+C 130,000 on the same GRU→FCO days, still TP via LIS. It adds partner legs to
+the connections: GRU→FRA on 2027-03-15 brought TP to LHR and then LH917
+(`fixtures/tap-miles-gru-fra-star.json`). Nothing nonstop on a partner.
+
+## 4. Pace
+
+From a signed-in tab, a `fetch` with the token captured from the site's own
+miles request (`authorization`, `x-dtpc`, `accept`, `content-type`) answered 20
+days in a row, one every ~7 s (2 s answer + 5 s pause), without a refusal
+(2026-12-06). One data point, not a quota. A request with `cabinClass: "B"`
+never answered at all: every call needs a timeout.
+
+## 5. Tools
+
+- `scripts/recon-tap-miles.ts`: opens the results page in the bot's profile
+  (`AA_CHROME_PROFILE=~/.chrome-bot-tap`), turns on Pay with Miles, signs in
+  with `TAP_EMAIL`/`TAP_PASSWORD` when asked and saves every `bfm/rest` call.
+- `scripts/measure-tap-miles.ts`: days in a row from the saved session; stops
+  at the first refusal and if the login form shows up.
