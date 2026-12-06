@@ -18,6 +18,8 @@ import { SmilesModule } from "../sources/smiles/smiles.module.ts";
 import { SmilesSource } from "../sources/smiles/smiles.source.ts";
 import { TapModule } from "../sources/tap/tap.module.ts";
 import { TapCalendarSource } from "../sources/tap/tap-calendar.source.ts";
+import { TapMilesModule } from "../sources/tap/tap-miles.module.ts";
+import { TapMilesSource } from "../sources/tap/tap-miles.source.ts";
 import { TapShowcaseSource } from "../sources/tap/tap-showcase.source.ts";
 import { TapSource } from "../sources/tap/tap.source.ts";
 import { SEARCH_SOURCES, type SearchSource } from "./search-source.ts";
@@ -31,7 +33,7 @@ import { SearchController } from "./search.controller.ts";
 import { SearchService } from "./search.service.ts";
 
 @Module({
-  imports: [JobsModule, TapModule, SeatspyModule, AaModule, IberiaModule, SmilesModule, LatamModule, QatarModule, SeatsAeroModule],
+  imports: [JobsModule, TapModule, TapMilesModule, SeatspyModule, AaModule, IberiaModule, SmilesModule, LatamModule, QatarModule, SeatsAeroModule],
   controllers: [SearchController, HistoryController, FeedController, QueueController],
   providers: [
     SearchService,
@@ -41,7 +43,7 @@ import { SearchService } from "./search.service.ts";
     {
       provide: SEARCH_SOURCES,
       useFactory: (...sources: SearchSource[]) => new Map(sources.map((source) => [source.id, source])),
-      inject: [TapSource, TapCalendarSource, TapShowcaseSource, SeatspySource, AaSource, IberiaSource, SmilesSource, LatamSource, LatamPairsSource, GoogleLatamSource, QatarSource, SeatsAeroSource],
+      inject: [TapSource, TapCalendarSource, TapShowcaseSource, TapMilesSource, SeatspySource, AaSource, IberiaSource, SmilesSource, LatamSource, LatamPairsSource, GoogleLatamSource, QatarSource, SeatsAeroSource],
     },
   ],
 })
