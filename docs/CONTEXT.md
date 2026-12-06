@@ -15,7 +15,7 @@ Each source has its own tab in the front:
 
 | Source | What it is | Login | How it extracts |
 |---|---|---|---|
-| **AwardTool** (TAP) | paid aggregator | yes (user/password in `.env`) | Panorama sub-tab (default): the route calendar's stored data, one request per leg, read from the page's own response; live sub-tab: real navigation of the search page (TAP left it in Aug 2026); the Brazil→Europe showcase sweeps Panorama by region plus the Brazil–Portugal calendars. See `docs/recon/awardtool-panorama.md` |
+| **AwardTool** (TAP) | paid aggregator | yes (user/password in `.env`) | Panorama sub-tab (default): the route calendar's stored data, one request per leg, read from the page's own response; "Site da TAP" sub-tab: a live search straight on flytap.com with the Miles&Go account (`TAP_EMAIL`/`TAP_PASSWORD`), one day per request, connections included, see `docs/recon/tap.md` (it replaced the AwardTool live search, which TAP left in Aug 2026); the Brazil→Europe showcase sweeps Panorama by region plus the Brazil–Portugal calendars. See `docs/recon/awardtool-panorama.md` |
 | **SeatSpy** | paid aggregator, 9 programs (AF, B6, BA, CX, EY, IB, KLM, QF, VIR) | yes | intercepts the network response of the internal API |
 | **American** | aa.com, award search | no | `fetch` from inside the page on the calendar endpoint |
 | **LATAM** | latamairlines.com | browser session | calendar endpoint (cash) + real search (miles) |
@@ -72,6 +72,8 @@ src/
     tap/tap-calendar.ts        AwardTool/TAP, stored route calendar
     tap/tap-panorama.ts        AwardTool/TAP, Panorama search by region
     tap/tap-upgrade.ts         TAP economy-to-business upgrade price
+    tap/tap-miles.ts           TAP Miles&Go on flytap.com, live day by day
+    tap/tap-login.ts           TAP Miles&Go login and "Pay with Miles"
     seatspy/seatspy.scraper.ts SeatSpy (9 programs)
     aa/aa.scraper.ts           American
     latam/latam.scraper.ts     LATAM (calendar in R$ + confirmation in miles)
@@ -145,8 +147,8 @@ three, and `core/` imports nothing.
   `reuseRecent: false`. So the card shows up live for everyone, the Histórico
   opens it, and the supervisor sees it as a running search. `nextLeg` lets a
   restart resume at the leg it cut; a leg past `QUEUE_LEG_MAX_HOURS` (4) is
-  stopped. The TAP live search is not queued: AwardTool dropped TAP from it, and it
-  stops to ask a question nobody answers at night. The front builds every leg from `LEG_BODIES_BY_SOURCE`, the same
+  stopped. The TAP live search (now the Miles&Go one) is not queued: its form has no
+  queue button yet. The front builds every leg from `LEG_BODIES_BY_SOURCE`, the same
   function "Buscar" uses.
 - **Jobs in memory**: a `Map<jobId, {...}>` in the process. Restart the server
   and everything that was running is gone; the history marks those as errors.

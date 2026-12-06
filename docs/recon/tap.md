@@ -79,6 +79,24 @@ days in a row, one every ~7 s (2 s answer + 5 s pause), without a refusal
 (2026-12-06). One data point, not a quota. A request with `cabinClass: "B"`
 never answered at all: every call needs a timeout.
 
+## 5. The source (`tap-miles`)
+
+- Opens the results page, turns on Pay with Miles, signs in from `.env` when the
+  form shows, and takes `authorization` from the site's own miles request. That
+  request answering JSON (not the WAF page) is the proof of login; no form on
+  screen is not.
+- Builds each day's body itself, the exact one above with `market: "US"`. The
+  site once sent its miles search with `market: "BR"` and every replay of it
+  came back `status 400`, code 41101 "Invalid FlightSearch data", field market,
+  expected US (2026-12-06).
+- One day per request, 5 s apart (`TAP_MILES_INTERVAL_MS`), from tomorrow for
+  355 days. HTTP other than 200 or the WAF page ends the sweep and the rest is
+  declared failed; the same body error 3 days in a row too; 931 is a day with
+  nothing.
+- Business only when every leg of the offer is `Executive`.
+- A signed-in session lasted about 2 hours on 2026-12-06 before the login form
+  came back.
+
 ## 5. Tools
 
 - `scripts/recon-tap-miles.ts`: opens the results page in the bot's profile
