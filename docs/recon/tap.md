@@ -79,6 +79,19 @@ days in a row, one every ~7 s (2 s answer + 5 s pause), without a refusal
 (2026-12-06). One data point, not a quota. A request with `cabinClass: "B"`
 never answered at all: every call needs a timeout.
 
+The limit is DataDome, not the token. The token is `ROLE_ANONYMOUS_USER` even
+signed in (the login lives in cookies) and lasts 300 min. The refusal is HTTP
+401 with `{"url": "https://geo.captcha-delivery.com/captcha/..."}`
+(`fixtures/tap-miles-captcha.json`):
+
+| run (2026-12-06) | answered before the captcha |
+|---|---|
+| 1 at a time, ~7 s apart | ~27 days (~3 min); body not saved, same 401 |
+| 3 at a time, no pause (the cheap-flights pace) | 48 days in 32 s |
+
+So the cheap-flights pace no longer gets through, and neither pace covers a
+year (355 requests) in one session.
+
 ## 5. The source (`tap-miles`)
 
 - Opens the results page, turns on Pay with Miles, signs in from `.env` when the
@@ -91,16 +104,18 @@ never answered at all: every call needs a timeout.
   expected US (2026-12-06).
 - One day per request, 5 s apart (`TAP_MILES_INTERVAL_MS`), from tomorrow for
   355 days. HTTP other than 200 or the WAF page ends the sweep and the rest is
-  declared failed; the same body error 3 days in a row too; 931 is a day with
-  nothing.
+  declared failed, the captcha included; the same body error 3 days in a row
+  too. Codes 931 (out of schedule), 977 (no seat left) and 866 (no miles fare)
+  are days with no availability.
 - Business only when every leg of the offer is `Executive`.
-- A signed-in session lasted about 2 hours on 2026-12-06 before the login form
-  came back.
+- The login form came back several times on 2026-12-06, within an hour or two
+  of signing in.
 
-## 5. Tools
+## 6. Tools
 
 - `scripts/recon-tap-miles.ts`: opens the results page in the bot's profile
   (`AA_CHROME_PROFILE=~/.chrome-bot-tap`), turns on Pay with Miles, signs in
   with `TAP_EMAIL`/`TAP_PASSWORD` when asked and saves every `bfm/rest` call.
 - `scripts/measure-tap-miles.ts`: days in a row from the saved session; stops
-  at the first refusal and if the login form shows up.
+  at the first refusal and if the login form shows up. `TAP_BATCH=3` sends that
+  many days at once.
