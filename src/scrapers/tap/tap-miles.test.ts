@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { FIXTURES_DIR } from "../../core/paths.ts";
-import { buildTapMilesReport, milesSearchBody, readMilesDay, TapMilesFormatError, type TapMilesDay } from "./tap-miles.ts";
+import { buildTapMilesReport, milesSearchBody, readMilesDay, runTapMilesSweep, TapMilesFormatError, type TapMilesDay } from "./tap-miles.ts";
 
 const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8");
 const route = { origin: "GRU", destination: "FCO" };
@@ -111,5 +111,72 @@ describe("TAP Miles&Go request", () => {
     assert.equal(body.returnDate, "05032027");
     assert.equal(body.market, "US");
     assert.deepEqual([body.origin, body.destination], [["GRU"], ["FCO"]]);
+  });
+});
+
+describe("TAP Miles&Go sweep", () => {
+  const ok = { status: 200, text: fixture("tap-miles-gru-fco.json") };
+  const none = { status: 200, text: fixture("tap-miles-no-itinerary.json") };
+  const dates = ["2027-03-01", "2027-03-02", "2027-03-03", "2027-03-04"];
+
+  function run(answers: { status: number; text: string }[]) {
+    let opened = 0;
+    const asked: string[] = [];
+    const sweep = runTapMilesSweep(
+      {
+        openSearch: async () => ({ authorization: `Bearer ${++opened}` }),
+        fetchDay: async (_headers, date) => {
+          asked.push(date);
+          return answers.shift() ?? ok;
+        },
+        waitTurn: async () => {},
+      },
+      dates,
+      () => {},
+      () => {},
+      () => false,
+    );
+    return sweep.then((result) => ({ result, opened: () => opened, asked }));
+  }
+
+  test("a day with nothing is no itinerary, the others carry flights", async () => {
+    const { result } = await run([ok, none, ok, ok]);
+    assert.equal(result.days.get("2027-03-02")?.kind, "no_itinerary");
+    assert.equal(result.days.get("2027-03-04")?.kind, "ok");
+    assert.deepEqual(result.failedDays, []);
+  });
+
+  test("an expired authorization reopens the page and asks the same day again", async () => {
+    const { result, opened, asked } = await run([ok, { status: 401, text: "" }, ok, ok, ok]);
+    assert.equal(opened(), 2);
+    assert.deepEqual(asked, ["2027-03-01", "2027-03-02", "2027-03-02", "2027-03-03", "2027-03-04"]);
+    assert.equal(result.days.size, 4);
+    assert.equal(result.refused, null);
+  });
+
+  test("a 401 right after reopening is a refusal and the rest is declared missing", async () => {
+    const { result } = await run([ok, { status: 401, text: "" }, { status: 401, text: "" }]);
+    assert.equal(result.refused, "HTTP 401");
+    assert.deepEqual(
+      result.failedDays.map((day) => day.date),
+      ["2027-03-02", "2027-03-03", "2027-03-04"],
+    );
+  });
+
+  test("the firewall page ends the sweep", async () => {
+    const { result, asked } = await run([{ status: 429, text: "<html>ACCESS DENIED</html>" }]);
+    assert.match(result.refused!, /firewall/);
+    assert.deepEqual(asked, ["2027-03-01"]);
+    assert.equal(result.failedDays.length, 4);
+  });
+
+  test("the same body error three days in a row ends the sweep", async () => {
+    const body = JSON.parse(fixture("tap-miles-no-itinerary.json"));
+    body.errors[0].code = "41101";
+    const wrong = { status: 200, text: JSON.stringify(body) };
+    const { result, asked } = await run([wrong, wrong, wrong, ok]);
+    assert.equal(asked.length, 3);
+    assert.equal(result.failedDays.length, 4);
+    assert.match(result.failedDays[3]!.error, /3 dias seguidos/);
   });
 });

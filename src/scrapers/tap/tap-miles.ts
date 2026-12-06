@@ -203,10 +203,34 @@ export function milesSearchBody(route: TapRoute, date: string) {
   };
 }
 
+// The results page of some days never finishes loading (GRU→FCO on 2027-01-02,
+// signed in, 2026-12-06), so another day is tried: any day gives the token.
+async function openResultsPage(page: Page, route: TapRoute, pageDates: string[], onLog: OnLog) {
+  for (const date of pageDates) {
+    const [year, month, day] = date.split("-");
+    const link =
+      `https://booking.flytap.com/booking/flights/deeplink?market=BR&language=en&origin=${route.origin}` +
+      `&destination=${route.destination}&flightType=single&adt=1&chd=0&inf=0&flexibleDates=false&depDate=${day}.${month}.${year}`;
+    await page.goto(link, { waitUntil: "domcontentloaded", timeout: 90_000 });
+    const loaded = await page
+      .locator("#pay-miles")
+      .first()
+      .waitFor({ state: "attached", timeout: 45_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (loaded) {
+      await page.waitForTimeout(3000);
+      return;
+    }
+    onLog(`TAP: página de resultados de ${date} não carregou em 45 s.`);
+  }
+  throw new Error(`TAP: página de resultados não carregou (${pageDates.join(", ")}).`);
+}
+
 // The token the site holds before login is anonymous and the WAF refuses miles
 // with it, so the headers are taken from the site's own miles search, which only
 // goes out signed in. That search answering JSON is the proof of login.
-async function signedInHeaders(page: Page, route: TapRoute, firstDate: string, onLog: OnLog): Promise<Record<string, string>> {
+async function signedInHeaders(page: Page, route: TapRoute, pageDates: string[], onLog: OnLog): Promise<Record<string, string>> {
   let headers: Record<string, string> | null = null;
   let answer: { status: number; text: string } | null = null;
   const onRequest = (request: Request) => {
@@ -220,13 +244,7 @@ async function signedInHeaders(page: Page, route: TapRoute, firstDate: string, o
   page.on("request", onRequest);
   page.on("requestfinished", onFinished);
   try {
-    const [year, month, day] = firstDate.split("-");
-    const link =
-      `https://booking.flytap.com/booking/flights/deeplink?market=BR&language=en&origin=${route.origin}` +
-      `&destination=${route.destination}&flightType=single&adt=1&chd=0&inf=0&flexibleDates=false&depDate=${day}.${month}.${year}`;
-    await page.goto(link, { waitUntil: "domcontentloaded", timeout: 90_000 });
-    await page.locator("#pay-miles").first().waitFor({ state: "attached", timeout: 45_000 });
-    await page.waitForTimeout(3000);
+    await openResultsPage(page, route, pageDates, onLog);
     await turnOnPayWithMiles(page, onLog);
     await logInIfAsked(page, onLog);
     const deadline = Date.now() + 60_000;
@@ -268,10 +286,20 @@ export type TapMilesSweep = {
   stopped: boolean;
 };
 
-// One day per call, spaced by the rate limiter. A refusal (HTTP other than 200,
-// or the WAF page) ends the sweep: the rest becomes declared failures, never
-// "no availability".
-export async function sweepTapMiles(
+type DayAnswer = { status: number; text: string };
+export type TapMilesSweepDeps = {
+  openSearch: () => Promise<Record<string, string>>;
+  fetchDay: (headers: Record<string, string>, date: string) => Promise<DayAnswer>;
+  waitTurn: () => Promise<void>;
+};
+
+function laterDate(date: string, days: number): string {
+  const day = new Date(`${date}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+export function sweepTapMiles(
   page: Page,
   route: TapRoute,
   dates: string[],
@@ -279,9 +307,36 @@ export async function sweepTapMiles(
   onProgress: OnProgress,
   shouldStop: ShouldStop,
 ): Promise<TapMilesSweep> {
+  const pageDates = dates.length > 0 ? [dates[0]!, laterDate(dates[0]!, 60)] : [];
+  return runTapMilesSweep(
+    {
+      openSearch: () => signedInHeaders(page, route, pageDates, onLog),
+      fetchDay: (headers, date) => fetchMilesDay(page, headers, route, date),
+      waitTurn: () => tapMilesRateLimiter.waitTurn(),
+    },
+    dates,
+    onLog,
+    onProgress,
+    shouldStop,
+  );
+}
+
+// One day per call, spaced by the rate limiter. A refusal (HTTP other than 200,
+// or the WAF page) ends the sweep: the rest becomes declared failures, never
+// "no availability". A 401 is the token expiring (it came after ~17 min of
+// sweep on 2026-12-06): the page is reopened for a new one, and a 401 right after
+// reopening is a refusal.
+export async function runTapMilesSweep(
+  deps: TapMilesSweepDeps,
+  dates: string[],
+  onLog: OnLog,
+  onProgress: OnProgress,
+  shouldStop: ShouldStop,
+): Promise<TapMilesSweep> {
   const sweep: TapMilesSweep = { days: new Map(), failedDays: [], refused: null, stopped: false };
   if (dates.length === 0) return sweep;
-  const headers = await signedInHeaders(page, route, dates[0]!, onLog);
+  let headers = await deps.openSearch();
+  let justReopened = false;
   let lastError = "";
   let repeated = 0;
 
@@ -313,21 +368,36 @@ export async function sweepTapMiles(
       onLog("TAP: busca interrompida. Resultado com os dias já consultados.");
       break;
     }
-    await tapMilesRateLimiter.waitTurn();
-    let answer: { status: number; text: string };
+    await deps.waitTurn();
+    let answer: DayAnswer;
     try {
-      answer = await fetchMilesDay(page, headers, route, date);
+      answer = await deps.fetchDay(headers, date);
     } catch (error) {
       if (fail(index, error)) break;
       continue;
     }
 
+    if (answer.status === 401 && !justReopened) {
+      onLog(`TAP: autorização expirada em ${date}. Página reaberta para uma nova.`);
+      try {
+        headers = await deps.openSearch();
+      } catch (error) {
+        sweep.refused = `autorização não renovada: ${error instanceof Error ? error.message : String(error)}`;
+        onLog(`TAP: ${sweep.refused}.`);
+        for (const rest of dates.slice(index)) sweep.failedDays.push({ date: rest, error: sweep.refused });
+        break;
+      }
+      justReopened = true;
+      index--;
+      continue;
+    }
     if (answer.status !== 200 || looksLikeWafPage(answer.text)) {
       sweep.refused = looksLikeWafPage(answer.text) ? `bloqueio do firewall da TAP (HTTP ${answer.status})` : `HTTP ${answer.status}`;
       onLog(`TAP: consulta de ${date} recusada (${sweep.refused}). Varredura encerrada para não prolongar o bloqueio.`);
       for (const rest of dates.slice(index)) sweep.failedDays.push({ date: rest, error: sweep.refused });
       break;
     }
+    justReopened = false;
 
     try {
       const day = readMilesDay(answer.text, date);
