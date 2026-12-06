@@ -21,6 +21,9 @@ the 406 in `docs/CONTEXT.md`).
 | `iberia-real-plus1.json`, `iberia-real-plus30.json` | Iberia, the same route 1 and 30 days later | `npm run recon:iberia` (logged-in session) |
 | `iberia-monthly-0.json` | Iberia, monthly calendar | saved by hand from a real response |
 | `iberia-availability-gru-fco-connection.json` | Iberia, day availability for GRU→FCO on 2026-12-12: three British Airways connections via London, a route the calendar does not price | `npx tsx scripts/recon-iberia-connection.ts GRU MAD FCO 2026-12-12` (logged-in session) |
+| `tap-miles-gru-fco.json` | TAP Miles&Go, signed-in miles search GRU→FCO on 2027-03-15: 11 itineraries via LIS, Y and C offers | `npx tsx scripts/recon-tap-miles.ts GRU FCO 2027-03-15` (bot profile) |
+| `tap-miles-gru-fra-star.json` | TAP Miles&Go, `starAlliance=true` GRU→FRA on 2027-03-15, with a LH leg via LHR | `npx tsx scripts/measure-tap-miles.ts GRU FRA 2027-03-15 1 5000 star` |
+| `tap-miles-no-itinerary.json` | TAP Miles&Go, error 931 for a day outside the schedule | `npx tsx scripts/measure-tap-miles.ts GRU FCO 2027-12-20 1` |
 | `latam-redemption-options-real.json` | LATAM, the 4 miles+cash combinations of a round-trip pair | `npm run recon:latam GRU JNB <outbound> <return>` (logged-in session) |
 | `seatspy-route-options.json` | SeatSpy, not an API response: the airport options of the search form as the scraper reads them (`key`, `iata`, `iatas`, `title`), after picking the airline and GRU | `npx tsx scripts/recon-seatspy-routes.ts AF GRU MAD` and `IB GRU MAD` (logged-in session, no credit spent) |
 | `seatspy-route-map-AF.json` | SeatSpy, not an API response: every Air France origin in the search form's `#outbound` options with its `destinations`, as the page holds them (DOM references removed) | `ROUTE_MAP=1 npx tsx scripts/recon-seatspy-routes.ts AF GRU MAD` (logged-in session, no credit spent) |
