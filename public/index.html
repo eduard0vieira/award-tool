@@ -141,7 +141,20 @@
             <input id="tap-ceiling-economy" name="ceiling-economy" type="number" min="1" step="0.1" placeholder="padrão: 53" autocomplete="off" />
           </div>
         </div>
-        <p class="hint">Busca direto no site da TAP (Miles&amp;Go), dia a dia, com voos de conexão. Leva uns 40 minutos por trecho para o ano inteiro.</p>
+        <div class="ceilings-row">
+          <div class="field">
+            <label for="tap-from">Datas a partir de</label>
+            <input id="tap-from" name="from" class="date-input" placeholder="amanhã" inputmode="numeric" maxlength="10" autocomplete="off" />
+            <div class="reveal" data-error-for="tap-from">
+              <div><p class="field-error" id="tap-from-error"></p></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tap-days">Dias</label>
+            <input id="tap-days" name="days" type="number" min="1" max="45" step="1" placeholder="padrão: 20" autocomplete="off" />
+          </div>
+        </div>
+        <p class="hint">Busca direto no site da TAP (Miles&amp;Go), dia a dia, com voos de conexão. A TAP pede captcha depois de umas 25 a 45 consultas seguidas, por isso a busca cobre só alguns dias (ida e volta conta em dobro).</p>
       </form>
 
       <p id="tap-notice" class="notice" hidden></p>
