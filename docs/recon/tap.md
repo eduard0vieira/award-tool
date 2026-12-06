@@ -102,8 +102,9 @@ year (355 requests) in one session.
   site once sent its miles search with `market: "BR"` and every replay of it
   came back `status 400`, code 41101 "Invalid FlightSearch data", field market,
   expected US (2026-12-06).
-- One day per request, 5 s apart (`TAP_MILES_INTERVAL_MS`), from tomorrow for
-  355 days. HTTP other than 200 or the WAF page ends the sweep and the rest is
+- One day per request, 5 s apart (`TAP_MILES_INTERVAL_MS`), over a window
+  that fits the captcha budget: from tomorrow (or `from`) for 20 days by
+  default, 45 at most. A round trip spends it twice. HTTP other than 200 or the WAF page ends the sweep and the rest is
   declared failed, the captcha included; the same body error 3 days in a row
   too. Codes 931 (out of schedule), 977 (no seat left) and 866 (no miles fare)
   are days with no availability.

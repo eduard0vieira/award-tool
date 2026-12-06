@@ -15,7 +15,7 @@ Each source has its own tab in the front:
 
 | Source | What it is | Login | How it extracts |
 |---|---|---|---|
-| **AwardTool** (TAP) | paid aggregator | yes (user/password in `.env`) | Panorama sub-tab (default): the route calendar's stored data, one request per leg, read from the page's own response; "Site da TAP" sub-tab: a live search straight on flytap.com with the Miles&Go account (`TAP_EMAIL`/`TAP_PASSWORD`), one day per request, connections included, see `docs/recon/tap.md` (it replaced the AwardTool live search, which TAP left in Aug 2026); the Brazil→Europe showcase sweeps Panorama by region plus the Brazil–Portugal calendars. See `docs/recon/awardtool-panorama.md` |
+| **AwardTool** (TAP) | paid aggregator | yes (user/password in `.env`) | Panorama sub-tab (default): the route calendar's stored data, one request per leg, read from the page's own response; "Site da TAP" sub-tab: a live search straight on flytap.com with the Miles&Go account (`TAP_EMAIL`/`TAP_PASSWORD`), one day per request over a 20-day window (TAP answers a captcha after ~25 to 45 requests), connections included, see `docs/recon/tap.md` (it replaced the AwardTool live search, which TAP left in Aug 2026); the Brazil→Europe showcase sweeps Panorama by region plus the Brazil–Portugal calendars. See `docs/recon/awardtool-panorama.md` |
 | **SeatSpy** | paid aggregator, 9 programs (AF, B6, BA, CX, EY, IB, KLM, QF, VIR) | yes | intercepts the network response of the internal API |
 | **American** | aa.com, award search | no | `fetch` from inside the page on the calendar endpoint |
 | **LATAM** | latamairlines.com | browser session | calendar endpoint (cash) + real search (miles) |
