@@ -24,11 +24,13 @@ export type TapMilesItinerary = {
 };
 export type TapMilesDay =
   | { kind: "ok"; itineraries: TapMilesItinerary[]; mixedCabinOffers: number }
-  | { kind: "no_availability" };
+  | { kind: "no_availability"; code: NoAvailabilityCode };
 
 // HTTP 200 with body status "400", measured: 931 is a day outside the schedule,
 // 977 flights with no seat left, 866 flights with no miles fare.
-const NO_AVAILABILITY_CODES = new Set(["931", "977", "866"]);
+const NO_AVAILABILITY_CODES = ["931", "977", "866"] as const;
+export type NoAvailabilityCode = (typeof NO_AVAILABILITY_CODES)[number];
+const isNoAvailabilityCode = (code: string): code is NoAvailabilityCode => (NO_AVAILABILITY_CODES as readonly string[]).includes(code);
 
 type Json = Record<string, unknown>;
 
@@ -56,7 +58,8 @@ export function readMilesDay(text: string, date: string): TapMilesDay {
   const status = field<string>(body, "status", "string", `resposta de ${date}`);
   const errors = field<Json[]>(body, "errors", "array", `resposta de ${date}`);
   if (status !== "200") {
-    if (errors.length > 0 && errors.every((error) => NO_AVAILABILITY_CODES.has(String(error.code)))) return { kind: "no_availability" };
+    const codes = errors.map((error) => String(error.code));
+    if (codes.length > 0 && codes.every(isNoAvailabilityCode)) return { kind: "no_availability", code: codes[0] as NoAvailabilityCode };
     throw new Error(`TAP: busca de ${date} recusada (status ${status}: ${JSON.stringify(errors).slice(0, 200)}).`);
   }
   if (errors.length > 0) throw new Error(`TAP: busca de ${date} com erros: ${JSON.stringify(errors).slice(0, 200)}.`);

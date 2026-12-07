@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { ChromeSession } from "../../../core/chrome-session.ts";
 import { SessionPool } from "../../../core/session-pool.ts";
-import { buildTapMilesReport, sweepTapMiles, type TapMilesSweep } from "../../../scrapers/tap/tap-miles.ts";
+import { buildTapMilesReport, sweepTapMiles, type NoAvailabilityCode, type TapMilesSweep } from "../../../scrapers/tap/tap-miles.ts";
 import { buildTapUpgradeSection, tapUpgradeCost } from "../../../scrapers/tap/tap-upgrade.ts";
 import { DEFAULT_BUSINESS_CEILING_K, DEFAULT_ECONOMY_CEILING_K } from "../../../scrapers/tap/tap.scraper.ts";
 import { JobRunner } from "../../jobs/job-runner.service.ts";
@@ -36,6 +36,22 @@ export function partialNoticeOf(sweep: TapMilesSweep): string | undefined {
   }
   if (sweep.stopped) parts.push("busca interrompida antes do fim");
   return `Cobertura parcial: ${parts.join("; ")}.`;
+}
+
+const NO_AVAILABILITY_LABELS: Record<NoAvailabilityCode, string> = {
+  "931": "fora da malha",
+  "977": "sem assento",
+  "866": "sem tarifa em milhas",
+};
+
+export function noAvailabilitySummary(sweep: TapMilesSweep): string | undefined {
+  const counts = new Map<NoAvailabilityCode, number>();
+  for (const day of sweep.days.values()) {
+    if (day.kind === "no_availability") counts.set(day.code, (counts.get(day.code) ?? 0) + 1);
+  }
+  if (counts.size === 0) return undefined;
+  const parts = [...counts].map(([code, count]) => `${count} ${NO_AVAILABILITY_LABELS[code]} (${code})`);
+  return `Dias sem disponibilidade: ${parts.join(", ")}.`;
 }
 
 function todayInSaoPaulo() {
@@ -83,6 +99,9 @@ export class TapMilesSource implements SearchSource<TapMilesSearchDto> {
       if (sweep.days.size === 0 && sweep.failedDays.length > 0) {
         throw new Error(`TAP: nenhum dia consultado. ${sweep.failedDays[0]!.error}`);
       }
+
+      const summary = noAvailabilitySummary(sweep);
+      if (summary) job.log(summary);
 
       const report = buildTapMilesReport(sweep.days, appliedCeilings, filters, route);
       const notices: string[] = [];

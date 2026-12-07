@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { partialNoticeOf, sweepDates } from "./tap-miles.source.ts";
+import type { TapMilesSweep } from "../../../scrapers/tap/tap-miles.ts";
+import { noAvailabilitySummary, partialNoticeOf, sweepDates } from "./tap-miles.source.ts";
 
 describe("TAP Miles&Go source", () => {
   test("sweeps from tomorrow by default, across the year turn", () => {
@@ -31,5 +32,20 @@ describe("TAP Miles&Go source", () => {
       "Cobertura parcial: TAP recusou as consultas (bloqueio do firewall da TAP (HTTP 429)); " +
         "2 dia(s) não consultados, a partir de 2027-04-02 (bloqueio do firewall da TAP (HTTP 429)).",
     );
+  });
+});
+
+describe("TAP Miles&Go no-availability summary", () => {
+  test("counts the days with nothing by the reason TAP gave", () => {
+    const sweep = {
+      days: new Map([
+        ["2027-01-01", { kind: "no_availability", code: "977" }],
+        ["2027-01-02", { kind: "no_availability", code: "866" }],
+        ["2027-01-03", { kind: "no_availability", code: "977" }],
+      ] as const),
+      failedDays: [],
+      stopped: false,
+    } as unknown as TapMilesSweep;
+    assert.equal(noAvailabilitySummary(sweep), "Dias sem disponibilidade: 2 sem assento (977), 1 sem tarifa em milhas (866).");
   });
 });
