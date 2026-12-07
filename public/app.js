@@ -5638,6 +5638,15 @@ function programsText(programs) {
   return { text: parts.join(" · ") + (more > 0 ? ` +${more}` : ""), className: "resend-programs" };
 }
 
+// The server holds a search while its program is busy and the card shows
+// "Na fila", so submitting right away is all the queueing needed.
+function startResendSearch(item) {
+  repeatSearch(item);
+  const forms = { AA: aaForm, LATAM: latamForm, SMILES: smilesForm, QATAR: qatarForm, "tap-calendar": tapCalendarForm };
+  const form = forms[item.program] ?? (seatspyProgramSelect.value === item.program ? seatspyForm : null);
+  form?.requestSubmit();
+}
+
 function createResendItem(entry) {
   const row = document.createElement("div");
   row.className = "history-item resend-item";
@@ -5694,7 +5703,7 @@ function createResendItem(entry) {
     setIconLabel(button, "repeat", "Buscar de novo");
     button.setAttribute("aria-label", `Buscar de novo ${entry.origin} para ${entry.destination}, ${entry.airline}, ${entry.cabin}`);
     button.addEventListener("click", () =>
-      repeatSearch({
+      startResendSearch({
         program,
         origin: entry.origin,
         destination: entry.destination,
