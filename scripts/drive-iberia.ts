@@ -37,6 +37,11 @@ page.on("requestfinished", async (request) => {
   fs.writeFileSync(path.join(DIR, `${id}.json`), JSON.stringify({ route, postData: request.postData(), status: response?.status(), body }, null, 2));
 });
 
+page.on("requestfailed", (request) => {
+  if (!/ibisservices\.iberia\.com/.test(request.url())) return;
+  log(`falhou ${request.method()} ${new URL(request.url()).pathname} ${request.failure()?.errorText ?? ""}`);
+});
+
 try {
   await page.goto("https://login.iberia.com/IDY_LoginPage?market=BRpt", { waitUntil: "domcontentloaded", timeout: 60_000 }).catch((error: Error) => {
     if (!/ERR_ABORTED/.test(error.message)) throw error;
