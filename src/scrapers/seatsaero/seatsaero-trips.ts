@@ -35,19 +35,36 @@ export type CarrierCheckResult = {
   failure: string | null;
 };
 
-type Trip = { cabin: string; miles: number; seats: number; carriers: string[]; updatedAt: string };
+// `clubMiles` is the Clube Smiles fare, null on other programs. `MileageCost`
+// is the fare without the club (docs/CONTEXT.md, "Seats Aero: recon").
+export type Trip = { cabin: string; miles: number; clubMiles: number | null; seats: number; stops: number; carriers: string[]; updatedAt: string };
+
+function readClubMiles(row: Row, context: string): number {
+  const optional = field(row, "OptionalPrices", context);
+  if (typeof optional !== "object" || optional === null) throw new SeatsAeroError(`${context}: campo "OptionalPrices" não é um objeto.`);
+  const club = field(optional as Row, "SMILESCLUB", `${context}, OptionalPrices`);
+  if (typeof club !== "object" || club === null) throw new SeatsAeroError(`${context}: campo "SMILESCLUB" não é um objeto.`);
+  // Never seen true; until it is, its meaning is unknown and the price is not used.
+  if (typed<boolean>(club as Row, "Filtered", `${context}, SMILESCLUB`, "boolean")) {
+    throw new SeatsAeroError(`${context}: preço do Clube Smiles marcado como "Filtered".`);
+  }
+  return typed<number>(club as Row, "MileageCost", `${context}, SMILESCLUB`, "number");
+}
 
 function readTrip(row: Row, context: string): Trip {
+  const source = typed<string>(row, "Source", context, "string");
   return {
     cabin: typed<string>(row, "Cabin", context, "string"),
     miles: typed<number>(row, "MileageCost", context, "number"),
+    clubMiles: source === "smiles" ? readClubMiles(row, context) : null,
     seats: typed<number>(row, "RemainingSeats", context, "number"),
+    stops: typed<number>(row, "Stops", context, "number"),
     carriers: splitCodes(typed<string>(row, "Carriers", context, "string")),
     updatedAt: typed<string>(row, "UpdatedAt", context, "string"),
   };
 }
 
-async function fetchTrips(session: SeatsAeroSession, apiKey: string, day: SeatsAeroDay): Promise<{ trips: Trip[]; quotaRemaining: number | null }> {
+export async function fetchTrips(session: SeatsAeroSession, apiKey: string, day: SeatsAeroDay): Promise<{ trips: Trip[]; quotaRemaining: number | null }> {
   await seatsAeroRateLimiter.waitTurn();
   const response = await fetch(TRIPS_URL + encodeURIComponent(day.id), {
     headers: { "Partner-Authorization": apiKey, accept: "application/json" },

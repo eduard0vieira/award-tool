@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { SessionPool } from "../../../core/session-pool.ts";
+import { applySmilesClubPrices, type ClubCheckResult } from "../../../scrapers/seatsaero/seatsaero-club.ts";
 import { SEATS_AERO_CARRIERS } from "../../../scrapers/seatsaero/seatsaero-programs.ts";
 import { buildSeatsAeroReport, type SeatsAeroExcluded } from "../../../scrapers/seatsaero/seatsaero-report.ts";
 import { checkCarrierPrices, type CarrierCheckResult } from "../../../scrapers/seatsaero/seatsaero-trips.ts";
@@ -19,6 +20,8 @@ export const SEARCH_DAYS = 365;
 const LOW_QUOTA = 100;
 // Each day mixing airlines costs one call of the daily quota shared with the portal.
 const MAX_TRIP_CALLS = Number(process.env.SEATSAERO_MAX_TRIP_CALLS) || 30;
+// Each Smiles day costs one call for its club price, from the same quota.
+const MAX_CLUB_CALLS = Number(process.env.SEATSAERO_MAX_CLUB_CALLS) || 40;
 
 const CABIN_LABELS: Record<SeatsAeroCabin, { label: string; colorClass: string }> = {
   economy: { label: "Econômica", colorClass: "cabin-economy" },
@@ -49,10 +52,23 @@ function carrierCheckNotices(checked: CarrierCheckResult, carrier: string): stri
   return notices;
 }
 
-function uncheckedNotice(checked: CarrierCheckResult): string | undefined {
-  if (checked.unchecked === 0) return undefined;
-  const why = checked.failure ? `falha no detalhe (${checked.failure})` : `limite de ${MAX_TRIP_CALLS} detalhes por trecho`;
-  return `Cobertura parcial: ${checked.unchecked} data(s) com outras companhias não conferidas (${why}).`;
+function uncheckedNotice(checked: CarrierCheckResult | null, club: ClubCheckResult | null): string | undefined {
+  const parts: string[] = [];
+  if (checked && checked.unchecked > 0) {
+    const why = checked.failure ? `falha no detalhe (${checked.failure})` : `limite de ${MAX_TRIP_CALLS} detalhes por trecho`;
+    parts.push(`${checked.unchecked} data(s) com outras companhias não conferidas (${why})`);
+  }
+  if (club && club.unchecked > 0) {
+    const why = club.failure ? `falha no detalhe (${club.failure})` : `limite de ${MAX_CLUB_CALLS} detalhes por trecho, os dias mais baratos primeiro`;
+    parts.push(`${club.unchecked} data(s) da Smiles fora por falta do preço do Clube (${why})`);
+  }
+  return parts.length > 0 ? `Cobertura parcial: ${parts.join("; ")}.` : undefined;
+}
+
+function clubNotices(club: ClubCheckResult): string[] {
+  const notices = [`Smiles: valor do Clube Smiles (com desconto), lido no detalhe de cada dia (${club.calls} consultas da cota).`];
+  if (club.noTrip > 0) notices.push(`${club.noTrip === 1 ? "1 data excluída" : `${club.noTrip} datas excluídas`}: detalhe da Smiles sem itinerário recente que atenda à busca.`);
+  return notices;
 }
 
 // One direction per job, like Qatar: the front asks for the return as a second
@@ -72,6 +88,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
       connections: request.connections ?? false,
       ceiling: request.ceiling ?? null,
       maxAgeHours: request.maxAgeHours ?? DEFAULT_MAX_AGE_HOURS,
+      smilesPrice: request.programs.includes("smiles") ? "club" : null,
     };
   }
 
@@ -100,19 +117,30 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         { origin, destination, cabin, programs, startDate: saoPauloDay(0), endDate: saoPauloDay(SEARCH_DAYS), connections },
         job.log,
       );
+      const club = programs.includes("smiles")
+        ? await applySmilesClubPrices(
+            session,
+            config.seatsAeroKey,
+            search.days,
+            { cabin, carrierCodes, connections, maxAgeHours, maxCalls: MAX_CLUB_CALLS, now: new Date() },
+            job.log,
+          )
+        : null;
+      const clubDays = club ? club.days.filter((day) => day.program === "smiles") : [];
+      const otherDays = (club?.days ?? search.days).filter((day) => !club || day.program !== "smiles");
       const checked =
         connections && carrierCodes
           ? await checkCarrierPrices(
               session,
               config.seatsAeroKey,
-              search.days,
+              otherDays,
               { cabin, carrierCodes, ceiling, maxAgeHours, maxCalls: MAX_TRIP_CALLS, now: new Date() },
               job.log,
             )
           : null;
       job.progress(1);
 
-      const report = buildSeatsAeroReport(checked?.days ?? search.days, {
+      const report = buildSeatsAeroReport([...(checked?.days ?? otherDays), ...clubDays], {
         programs,
         ceiling,
         maxAgeHours,
@@ -124,7 +152,8 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
       const sections = withBookingLinks(report.sections, { origin, destination }, cabin);
       const notices = exclusionNotices(excluded, maxAgeHours, carrier);
       if (checked) notices.push(...carrierCheckNotices(checked, carrier!));
-      const quotaRemaining = checked?.quotaRemaining ?? search.quotaRemaining;
+      if (club) notices.push(...clubNotices(club));
+      const quotaRemaining = checked?.quotaRemaining ?? club?.quotaRemaining ?? search.quotaRemaining;
       if (quotaRemaining !== null && quotaRemaining < LOW_QUOTA) {
         notices.push(`Seats Aero: ${quotaRemaining} consultas restantes na cota diária (compartilhada com o portal).`);
       }
@@ -136,7 +165,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         legs: [{ label: `${origin} → ${destination}`, sections }],
         ceilings: { [cabinInfo.label]: ceiling },
       });
-      const partialNotice = checked ? uncheckedNotice(checked) : undefined;
+      const partialNotice = uncheckedNotice(checked, club);
       this.jobs.complete(jobId, { report: { sections }, partialNotice, notices, quotaRemaining });
     });
   }
