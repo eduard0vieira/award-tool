@@ -233,15 +233,6 @@ const LOGIN_URL =
 // stored, only typed into the site's own form. Whatever the form leaves to a
 // person is announced on the card and waited for, in the visible bot window.
 export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () => {}) {
-  const email = process.env.IBERIA_EMAIL;
-  const password = process.env.IBERIA_PASSWORD;
-  if (!email || !password) {
-    throw new Error(
-      "Iberia: login exigido e IBERIA_EMAIL/IBERIA_PASSWORD ausentes no .env. " +
-        "Preencha as variáveis ou rode `npx tsx scripts/recon-iberia.ts GRU MAD` e conclua o login na janela.",
-    );
-  }
-
   onLog("Iberia: sessão expirada. Novo login em iberia.com.");
   await page.goto(LOGIN_URL, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch((error: Error) => {
     if (!/ERR_ABORTED/.test(error.message)) throw error;
@@ -272,6 +263,14 @@ export async function logIn(page: Page, onLog: OnLog, onNotice: OnNotice = () =>
     if (!form) await page.waitForTimeout(1500);
   }
   if (!form) throw new Error("Iberia: campo de e-mail não encontrado na tela de login.");
+  const email = process.env.IBERIA_EMAIL;
+  const password = process.env.IBERIA_PASSWORD;
+  if (!email || !password) {
+    throw new Error(
+      "Iberia: login exigido e IBERIA_EMAIL/IBERIA_PASSWORD ausentes no .env. " +
+        "Preencha as variáveis ou rode `npm run login:iberia` e conclua o login na janela.",
+    );
+  }
   await declineCookies(page, onLog);
 
   // Type and check, not type and hope: the login form is Visualforce and
