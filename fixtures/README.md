@@ -35,6 +35,7 @@ the 406 in `docs/CONTEXT.md`).
 | `portal-route-dates.json` | Alert portal's `routes`, one real row per date-text variant the bot must read: ready, emoji lines, `MON/YY`, `(4+)`, bare days, inbound only, off-peak, a leg expired, all expired, no dates, and a typo the portal itself cannot read (`26 (2,2,2)`); `created_by` anonymized | saved by hand from a real read on 2026-12-01 (`/rest/v1/routes?select=*`) |
 | `portal-recipes.json` | Alert portal's `prompts` (Seats Aero search recipes), one real row per shape: a plain ceiling, an empty one, none at all, an unclear `"108"`, per-leg values the portal no longer reads, and two recipes on the same route; `created_by` anonymized | saved by hand from a real read on 2026-12-01 (`/rest/v1/prompts?select=*`) |
 | `seatsaero-search-*.json`, `seatsaero-availability-bad-source.json` | Seats Aero Partner API: GRU→FRA business direct for a year (Aeroplan, United, LifeMiles), two pages of 5 (`cursor` + `skip`), an empty result, Azul VCP→FLL, a search with an unknown source (200, empty) and the bulk endpoint's 400 for it | saved by hand from real calls on 2026-12-01 (`/partnerapi/search`, `/partnerapi/availability`) |
+| `seatsaero-trips-gru-yyz-smiles.json` | Seats Aero `/trips` for GRU→YYZ on Smiles, 2026-12-10: 27 itineraries, each with `OptionalPrices.SMILESCLUB` (83,200 economy, 430,800 business, as smiles.com.br showed) | one call on 2026-12-07 (`/partnerapi/trips/{id}`) |
 
 ## Rule before committing a new fixture
 

@@ -1,0 +1,2657 @@
+{
+ "data": [
+  {
+   "ID": "3N3xUghhgnI7dNI271xFQ3Rbl0V",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N3xUh2A73F07Cxl5rS1q1fvYtf",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUghhgnI7dNI271xFQ3Rbl0V",
+     "FlightNumber": "AA906",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T00:05:00Z",
+     "ArrivesAt": "2026-12-10T06:40:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N3xUiay78efD3OHbhe0bYc3zVB",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUghhgnI7dNI271xFQ3Rbl0V",
+     "FlightNumber": "AA2047",
+     "Distance": 1099,
+     "Duration": 184,
+     "FareClass": "T",
+     "AircraftName": "Airbus A321",
+     "AircraftCode": "321",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "LGA",
+     "DepartsAt": "2026-12-10T12:26:00Z",
+     "ArrivesAt": "2026-12-10T15:30:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N3xUhZwM5jRvXN7EE8iWOjYynP",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUghhgnI7dNI271xFQ3Rbl0V",
+     "FlightNumber": "AA4438",
+     "Distance": 356,
+     "Duration": 118,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "LGA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-10T17:02:00Z",
+     "ArrivesAt": "2026-12-10T19:00:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1255,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 4,
+   "MileageCost": 100000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 94500,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5543,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "LGA"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Airbus A321",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA906, AA2047, AA4438",
+   "DepartsAt": "2026-12-10T00:05:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-10T19:00:00Z",
+   "CreatedAt": "2026-12-05T16:52:49.015674Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3MvjlvK8hkYac2teHDIMH70tATm",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3MvjlsoNSYyiCoQV8ax3TDAeqJ0",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MvjlvK8hkYac2teHDIMH70tATm",
+     "FlightNumber": "AC91",
+     "Distance": 5095,
+     "Duration": 620,
+     "FareClass": "K",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-10T21:30:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-02T19:01:29.447837Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    }
+   ],
+   "TotalDuration": 620,
+   "Stops": 0,
+   "Carriers": "AC",
+   "RemainingSeats": 2,
+   "MileageCost": 291000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 275900,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5095,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Aircraft": [
+    "Boeing 787-9"
+   ],
+   "FareClasses": [
+    "K"
+   ],
+   "FlightNumbers": "AC91",
+   "DepartsAt": "2026-12-10T21:30:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T05:50:00Z",
+   "CreatedAt": "2026-12-02T19:01:29.447837Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3MXyAo1vEOz7NgGiHlJuwo5SdfK",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3MXyAnyAb6R8IiiWFviKvn4mMXf",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MXyAo1vEOz7NgGiHlJuwo5SdfK",
+     "FlightNumber": "AA958",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "B",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T05:10:00Z",
+     "CreatedAt": "2026-11-24T09:04:25.802377Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3MXyAj09rL78OLKCbxA6bKq6uwa",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MXyAo1vEOz7NgGiHlJuwo5SdfK",
+     "FlightNumber": "AA1178",
+     "Distance": 922,
+     "Duration": 155,
+     "FareClass": "B",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "DCA",
+     "DepartsAt": "2026-12-11T06:55:00Z",
+     "ArrivesAt": "2026-12-11T09:30:00Z",
+     "CreatedAt": "2026-11-24T09:04:25.802377Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3MXyAqOwr473MIEmcOVb1Fp8NJ7",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MXyAo1vEOz7NgGiHlJuwo5SdfK",
+     "FlightNumber": "AA5665",
+     "Distance": 359,
+     "Duration": 109,
+     "FareClass": "B",
+     "AircraftName": "Bombardier CRJ900",
+     "AircraftCode": "CR9",
+     "OriginAirport": "DCA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T10:00:00Z",
+     "ArrivesAt": "2026-12-11T11:49:00Z",
+     "CreatedAt": "2026-11-24T09:04:25.802377Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 914,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 9,
+   "MileageCost": 270000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 256400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5369,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "DCA"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Boeing 737 MAX 8",
+    "Bombardier CRJ900"
+   ],
+   "FareClasses": [
+    "B",
+    "B",
+    "B"
+   ],
+   "FlightNumbers": "AA958, AA1178, AA5665",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T11:49:00Z",
+   "CreatedAt": "2026-11-24T09:04:25.802377Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N29Bl4l8jkAO17ZppPgQkwWaZo",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N29BmcLq6rbaIWTP4OjdURORRq",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N29Bl4l8jkAO17ZppPgQkwWaZo",
+     "FlightNumber": "AA950",
+     "Distance": 4767,
+     "Duration": 600,
+     "FareClass": "T",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "JFK",
+     "DepartsAt": "2026-12-10T23:00:00Z",
+     "ArrivesAt": "2026-12-11T07:00:00Z",
+     "CreatedAt": "2026-12-05T01:29:21.544326Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N29BjSaxhf9KnZxQ44R2iK645b",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N29Bl4l8jkAO17ZppPgQkwWaZo",
+     "FlightNumber": "AA4623",
+     "Distance": 356,
+     "Duration": 114,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "LGA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T11:10:00Z",
+     "ArrivesAt": "2026-12-11T13:04:00Z",
+     "CreatedAt": "2026-12-05T01:29:21.544326Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 964,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 88000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 83200,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5123,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "LGA"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA950, AA4623",
+   "DepartsAt": "2026-12-10T23:00:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T13:04:00Z",
+   "CreatedAt": "2026-12-05T01:29:21.544326Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3MfHEMwBYnpMI5mUuk3AtObH4sS",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3MfHEHaM6U2RaOYj1esM4l4rcvw",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MfHEMwBYnpMI5mUuk3AtObH4sS",
+     "FlightNumber": "AA962",
+     "Distance": 5127,
+     "Duration": 625,
+     "FareClass": "T",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T06:00:00Z",
+     "CreatedAt": "2026-11-26T23:09:48.458849Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3MfHEHEekOQN5C5Y3VEn5Ki1sBS",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MfHEMwBYnpMI5mUuk3AtObH4sS",
+     "FlightNumber": "AA826",
+     "Distance": 1200,
+     "Duration": 182,
+     "FareClass": "U",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T09:04:00Z",
+     "ArrivesAt": "2026-12-11T13:06:00Z",
+     "CreatedAt": "2026-11-26T23:09:48.458849Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 991,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 6,
+   "MileageCost": 145000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 137600,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6327,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "DFW"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "T",
+    "U"
+   ],
+   "FlightNumbers": "AA962, AA826",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T13:06:00Z",
+   "CreatedAt": "2026-11-26T23:09:48.458849Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N29Bmx1cMhJcSWayAGcJBSLqK9",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N29Bk6FzYlzUV6oyj3YjWlbgMS",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N29Bmx1cMhJcSWayAGcJBSLqK9",
+     "FlightNumber": "AA906",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T00:05:00Z",
+     "ArrivesAt": "2026-12-10T06:40:00Z",
+     "CreatedAt": "2026-12-05T01:29:21.544326Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N29BmGS8pptoLpk3SRv7YfdfbO",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N29Bmx1cMhJcSWayAGcJBSLqK9",
+     "FlightNumber": "AA3174",
+     "Distance": 1200,
+     "Duration": 224,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-10T08:21:00Z",
+     "ArrivesAt": "2026-12-10T11:05:00Z",
+     "CreatedAt": "2026-12-05T01:29:21.544326Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N29BlO46W1jwscJgC4d6qqFhSS",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N29Bmx1cMhJcSWayAGcJBSLqK9",
+     "FlightNumber": "AA3608",
+     "Distance": 436,
+     "Duration": 117,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-10T11:45:00Z",
+     "ArrivesAt": "2026-12-10T14:42:00Z",
+     "CreatedAt": "2026-12-05T01:29:21.544326Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 997,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 1,
+   "MileageCost": 104000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 98600,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Boeing 737 MAX 8",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA906, AA3174, AA3608",
+   "DepartsAt": "2026-12-10T00:05:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-10T14:42:00Z",
+   "CreatedAt": "2026-12-05T01:29:21.544326Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5LlFAhbNexGkFHVbyH3E1hO",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5J8itRFbcTYisxGy8IOMXwt",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LlFAhbNexGkFHVbyH3E1hO",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5JpzCriDetvdhXfFOvF65Pu",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LlFAhbNexGkFHVbyH3E1hO",
+     "FlightNumber": "AA3174",
+     "Distance": 1200,
+     "Duration": 224,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T08:21:00Z",
+     "ArrivesAt": "2026-12-11T11:05:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5NE9CQAJtKzsoEhhVbnoSo4",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LlFAhbNexGkFHVbyH3E1hO",
+     "FlightNumber": "AA3608",
+     "Distance": 436,
+     "Duration": 117,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T11:45:00Z",
+     "ArrivesAt": "2026-12-11T14:42:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1047,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 1,
+   "MileageCost": 104000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 98600,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737 MAX 8",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA930, AA3174, AA3608",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T14:42:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5LJKdhKljrKQpeg9y3ACJXt",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5IVUW29lURKRtFjSE1xouHQ",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LJKdhKljrKQpeg9y3ACJXt",
+     "FlightNumber": "AA958",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T05:10:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5NargGvsTtjK0NSht2Y2Fzb",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LJKdhKljrKQpeg9y3ACJXt",
+     "FlightNumber": "AA3155",
+     "Distance": 1200,
+     "Duration": 221,
+     "FareClass": "T",
+     "AircraftName": "Airbus A321",
+     "AircraftCode": "321",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T06:49:00Z",
+     "ArrivesAt": "2026-12-11T09:30:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5LgsH3vnyHRxIkldedZdWy3",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5LJKdhKljrKQpeg9y3ACJXt",
+     "FlightNumber": "AA3608",
+     "Distance": 436,
+     "Duration": 117,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T11:45:00Z",
+     "ArrivesAt": "2026-12-11T14:42:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1087,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 4,
+   "MileageCost": 104000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 98600,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Airbus A321",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA958, AA3155, AA3608",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T14:42:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5Oop1nNIhleK3jlRga2MsA5",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5IFlFh1lOq6QMYN9nvcQm4Q",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5Oop1nNIhleK3jlRga2MsA5",
+     "FlightNumber": "AA962",
+     "Distance": 5127,
+     "Duration": 625,
+     "FareClass": "T",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T06:00:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5N4O3xiLjC1FJMMUsc92QE3",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5Oop1nNIhleK3jlRga2MsA5",
+     "FlightNumber": "AA2999",
+     "Distance": 802,
+     "Duration": 158,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T07:27:00Z",
+     "ArrivesAt": "2026-12-11T10:05:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5J1xEpd5mp6y2LjRXKkKQp6",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5Oop1nNIhleK3jlRga2MsA5",
+     "FlightNumber": "AA3608",
+     "Distance": 436,
+     "Duration": 117,
+     "FareClass": "T",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T11:45:00Z",
+     "ArrivesAt": "2026-12-11T14:42:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1087,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 3,
+   "MileageCost": 113000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 106800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6365,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "DFW",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Boeing 737 MAX 8",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "T",
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA962, AA2999, AA3608",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T14:42:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5OtIZQghetzQqhduwxEZozJ",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5HpDRbdMOHL2NjUpb27Smkc",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OtIZQghetzQqhduwxEZozJ",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "O",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5KW6fOR8n0TlGzpA9zQCXVX",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OtIZQghetzQqhduwxEZozJ",
+     "FlightNumber": "AA1449",
+     "Distance": 1016,
+     "Duration": 174,
+     "FareClass": "O",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "PHL",
+     "DepartsAt": "2026-12-11T09:05:00Z",
+     "ArrivesAt": "2026-12-11T11:59:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5MbIYdpSZ9RPNQWF3InKeBR",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OtIZQghetzQqhduwxEZozJ",
+     "FlightNumber": "AA5884",
+     "Distance": 346,
+     "Duration": 114,
+     "FareClass": "O",
+     "AircraftName": "Embraer E145",
+     "AircraftCode": "ER4",
+     "OriginAirport": "PHL",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T13:40:00Z",
+     "ArrivesAt": "2026-12-11T15:34:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1099,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 240000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 227200,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5450,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "PHL"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737-800",
+    "Embraer E145"
+   ],
+   "FareClasses": [
+    "O",
+    "O",
+    "O"
+   ],
+   "FlightNumbers": "AA930, AA1449, AA5884",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T15:34:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3MztmDh5TlEUuQZstG1GOnJfBX4",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3MztmDjEp8bUfKQofoh3Rp6UN8L",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MztmDh5TlEUuQZstG1GOnJfBX4",
+     "FlightNumber": "AA950",
+     "Distance": 4767,
+     "Duration": 600,
+     "FareClass": "O",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "JFK",
+     "DepartsAt": "2026-12-10T23:00:00Z",
+     "ArrivesAt": "2026-12-11T07:00:00Z",
+     "CreatedAt": "2026-12-04T06:23:00.37559Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3MztmE42I3kG2qzxUQvPnv6GOTJ",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MztmDh5TlEUuQZstG1GOnJfBX4",
+     "FlightNumber": "AA4556",
+     "Distance": 356,
+     "Duration": 111,
+     "FareClass": "O",
+     "AircraftName": "Embraer E170",
+     "AircraftCode": "E70",
+     "OriginAirport": "LGA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T13:54:00Z",
+     "ArrivesAt": "2026-12-11T15:45:00Z",
+     "CreatedAt": "2026-12-04T06:23:00.37559Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1125,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 240000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 227200,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5123,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "LGA"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Embraer E170"
+   ],
+   "FareClasses": [
+    "O",
+    "O"
+   ],
+   "FlightNumbers": "AA950, AA4556",
+   "DepartsAt": "2026-12-10T23:00:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T15:45:00Z",
+   "CreatedAt": "2026-12-04T06:23:00.37559Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5OR8ivUBYFqm4Wr0C4MIddz",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5Ld7l6BIjXSD2YUTLobyTxq",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OR8ivUBYFqm4Wr0C4MIddz",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "O",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5LkEW5oQs64KBzE9IwthUXN",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OR8ivUBYFqm4Wr0C4MIddz",
+     "FlightNumber": "AA750",
+     "Distance": 922,
+     "Duration": 156,
+     "FareClass": "O",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "DCA",
+     "DepartsAt": "2026-12-11T07:56:00Z",
+     "ArrivesAt": "2026-12-11T10:32:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5NcTdGX6uEPSmhyvrJ38P9F",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OR8ivUBYFqm4Wr0C4MIddz",
+     "FlightNumber": "AA5667",
+     "Distance": 359,
+     "Duration": 111,
+     "FareClass": "O",
+     "AircraftName": "Bombardier CRJ700",
+     "AircraftCode": "CR7",
+     "OriginAirport": "DCA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T14:39:00Z",
+     "ArrivesAt": "2026-12-11T16:30:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1155,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 240000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 227200,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5369,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "DCA"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737-800",
+    "Bombardier CRJ700"
+   ],
+   "FareClasses": [
+    "O",
+    "O",
+    "O"
+   ],
+   "FlightNumbers": "AA930, AA750, AA5667",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T16:30:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5P04wDyNKhtkDXrPhyKhkq9",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5JmEzFAk556WPdtiM9SjDis",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5P04wDyNKhtkDXrPhyKhkq9",
+     "FlightNumber": "AA950",
+     "Distance": 4767,
+     "Duration": 600,
+     "FareClass": "O",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "JFK",
+     "DepartsAt": "2026-12-10T23:00:00Z",
+     "ArrivesAt": "2026-12-11T07:00:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5LqOZXnq6DmPgX6VzLrDgg2",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5P04wDyNKhtkDXrPhyKhkq9",
+     "FlightNumber": "AA4574",
+     "Distance": 214,
+     "Duration": 103,
+     "FareClass": "O",
+     "AircraftName": "Embraer E175",
+     "AircraftCode": "E75",
+     "OriginAirport": "LGA",
+     "DestinationAirport": "DCA",
+     "DepartsAt": "2026-12-11T11:16:00Z",
+     "ArrivesAt": "2026-12-11T12:59:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5OJo1ML7x6LHfNJi5bhfBPY",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5P04wDyNKhtkDXrPhyKhkq9",
+     "FlightNumber": "AA5667",
+     "Distance": 359,
+     "Duration": 111,
+     "FareClass": "O",
+     "AircraftName": "Bombardier CRJ700",
+     "AircraftCode": "CR7",
+     "OriginAirport": "DCA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T14:39:00Z",
+     "ArrivesAt": "2026-12-11T16:30:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1170,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 240000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 227200,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5340,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "LGA",
+    "DCA"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Embraer E175",
+    "Bombardier CRJ700"
+   ],
+   "FareClasses": [
+    "O",
+    "O",
+    "O"
+   ],
+   "FlightNumbers": "AA950, AA4574, AA5667",
+   "DepartsAt": "2026-12-10T23:00:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T16:30:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5KZEoRy8I13fNZWpPkupc77",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5OzDU62mIJ0RQOCq3HD36Mq",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5KZEoRy8I13fNZWpPkupc77",
+     "FlightNumber": "AA962",
+     "Distance": 5127,
+     "Duration": 625,
+     "FareClass": "T",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T06:00:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5M0yMk9o1N8B5Pix39HBUQl",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5KZEoRy8I13fNZWpPkupc77",
+     "FlightNumber": "AA1111",
+     "Distance": 1200,
+     "Duration": 181,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T12:13:00Z",
+     "ArrivesAt": "2026-12-11T16:14:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1179,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 109000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 103100,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6327,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "DFW"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Boeing 737 MAX 8"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA962, AA1111",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T16:14:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5NO5PxnG6S8woJ3929Gnv9n",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5NFfvSLKudemlJ6fqWRAQaa",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5NO5PxnG6S8woJ3929Gnv9n",
+     "FlightNumber": "AM15",
+     "Distance": 4622,
+     "Duration": 575,
+     "FareClass": "V",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MEX",
+     "DepartsAt": "2026-12-10T12:00:00Z",
+     "ArrivesAt": "2026-12-10T18:35:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5ISyEVZzlc8zj4x4G6wZZJg",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5NO5PxnG6S8woJ3929Gnv9n",
+     "FlightNumber": "AM692",
+     "Distance": 2020,
+     "Duration": 295,
+     "FareClass": "V",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "MEX",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T00:25:00Z",
+     "ArrivesAt": "2026-12-11T06:20:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1220,
+   "Stops": 1,
+   "Carriers": "AM, AM",
+   "RemainingSeats": 7,
+   "MileageCost": 223000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 211400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6642,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MEX"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Boeing 737 MAX 8"
+   ],
+   "FareClasses": [
+    "V",
+    "V"
+   ],
+   "FlightNumbers": "AM15, AM692",
+   "DepartsAt": "2026-12-10T12:00:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T06:20:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N3xUlGfLcfgAUQQYq1cSeNdOnM",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N3xUnF0Tu7ND1AvFnosrqYHuXB",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUlGfLcfgAUQQYq1cSeNdOnM",
+     "FlightNumber": "AV184",
+     "Distance": 2695,
+     "Duration": 365,
+     "FareClass": "I",
+     "AircraftName": "Airbus A320neo",
+     "AircraftCode": "32N",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "BOG",
+     "DepartsAt": "2026-12-10T17:25:00Z",
+     "ArrivesAt": "2026-12-10T21:30:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 0
+    },
+    {
+     "ID": "3N3xUkKUTmdRWwdpuobR9RShYp5",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUlGfLcfgAUQQYq1cSeNdOnM",
+     "FlightNumber": "AV366",
+     "Distance": 1183,
+     "Duration": 180,
+     "FareClass": "I",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "BOG",
+     "DestinationAirport": "SAL",
+     "DepartsAt": "2026-12-11T04:35:00Z",
+     "ArrivesAt": "2026-12-11T06:35:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 1
+    },
+    {
+     "ID": "3N3xUivyp4pHMAUF698tSvzYsx2",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUlGfLcfgAUQQYq1cSeNdOnM",
+     "FlightNumber": "AV324",
+     "Distance": 2165,
+     "Duration": 295,
+     "FareClass": "I",
+     "AircraftName": "Airbus A320neo",
+     "AircraftCode": "32N",
+     "OriginAirport": "SAL",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T08:15:00Z",
+     "ArrivesAt": "2026-12-11T14:10:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1365,
+   "Stops": 2,
+   "Carriers": "AV, AV, AV",
+   "RemainingSeats": 1,
+   "MileageCost": 454000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 430800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6043,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "BOG",
+    "SAL"
+   ],
+   "Aircraft": [
+    "Airbus A320neo",
+    "Boeing 737-800",
+    "Airbus A320neo"
+   ],
+   "FareClasses": [
+    "I",
+    "I",
+    "I"
+   ],
+   "FlightNumbers": "AV184, AV366, AV324",
+   "DepartsAt": "2026-12-10T17:25:00Z",
+   "Cabin": "business",
+   "ArrivesAt": "2026-12-11T14:10:00Z",
+   "CreatedAt": "2026-12-05T16:52:49.015674Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3MvjlsD2XeWToyTWzBLDIeNw4Fc",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3MvjlvwtoPiBRAExmsuwNtu8aDL",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MvjlsD2XeWToyTWzBLDIeNw4Fc",
+     "FlightNumber": "H25567",
+     "Distance": 2160,
+     "Duration": 300,
+     "FareClass": "T",
+     "AircraftName": "Airbus A320neo",
+     "AircraftCode": "32N",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "LIM",
+     "DepartsAt": "2026-12-10T19:00:00Z",
+     "ArrivesAt": "2026-12-10T22:00:00Z",
+     "CreatedAt": "2026-12-02T19:01:29.447837Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3MvjltKOkz0epwNyIUmcel8uj1r",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3MvjlsD2XeWToyTWzBLDIeNw4Fc",
+     "FlightNumber": "AC87",
+     "Distance": 3856,
+     "Duration": 480,
+     "FareClass": "G",
+     "AircraftName": "Boeing 787-8",
+     "AircraftCode": "788",
+     "OriginAirport": "LIM",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T08:00:00Z",
+     "ArrivesAt": "2026-12-11T16:00:00Z",
+     "CreatedAt": "2026-12-02T19:01:29.447837Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1380,
+   "Stops": 1,
+   "Carriers": "H2, AC",
+   "RemainingSeats": 9,
+   "MileageCost": 274000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 259500,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6016,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "LIM"
+   ],
+   "Aircraft": [
+    "Airbus A320neo",
+    "Boeing 787-8"
+   ],
+   "FareClasses": [
+    "T",
+    "G"
+   ],
+   "FlightNumbers": "H25567, AC87",
+   "DepartsAt": "2026-12-10T19:00:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T16:00:00Z",
+   "CreatedAt": "2026-12-02T19:01:29.447837Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5KQiRt0JT8Tx5NSwFofmSWD",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5LOFNwSw53RWwANi5kwZhxl",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5KQiRt0JT8Tx5NSwFofmSWD",
+     "FlightNumber": "AA906",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T00:05:00Z",
+     "ArrivesAt": "2026-12-10T06:40:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5Mli7legKnDyZuknx1TClSP",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5KQiRt0JT8Tx5NSwFofmSWD",
+     "FlightNumber": "AA1246",
+     "Distance": 1237,
+     "Duration": 206,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-10T20:14:00Z",
+     "ArrivesAt": "2026-12-10T23:40:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1535,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 93000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 87800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5325,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA906, AA1246",
+   "DepartsAt": "2026-12-10T00:05:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-10T23:40:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5HgwaLFkSanAQHKyczwn09A",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5IJsjlKRUGSd2BwN6tK4l7b",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HgwaLFkSanAQHKyczwn09A",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5MB2b7Qlzp9Pmcc2IVKyTyH",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HgwaLFkSanAQHKyczwn09A",
+     "FlightNumber": "AA759",
+     "Distance": 1121,
+     "Duration": 215,
+     "FareClass": "Q",
+     "AircraftName": "Airbus A321",
+     "AircraftCode": "321",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-11T09:20:00Z",
+     "ArrivesAt": "2026-12-11T11:55:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5L12TRZZtEXScdgeNdd6gCS",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HgwaLFkSanAQHKyczwn09A",
+     "FlightNumber": "AA2804",
+     "Distance": 1200,
+     "Duration": 185,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T18:52:00Z",
+     "ArrivesAt": "2026-12-11T22:57:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1542,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 249000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 236400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6409,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "DFW"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Airbus A321",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "Q",
+    "Q",
+    "Q"
+   ],
+   "FlightNumbers": "AA930, AA759, AA2804",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T22:57:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5NJ9LOvga3eQtWnwAtG4C6V",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5Hc1Nbut9b4InlMGVkduI38",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5NJ9LOvga3eQtWnwAtG4C6V",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5MwRqDMP5IBtnKdI9iqVv36",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5NJ9LOvga3eQtWnwAtG4C6V",
+     "FlightNumber": "AA794",
+     "Distance": 1121,
+     "Duration": 215,
+     "FareClass": "Q",
+     "AircraftName": "Airbus A321",
+     "AircraftCode": "321",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-11T11:24:00Z",
+     "ArrivesAt": "2026-12-11T13:59:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5KVXaRa9QJEmR19yi4F0ZHU",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5NJ9LOvga3eQtWnwAtG4C6V",
+     "FlightNumber": "AA2804",
+     "Distance": 1200,
+     "Duration": 185,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T18:52:00Z",
+     "ArrivesAt": "2026-12-11T22:57:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1542,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 4,
+   "MileageCost": 249000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 236400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6409,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "DFW"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Airbus A321",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "Q",
+    "Q",
+    "Q"
+   ],
+   "FlightNumbers": "AA930, AA794, AA2804",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T22:57:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5HoEHPClWiGH0pF2Xii6IJa",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5HKDEMU8Ky5obOZojOC1wvm",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HoEHPClWiGH0pF2Xii6IJa",
+     "FlightNumber": "AA962",
+     "Distance": 5127,
+     "Duration": 625,
+     "FareClass": "T",
+     "AircraftName": "Boeing 787-9",
+     "AircraftCode": "789",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "DFW",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T06:00:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5MM2HDtvBRbOlr6pCKjbBI5",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HoEHPClWiGH0pF2Xii6IJa",
+     "FlightNumber": "AA2804",
+     "Distance": 1200,
+     "Duration": 185,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "DFW",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T18:52:00Z",
+     "ArrivesAt": "2026-12-11T22:57:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1582,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 109000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 103100,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6327,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "DFW"
+   ],
+   "Aircraft": [
+    "Boeing 787-9",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA962, AA2804",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T22:57:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5HVO4VtDIQKkaPIK9jZXtuC",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5LnOyIf3RHxBqFG39jtmtRw",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HVO4VtDIQKkaPIK9jZXtuC",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5M7v74ZZUqCh2SHiii73oUK",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HVO4VtDIQKkaPIK9jZXtuC",
+     "FlightNumber": "AA1246",
+     "Distance": 1237,
+     "Duration": 206,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T20:14:00Z",
+     "ArrivesAt": "2026-12-11T23:40:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1585,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 93000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 87800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5325,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA930, AA1246",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T23:40:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5O3QUEVCLcS57jT3jUTmRTo",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5K8juNYucX65gooqmIwb7cQ",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5O3QUEVCLcS57jT3jUTmRTo",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5JJAINWoZj8nIcUzSO52lm4",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5O3QUEVCLcS57jT3jUTmRTo",
+     "FlightNumber": "AA1736",
+     "Distance": 1200,
+     "Duration": 224,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 737 MAX 8",
+     "AircraftCode": "7M8",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T13:00:00Z",
+     "ArrivesAt": "2026-12-11T15:44:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5NZBzu4NseqoDTclJl48lZE",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5O3QUEVCLcS57jT3jUTmRTo",
+     "FlightNumber": "AA3456",
+     "Distance": 436,
+     "Duration": 116,
+     "FareClass": "Q",
+     "AircraftName": "Embraer E175",
+     "AircraftCode": "E75",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T20:45:00Z",
+     "ArrivesAt": "2026-12-11T23:41:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1586,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 6,
+   "MileageCost": 249000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 236400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737 MAX 8",
+    "Embraer E175"
+   ],
+   "FareClasses": [
+    "Q",
+    "Q",
+    "Q"
+   ],
+   "FlightNumbers": "AA930, AA1736, AA3456",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T23:41:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5OMdOCLKbMq5YoPJ3ZTuHlF",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5M0YnpGZdRiGEOK2ya4LrYy",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OMdOCLKbMq5YoPJ3ZTuHlF",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5MlNG5WPa3Cf4YBgK3iFdYL",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OMdOCLKbMq5YoPJ3ZTuHlF",
+     "FlightNumber": "AA2265",
+     "Distance": 1200,
+     "Duration": 216,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T15:49:00Z",
+     "ArrivesAt": "2026-12-11T18:25:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5OpqzeVbANxx0hxCZACRX4P",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5OMdOCLKbMq5YoPJ3ZTuHlF",
+     "FlightNumber": "AA3456",
+     "Distance": 436,
+     "Duration": 116,
+     "FareClass": "Q",
+     "AircraftName": "Embraer E175",
+     "AircraftCode": "E75",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T20:45:00Z",
+     "ArrivesAt": "2026-12-11T23:41:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 1586,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 249000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 236400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Boeing 737-800",
+    "Embraer E175"
+   ],
+   "FareClasses": [
+    "Q",
+    "Q",
+    "Q"
+   ],
+   "FlightNumbers": "AA930, AA2265, AA3456",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T23:41:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5N1IRIF71J6lM5ZJ8gwuqgz",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5MHfgJJNHEOTnzGiFVK3ejw",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5N1IRIF71J6lM5ZJ8gwuqgz",
+     "FlightNumber": "AA958",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "T",
+     "AircraftName": "Boeing 777-200",
+     "AircraftCode": "772",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T22:35:00Z",
+     "ArrivesAt": "2026-12-11T05:10:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5OrJMPmBsgCWtCwBbm7AhdT",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5N1IRIF71J6lM5ZJ8gwuqgz",
+     "FlightNumber": "AA1246",
+     "Distance": 1237,
+     "Duration": 206,
+     "FareClass": "T",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T20:14:00Z",
+     "ArrivesAt": "2026-12-11T23:40:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    }
+   ],
+   "TotalDuration": 1625,
+   "Stops": 1,
+   "Carriers": "AA, AA",
+   "RemainingSeats": 7,
+   "MileageCost": 93000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 87800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5325,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA"
+   ],
+   "Aircraft": [
+    "Boeing 777-200",
+    "Boeing 737-800"
+   ],
+   "FareClasses": [
+    "T",
+    "T"
+   ],
+   "FlightNumbers": "AA958, AA1246",
+   "DepartsAt": "2026-12-10T22:35:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-11T23:40:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N8P5HzxXGwzBgfT9DkKizFZEE3",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N8P5IWc0yJnNawenj3QxfHq2uE",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HzxXGwzBgfT9DkKizFZEE3",
+     "FlightNumber": "AA930",
+     "Distance": 4088,
+     "Duration": 515,
+     "FareClass": "Q",
+     "AircraftName": "Boeing 777-300ER",
+     "AircraftCode": "77W",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "MIA",
+     "DepartsAt": "2026-12-10T23:15:00Z",
+     "ArrivesAt": "2026-12-11T05:50:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 0
+    },
+    {
+     "ID": "3N8P5N70cgpZL4pWk8HkUOatGyV",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HzxXGwzBgfT9DkKizFZEE3",
+     "FlightNumber": "AA1918",
+     "Distance": 1200,
+     "Duration": 219,
+     "FareClass": "Q",
+     "AircraftName": "Airbus A321",
+     "AircraftCode": "321",
+     "OriginAirport": "MIA",
+     "DestinationAirport": "ORD",
+     "DepartsAt": "2026-12-11T21:17:00Z",
+     "ArrivesAt": "2026-12-11T23:56:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 1
+    },
+    {
+     "ID": "3N8P5MohGk3qICCL4sopKG43FBX",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N8P5HzxXGwzBgfT9DkKizFZEE3",
+     "FlightNumber": "AA6488",
+     "Distance": 436,
+     "Duration": 116,
+     "FareClass": "Q",
+     "AircraftName": "Bombardier CRJ700",
+     "AircraftCode": "CR7",
+     "OriginAirport": "ORD",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-12T08:00:00Z",
+     "ArrivesAt": "2026-12-12T10:56:00Z",
+     "CreatedAt": "2026-12-07T06:38:56.930726Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "economy",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 2261,
+   "Stops": 2,
+   "Carriers": "AA, AA, AA",
+   "RemainingSeats": 6,
+   "MileageCost": 249000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 236400,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 5724,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "MIA",
+    "ORD"
+   ],
+   "Aircraft": [
+    "Boeing 777-300ER",
+    "Airbus A321",
+    "Bombardier CRJ700"
+   ],
+   "FareClasses": [
+    "Q",
+    "Q",
+    "Q"
+   ],
+   "FlightNumbers": "AA930, AA1918, AA6488",
+   "DepartsAt": "2026-12-10T23:15:00Z",
+   "Cabin": "economy",
+   "ArrivesAt": "2026-12-12T10:56:00Z",
+   "CreatedAt": "2026-12-07T06:38:56.930726Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  },
+  {
+   "ID": "3N3xUki0196UAesHyllmOoOZgKI",
+   "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+   "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+   "AvailabilitySegments": [
+    {
+     "ID": "3N3xUgX4Psmcf6XpORo9njMzSxR",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUki0196UAesHyllmOoOZgKI",
+     "FlightNumber": "AV160",
+     "Distance": 2695,
+     "Duration": 360,
+     "FareClass": "I",
+     "AircraftName": "Airbus A320neo",
+     "AircraftCode": "32N",
+     "OriginAirport": "GRU",
+     "DestinationAirport": "BOG",
+     "DepartsAt": "2026-12-10T02:25:00Z",
+     "ArrivesAt": "2026-12-10T06:25:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 0
+    },
+    {
+     "ID": "3N3xUiIgmWFUo02qO6JkPbuneu6",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUki0196UAesHyllmOoOZgKI",
+     "FlightNumber": "AV366",
+     "Distance": 1183,
+     "Duration": 180,
+     "FareClass": "I",
+     "AircraftName": "Boeing 737-800",
+     "AircraftCode": "738",
+     "OriginAirport": "BOG",
+     "DestinationAirport": "SAL",
+     "DepartsAt": "2026-12-11T04:35:00Z",
+     "ArrivesAt": "2026-12-11T06:35:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 1
+    },
+    {
+     "ID": "3N3xUkfLcP2F55jOnbVZ9j3luSS",
+     "RouteID": "2dMuNKlErecjertvF8FJZdkxef2",
+     "AvailabilityID": "38E0qLMqFYXuDuSbht1j1XnvFTE",
+     "AvailabilityTripID": "3N3xUki0196UAesHyllmOoOZgKI",
+     "FlightNumber": "AV324",
+     "Distance": 2165,
+     "Duration": 295,
+     "FareClass": "I",
+     "AircraftName": "Airbus A320neo",
+     "AircraftCode": "32N",
+     "OriginAirport": "SAL",
+     "DestinationAirport": "YYZ",
+     "DepartsAt": "2026-12-11T08:15:00Z",
+     "ArrivesAt": "2026-12-11T14:10:00Z",
+     "CreatedAt": "2026-12-05T16:52:49.015674Z",
+     "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+     "Source": "smiles",
+     "Cabin": "business",
+     "Order": 2
+    }
+   ],
+   "TotalDuration": 2265,
+   "Stops": 2,
+   "Carriers": "AV, AV, AV",
+   "RemainingSeats": 1,
+   "MileageCost": 454000,
+   "OptionalPrices": {
+    "SMILESCLUB": {
+     "MileageCost": 430800,
+     "Filtered": false
+    }
+   },
+   "TotalTaxes": 0,
+   "TaxesCurrency": "USD",
+   "TaxesCurrencySymbol": "$",
+   "TotalSegmentDistance": 6043,
+   "OriginAirport": "GRU",
+   "DestinationAirport": "YYZ",
+   "Connections": [
+    "BOG",
+    "SAL"
+   ],
+   "Aircraft": [
+    "Airbus A320neo",
+    "Boeing 737-800",
+    "Airbus A320neo"
+   ],
+   "FareClasses": [
+    "I",
+    "I",
+    "I"
+   ],
+   "FlightNumbers": "AV160, AV366, AV324",
+   "DepartsAt": "2026-12-10T02:25:00Z",
+   "Cabin": "business",
+   "ArrivesAt": "2026-12-11T14:10:00Z",
+   "CreatedAt": "2026-12-05T16:52:49.015674Z",
+   "UpdatedAt": "2026-12-07T06:38:56.930726Z",
+   "Source": "smiles"
+  }
+ ],
+ "origin_coordinates": {
+  "Lat": -23.425668,
+  "Lon": -46.481926
+ },
+ "destination_coordinates": {
+  "Lat": 43.681585,
+  "Lon": -79.61146
+ },
+ "booking_links": [
+  {
+   "label": "Book via GOL Smiles",
+   "link": "https://www.smiles.com.br/mfe/emissao-passagem/?adults=1&cabin=ALL&children=0&departureDate=1796904000000&infants=0&isElegible=false&isFlexibleDateChecked=false&returnDate=&searchType=congenere&segments=1&tripType=2&originAirport=GRU&originCity=&originCountry=&originAirportIsAny=false&destinationAirport=YYZ&destinCity=&destinCountry=&destinAirportIsAny=false&novo-resultado-voos=true&utm_source=seatsaero",
+   "primary": true
+  },
+  {
+   "label": "Book via American AAdvantage",
+   "link": "https://www.aa.com/booking/search?type=OneWay&searchType=Award&from=GRU&to=YYZ&pax=1&cabin=&locale=en_US&nearbyAirports=true&depart=2026-12-10&carriers=ALL&pos=US&adult=1&utm_source=seatsaero",
+   "primary": false
+  }
+ ],
+ "carriers": {
+  "AA": "American Airlines",
+  "AC": "Air Canada",
+  "AM": "Aeromexico",
+  "AV": "avianca airlines",
+  "H2": "Sky Airline"
+ }
+}
