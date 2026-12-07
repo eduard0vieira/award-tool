@@ -334,6 +334,7 @@ AA_CHROME_PROFILE, AA_CDP_PORT                    # the bot Chrome's profile/por
 PORTAL_SUPABASE_URL, PORTAL_SUPABASE_KEY          # the alert portal's Supabase (Reenvios)
 PORTAL_EMAIL, PORTAL_PASSWORD                     # a person's portal login, typed by that person
 SEATS_AERO_API_KEY                                # Seats Aero Partner API (shared quota with the portal)
+SEATSAERO_MAX_TRIP_CALLS, SEATSAERO_MAX_CLUB_CALLS # /trips calls per leg: airline check (30), Smiles club price (40)
 ```
 
 ## Alert portal: Reenvios
@@ -428,6 +429,16 @@ call in flight.
   ceiling. Each count shows as a notice on the card.
 - **Zero seats or zero miles on an available day are unknown**, shown without a
   number, never as 0.
+- **Smiles shows the Clube Smiles price.** `/search` and `MileageCost` carry
+  the fare without the club, about 5.5 % above it and rounded to the thousand
+  (measured 2026-12-07 on GRU→YYZ: 0 of 429 day/cabin pairs matched the Smiles
+  tab, 400 were higher). The day's `/trips` detail has the club fare in
+  `OptionalPrices.SMILESCLUB.MileageCost`, equal to what smiles.com.br shows
+  (83,200 economy and 430,800 business on 2026-12-10). So every Smiles day
+  costs one `/trips` call, cheapest days first, up to `SEATSAERO_MAX_CLUB_CALLS`
+  (40) per leg; the rest is declared partial, never shown at the other price.
+  The portal-values card still shows the price without the club: it is one
+  call for every program, and the club price would cost one call per day.
 - **Reenvios** gives "Buscar no Seats Aero" to every route whose airline has no
   tab but is in the airline map; it fills the tab, it does not search.
 - **Portal recipes** (`prompts` table: route, programs, ceilings) are read
