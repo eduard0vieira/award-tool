@@ -574,3 +574,44 @@ each run started with "sessão expirada").
 error screen), with no new token. A route without a calendar costs one call per
 day, so a year of GRU→FCO does not fit in one window. A period of a few weeks
 does.
+
+## 18. The price of a flight comes from `/fare` (2026-12-07)
+
+Measured with `scripts/drive-iberia.ts` (one login, one results page, steps
+sent one at a time) on GRU→FCO 2027-02-10.
+
+**`/availability` carries no price at all,** not even for a nonstop:
+`offers` hold `offerId`, `bookingClass`, `fareFamily` and `remainingSeats`
+only. The results screen shows "Preço" with an empty value
+(`value.bestPriceShown`) on every cabin. The earlier nonstop fixtures have no
+price either.
+
+**The price arrives once every leg of an itinerary has a fare picked.** The
+site then posts `/sse-rpa/rs/v1/fare` with the `responseId` of the
+availability answer, the `selectedSliceId` and one `{segmentId, offerId}` per
+leg. The answer has `offers[0].redemptionOptions`: six Avios & Money
+combinations, the full-Avios one with `totalCash.fare` 0, plus the taxes in
+USD. The screen says "Infelizmente seus Avios não são suficientes" because
+the account holds 0 Avios; the prices still come.
+
+**The call works from the page without clicking,** with the scraper's header
+set (`iberiaHeaders` plus the bearer). Replayed for other slices of the same
+answer:
+
+| slice | itinerary | cabin | full Avios | taxes |
+|---|---|---|---|---|
+| 1 | LA8120 nonstop | business | 153,500 | 29.40 USD |
+| 9 | LA GRU→LIS, IB LIS→MAD→FCO | business | 162,250 | 85.60 USD |
+| 5 | LA GRU→GIG, IB GIG→MAD→FCO | economy | 53,250 | 118.50 USD |
+
+Every economy connection via Rio and Madrid priced the same 53,250.
+
+**`/fare` spends the same session quota.** In that session: one
+`/availability`, about 7 `/fare` from the clicks, then 9 replayed `/fare`
+every 3 s; the 10th replay failed with `Failed to fetch` and a minute later
+even a plain GET answered 401. So a day costs one `/availability` plus one
+`/fare` per itinerary and cabin to price, inside the ~20 calls a login
+allows. Pricing one itinerary per carrier and cabin combination, since the
+same combination priced the same, keeps that down; whether a fresh login
+gives a fresh quota is not measured yet.
+
