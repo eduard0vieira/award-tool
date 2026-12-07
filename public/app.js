@@ -5816,6 +5816,7 @@ function fillResendSelect(select, values, allLabel) {
 
 function fillResendFilters() {
   const entries = [...resendData.stale, ...resendData.neverSent];
+  fillResendSelect(resendCabinSelect, entries.map((entry) => entry.cabin), "Todas");
   fillResendSelect(resendAirlineSelect, entries.map((entry) => entry.airline), "Todas");
   fillResendSelect(
     resendProgramSelect,

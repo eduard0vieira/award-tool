@@ -675,22 +675,16 @@
             <option value="30">30 dias</option>
           </select>
         </div>
-        <div class="field">
-          <label for="resend-cabin">Cabine</label>
-          <select id="resend-cabin" name="cabin">
-            <option value="">Todas</option>
-            <option>Executiva</option>
-            <option>Primeira Classe</option>
-            <option>Premium Economy</option>
-            <option>Econômica</option>
-          </select>
-        </div>
         <button type="submit">Atualizar</button>
         <p class="hint">Os trechos cadastrados no portal de alertas, pelo último envio registrado lá: o "Baixar PNG + marcar enviado" do portal ou o "Marcar como enviado" de um alerta aqui do bot. Envios ao WhatsApp feitos sem um dos dois não são contados. <strong>Buscar de novo</strong> já dispara a busca do trecho na aba do programa, para o alerta sair com as datas de hoje; se o programa estiver buscando outro trecho, ela entra na fila e começa assim que ele terminar. <strong>Smiles na fila</strong> põe uma busca guiada que roda no horário da aba Fila, com o valor da Smiles do último alerta como teto. <strong>Pronto</strong> é trecho com datas à frente e busca do Seats Aero dos últimos 7 dias; <strong>Conferir</strong> tem datas à frente, mas busca antiga ou uma perna já vencida.</p>
       </form>
       <div id="resend-filters" class="resend-filters" hidden>
         <div id="resend-status" class="resend-status-bar" role="group" aria-label="Situação das datas"></div>
         <div class="resend-filter-fields">
+          <div class="field">
+            <label for="resend-cabin">Cabine</label>
+            <select id="resend-cabin"><option value="">Todas</option></select>
+          </div>
           <div class="field">
             <label for="resend-airline">Companhia</label>
             <select id="resend-airline"><option value="">Todas</option></select>
