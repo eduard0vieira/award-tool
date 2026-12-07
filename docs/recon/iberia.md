@@ -608,18 +608,18 @@ Every economy connection via Rio and Madrid priced the same 53,250.
 
 **`/fare` spends the same session quota.** In that session: one
 `/availability`, about 7 `/fare` from the clicks, then 9 replayed `/fare`
-every 3 s; the 10th replay failed with `Failed to fetch` and a minute later
-even a plain GET answered 401. So a day costs one `/availability` plus one
-`/fare` per itinerary and cabin to price, inside the ~20 calls a login
-allows. Pricing one itinerary per carrier and cabin combination, since the
+every 3 s; the 10th replay failed with `Failed to fetch` (the request never
+finished, as in §17). So a day costs one `/availability` plus one `/fare` per
+itinerary and cabin to price, out of a budget that refills slowly (below). Pricing one itinerary per carrier and cabin combination, since the
 same combination priced the same, keeps that down.
 
 **A fresh login does not bring the quota back.** Twenty minutes after that cut,
 a new window renewed the session without a password (login.iberia.com still
 signed in) and only 4 `/fare` calls passed before the next `Failed to fetch`.
 Renewing again in the same window and opening the search, `/availability`
-answered 200 but the first `/fare` was already cut. So the `/fare` limit
-belongs to the account or the IP, not to the login, it outlasts
-`/availability`, and it comes back slowly. How long it takes to come back is
+answered 200 but the first `/fare` was already cut. So a passwordless renewal,
+which is what every search window does, does not reset the `/fare` limit; a
+login typed with the password or a new profile was not tried. The limit
+outlasts `/availability` and comes back slowly. How long it takes to come back is
 not measured yet.
 
