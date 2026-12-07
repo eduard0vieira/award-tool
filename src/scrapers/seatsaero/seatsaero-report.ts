@@ -6,7 +6,7 @@ export type SeatsAeroCarrierInfo = { code: string; name: string };
 
 // `carriers` is null when the API named no operating airline: the alert then
 // refuses to say who flies instead of guessing.
-export type SeatsAeroSectionDay = { date: string; valueK: number | null; seats?: number; carriers: SeatsAeroCarrierInfo[] | null };
+export type SeatsAeroSectionDay = { date: string; valueK: number | null; seats?: number; carriers: SeatsAeroCarrierInfo[] | null; link?: string };
 export type SeatsAeroSection = LabeledSection<SeatsAeroSectionDay> & { program: string };
 
 export type SeatsAeroFilters = {

@@ -9,6 +9,7 @@ import { JobRunner } from "../../jobs/job-runner.service.ts";
 import { JobStore } from "../../jobs/job-store.service.ts";
 import type { SearchSource } from "../../search/search-source.ts";
 import { recordSearch } from "../record-search.ts";
+import { withBookingLinks } from "./seatsaero-links.ts";
 import { SeatsAeroSearchDto } from "./seatsaero-search.dto.ts";
 
 export const SEATSAERO_POOL = Symbol("SEATSAERO_POOL");
@@ -111,7 +112,7 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
           : null;
       job.progress(1);
 
-      const { sections, excluded } = buildSeatsAeroReport(checked?.days ?? search.days, {
+      const report = buildSeatsAeroReport(checked?.days ?? search.days, {
         programs,
         ceiling,
         maxAgeHours,
@@ -119,6 +120,8 @@ export class SeatsAeroSource implements SearchSource<SeatsAeroSearchDto> {
         colorClass: cabinInfo.colorClass,
         now: new Date(),
       });
+      const { excluded } = report;
+      const sections = withBookingLinks(report.sections, { origin, destination }, cabin);
       const notices = exclusionNotices(excluded, maxAgeHours, carrier);
       if (checked) notices.push(...carrierCheckNotices(checked, carrier!));
       const quotaRemaining = checked?.quotaRemaining ?? search.quotaRemaining;
