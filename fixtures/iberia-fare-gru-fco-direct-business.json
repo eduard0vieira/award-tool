@@ -1,0 +1,920 @@
+{
+ "responseId": "REDACTED",
+ "offers": [
+  {
+   "offerId": "IB50e862befe5d4075896de536e64ba05dRE",
+   "price": {
+    "fare": 0.0,
+    "tax": 29.4,
+    "total": 29.4,
+    "currency": "USD",
+    "ticketingFee": 0
+   },
+   "offerItems": [
+    {
+     "offerItemId": "IB50e862befe5d4075896de536e64ba05dRE_01",
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "price": {
+      "fare": 0.0,
+      "tax": 29.4,
+      "total": 29.4,
+      "currency": "USD",
+      "ticketingFee": 0
+     },
+     "detailedTaxes": [
+      {
+       "code": "YRVB",
+       "amount": 17.3,
+       "currency": "USD",
+       "description": "Encargos do operador"
+      },
+      {
+       "code": "BREB",
+       "amount": 12.1,
+       "currency": "USD",
+       "description": "Taxa de embarque - Brasil"
+      }
+     ]
+    }
+   ],
+   "slices": [
+    {
+     "sliceId": "SAOROM20270210175000",
+     "departureDateTime": "2027-02-10 17:50",
+     "arrivalDateTime": "2027-02-11 09:20",
+     "duration": 930,
+     "stopsNumber": 0,
+     "detailedPrices": [],
+     "segments": [
+      {
+       "id": "LA812020270210",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "3"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "3"
+       },
+       "departureDateTime": "2027-02-10 17:50",
+       "arrivalDateTime": "2027-02-11 09:20",
+       "duration": 930,
+       "waitingTime": 0,
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "8120",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "773",
+         "description": "Boeing 777-300"
+        }
+       },
+       "cabin": {
+        "rbd": "U",
+        "bookingCode": "B",
+        "bookingClass": "BUSINESS",
+        "fareFamily": "U",
+        "fareBasis": "ULAFF",
+        "cabinDescription": "Business"
+       },
+       "overnight": true
+      }
+     ],
+     "overnight": true
+    }
+   ],
+   "redemptionOptions": [
+    {
+     "optionId": "1",
+     "totalCash": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 153500.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 0.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 153500.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 0.0,
+       "tax": 29.4,
+       "total": 29.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    },
+    {
+     "optionId": "2",
+     "totalCash": {
+      "fare": 510.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 138150.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 510.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 138150.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 510.0,
+       "tax": 29.4,
+       "total": 539.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    },
+    {
+     "optionId": "3",
+     "totalCash": {
+      "fare": 1050.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 122800.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 1050.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 122800.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 1050.0,
+       "tax": 29.4,
+       "total": 1079.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    },
+    {
+     "optionId": "4",
+     "totalCash": {
+      "fare": 1530.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 107450.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 1530.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 107450.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 1530.0,
+       "tax": 29.4,
+       "total": 1559.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    },
+    {
+     "optionId": "5",
+     "totalCash": {
+      "fare": 1790.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 92100.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 1790.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 92100.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 1790.0,
+       "tax": 29.4,
+       "total": 1819.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    },
+    {
+     "optionId": "6",
+     "totalCash": {
+      "fare": 2170.0,
+      "currency": "USD"
+     },
+     "totalPoints": {
+      "fare": 76750.0,
+      "currency": "AVIOS"
+     },
+     "eligible": false,
+     "pricePerPax": [
+      {
+       "cash": {
+        "fare": 2170.0,
+        "currency": "USD"
+       },
+       "points": {
+        "fare": 76750.0,
+        "currency": "AVIOS"
+       },
+       "paxType": "ADULT"
+      }
+     ],
+     "taxes": {
+      "price": {
+       "fare": 2170.0,
+       "tax": 29.4,
+       "total": 2199.4,
+       "currency": "USD",
+       "ticketingFee": 0
+      },
+      "detailedTaxes": [
+       "YRVB",
+       "BREB"
+      ]
+     }
+    }
+   ],
+   "availableServices": [
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_BLND_833a2cf9-a896-4b59-a22d-e0b06e89d692_1",
+     "serviceCode": "BLND",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "BLND",
+     "name": "Cego",
+     "descriptions": [
+      "Request Service Animal if travelling with one"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_DEAF_833a2cf9-a896-4b59-a22d-e0b06e89d692_2",
+     "serviceCode": "DEAF",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "DEAF",
+     "name": "Surdo",
+     "descriptions": [
+      "Request Service Animal if travelling with one"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_DPNA_833a2cf9-a896-4b59-a22d-e0b06e89d692_3",
+     "serviceCode": "DPNA",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "DPNA",
+     "name": "Deficiente intelectual que necessita assistÃªncia",
+     "descriptions": [
+      "Disabled passenger with intellectual or developmental disability needing assistance (specify details)"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_SVAN_833a2cf9-a896-4b59-a22d-e0b06e89d692_4",
+     "serviceCode": "SVAN",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "SVAN",
+     "name": "Animal em serviÃ§o de acompanhamento",
+     "descriptions": [
+      "Service Animal travelling in the cabin with Blind, Deaf, Disabled passengers or Certified Instructors. Specify breed and weight of animal"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_WCHC_833a2cf9-a896-4b59-a22d-e0b06e89d692_5",
+     "serviceCode": "WCHC",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "WCHC",
+     "name": "Cadeira de rodas",
+     "descriptions": [
+      "Passenger cannot ascend/descend steps and reach the cabin; Requires assistance until the seat"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_WCHR_833a2cf9-a896-4b59-a22d-e0b06e89d692_6",
+     "serviceCode": "WCHR",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "WCHR",
+     "name": "Cadeira de rodas",
+     "descriptions": [
+      "Passenger can ascend/descend steps, but is able to make own way to/from cabin seat, but requires wheelchair for distances"
+     ],
+     "passengersRelation": []
+    },
+    {
+     "type": "specialNeed",
+     "serviceId": "SSR_SN_WCHS_833a2cf9-a896-4b59-a22d-e0b06e89d692_7",
+     "serviceCode": "WCHS",
+     "price": {
+      "fare": 0.0,
+      "currency": "USD"
+     },
+     "passengerIds": [
+      "ADULT_01"
+     ],
+     "sliceIds": [
+      "SAOROM20270210175000"
+     ],
+     "segmentIds": [
+      "LA812020270210"
+     ],
+     "owner": "IB",
+     "code": "WCHS",
+     "name": "Cadeira de rodas",
+     "descriptions": [
+      "Passenger cannot ascend/descend steps, but is able to make own way to/from cabin seat; requires wheelchair for distances and must be carried up/down steps"
+     ],
+     "passengersRelation": []
+    }
+   ],
+   "specialDiscountsApplied": [
+    {
+     "type": "CORPORATE",
+     "discountType": "GENERAL",
+     "corporateCodes": "044707"
+    }
+   ],
+   "type": "REGULAR",
+   "flightRatio": "Largo Radio"
+  }
+ ],
+ "fareFamilyConditions": [
+  {
+   "cabinType": "B",
+   "cabinDescription": "Business",
+   "commercialCode": "U",
+   "commercialName": "Business Comfort",
+   "commercialNameES": "Business Confort",
+   "priority": 50,
+   "conditions": [
+    {
+     "code": "CABINA",
+     "name": "Cabine",
+     "text": "Business.",
+     "extendedInfo": {
+      "title": "Cabine Business",
+      "message": "Business",
+      "code": "CA_Cabina_Busines_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EQMANO",
+     "name": "Bagagem de mão",
+     "text": "Inclui 2 peças de até 14 kg (56x40x25 cm).",
+     "units": 2,
+     "extendedInfo": {
+      "title": "Bagagem de mão: 2 peças",
+      "message": "2 volumes (56x40x25cm)",
+      "code": "CA_EQP_MANO_BUSINESS",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EQBODEGA",
+     "name": "Bagagem de porão",
+     "text": "Inclui 2 peças de até 23 kg e 158 cm, cada.",
+     "units": 2,
+     "extendedInfo": {
+      "title": "Bagagem a ser despachada: 2 peças",
+      "message": "2 Malas",
+      "code": "CA_2_PIEZAS",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTO",
+     "name": "Seleção de lugar",
+     "text": "Incluída.",
+     "extendedInfo": {
+      "title": "Seleção de assentos incluída",
+      "message": "Incluído",
+      "code": "CA_Asiento_Gratuito_No_Destacado",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOXL",
+     "name": "Assento espaço extra",
+     "text": "Não aplicável.",
+     "extendedInfo": {
+      "title": "Assento espaço extra não aplicável",
+      "message": "Não aplicável",
+      "code": "CA_Asiento_XL_No_Aplica",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTODELANTERO",
+     "name": "Assento dianteiro",
+     "text": "Não aplicável.",
+     "extendedInfo": {
+      "title": "Assento dianteiro não aplicável",
+      "message": "Não aplicável",
+      "code": "CA_Asiento_Delantero_NO_aplcia",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOPREFERENTE",
+     "name": "Assento preferencial",
+     "text": "Incluído.",
+     "extendedInfo": {
+      "title": "Assento preferencial incluído",
+      "message": "Incluído",
+      "code": "CA_Asiento_Preferente_Incluido",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EMBARQUE",
+     "name": "Embarque  rápido/Fast boarding",
+     "text": "Incluído (Grupo 1).",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Embarque prioritário Grupo 1",
+      "message": "Sim, grupo 1",
+      "code": "CA_Embarque_Prioritario_grupo_1",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "CAMBIO",
+     "name": "Mudança",
+     "text": "Permitidas antes da saída do voo com € 25 / US$ 40 de acréscimo. Somente em voos IB, YW, I2 e BA (exceto em voos VY)",
+     "extendedInfo": {
+      "title": "Alteração permitida com custo",
+      "message": "Permitidas antes da saída do voo com € 25 / US$ 40 de acréscimo. Somente em voos IB, YW, I2 e BA (exceto em voos VY)",
+      "code": "CA_RBD_2020_BUSINESS_CAMBIO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "REEMBOLSO",
+     "name": "Reembolso (por sentido)",
+     "text": "Permitidos com € 25 / US$ 40 de acréscimo até 24h antes da saída do primeiro voo do bilhete, desde que não inclua nenhum voo VY. Reembolsos permitidos apenas em voos com código IB, YW, I2 e BA, exceto em um trecho com código IB e outro trecho com código de um partner do programa.",
+     "extendedInfo": {
+      "title": "Reembolso permitido com custo",
+      "message": "Permitidos com € 25 / US$ 40 de acréscimo até 24h antes da saída do primeiro voo do bilhete, desde que não inclua nenhum voo VY. Reembolsos permitidos apenas em voos com código IB, YW, I2 e BA, exceto em um trecho com código IB e outro trecho com código de um partner do programa.",
+      "code": "CA_RBD_2020_BUSINESS_REEMBOLSO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTTRACK",
+     "name": "Fast Track",
+     "text": "Incluído.",
+     "extendedInfo": {
+      "title": "Fast Track incluído",
+      "message": "Se",
+      "code": "Fast Track SI",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "FASTLANE",
+     "name": "Fast Lane",
+     "text": "Não incluído.",
+     "extendedInfo": {
+      "title": "Fast Lane não incluído",
+      "message": "Não incluído.",
+      "code": "Fast Lane NO",
+      "conditionStatus": false
+     }
+    }
+   ],
+   "observations": [],
+   "conditionsPriority": [
+    "EQPERSONAL",
+    "EQMANO",
+    "EQMANO10",
+    "EQMANO14",
+    "COMIDA",
+    "EQBODEGA",
+    "ASIENTO",
+    "ASIENTO24H",
+    "ASIENTOXL",
+    "ASIENTODELANTERO",
+    "ASIENTOPREFERENTE",
+    "EMBARQUE",
+    "TARJEMBANTIC",
+    "CAMBIO",
+    "REEMBOLSO",
+    "CHECKINDESK",
+    "FASTTRACK",
+    "FASTLANE",
+    "AEROPUERTO",
+    "AVIOSPLUS",
+    "PUNTUALIDAD"
+   ]
+  }
+ ],
+ "passengers": [
+  {
+   "passengerId": "ADULT_01",
+   "passengerType": "ADULT"
+  }
+ ],
+ "advices": [],
+ "contextMetadata": {
+  "language": "pt",
+  "country": "US",
+  "currencies": [
+   {
+    "code": "USD",
+    "description": "Dólar (USA)",
+    "symbol": "$",
+    "alignment": "L",
+    "groupingSeparator": ".",
+    "decimalSeparator": ",",
+    "decimals": 2,
+    "recommendedDisplay": "code"
+   }
+  ]
+ },
+ "relatedContent": [
+  {
+   "key": "SPECIAL_NEED_CONTACT_INFO",
+   "value": "A Iberia poderá exigir que o passageiro tenha um acompanhante nos seguintes casos:Quando a comunicação sobre assuntos de segurança com a tripulação for totalmente inviável.Se precisar de auxílio para chegar a uma das saídas de emergência, fechar e abrir o cinto de segurança ou para pegar e vestir o colete salva-vidas ou a máscara de oxigênio.Quando não puder ser alimentar ou realizar as higienes sanitárias básicas sem ajuda."
+  }
+ ],
+ "services": [
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_BLND_833a2cf9-a896-4b59-a22d-e0b06e89d692_1",
+   "serviceCode": "BLND",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "BLND",
+   "name": "Cego",
+   "descriptions": [
+    "Request Service Animal if travelling with one"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_DEAF_833a2cf9-a896-4b59-a22d-e0b06e89d692_2",
+   "serviceCode": "DEAF",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "DEAF",
+   "name": "Surdo",
+   "descriptions": [
+    "Request Service Animal if travelling with one"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_DPNA_833a2cf9-a896-4b59-a22d-e0b06e89d692_3",
+   "serviceCode": "DPNA",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "DPNA",
+   "name": "Deficiente intelectual que necessita assistÃªncia",
+   "descriptions": [
+    "Disabled passenger with intellectual or developmental disability needing assistance (specify details)"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_SVAN_833a2cf9-a896-4b59-a22d-e0b06e89d692_4",
+   "serviceCode": "SVAN",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "SVAN",
+   "name": "Animal em serviÃ§o de acompanhamento",
+   "descriptions": [
+    "Service Animal travelling in the cabin with Blind, Deaf, Disabled passengers or Certified Instructors. Specify breed and weight of animal"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_WCHC_833a2cf9-a896-4b59-a22d-e0b06e89d692_5",
+   "serviceCode": "WCHC",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "WCHC",
+   "name": "Cadeira de rodas",
+   "descriptions": [
+    "Passenger cannot ascend/descend steps and reach the cabin; Requires assistance until the seat"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_WCHR_833a2cf9-a896-4b59-a22d-e0b06e89d692_6",
+   "serviceCode": "WCHR",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "WCHR",
+   "name": "Cadeira de rodas",
+   "descriptions": [
+    "Passenger can ascend/descend steps, but is able to make own way to/from cabin seat, but requires wheelchair for distances"
+   ],
+   "passengersRelation": []
+  },
+  {
+   "type": "specialNeed",
+   "serviceId": "SSR_SN_WCHS_833a2cf9-a896-4b59-a22d-e0b06e89d692_7",
+   "serviceCode": "WCHS",
+   "price": {
+    "fare": 0.0,
+    "currency": "USD"
+   },
+   "passengerIds": [
+    "ADULT_01"
+   ],
+   "sliceIds": [
+    "SAOROM20270210175000"
+   ],
+   "segmentIds": [
+    "LA812020270210"
+   ],
+   "owner": "IB",
+   "code": "WCHS",
+   "name": "Cadeira de rodas",
+   "descriptions": [
+    "Passenger cannot ascend/descend steps, but is able to make own way to/from cabin seat; requires wheelchair for distances and must be carried up/down steps"
+   ],
+   "passengersRelation": []
+  }
+ ]
+}

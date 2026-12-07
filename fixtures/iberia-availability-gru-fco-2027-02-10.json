@@ -1,0 +1,3245 @@
+{
+ "responseId": "REDACTED",
+ "originDestinations": [
+  {
+   "originDestinationId": "OD0",
+   "origin": "GRU",
+   "destination": "FCO",
+   "originCity": {
+    "code": "GRU",
+    "description": "São Paulo Guarulhos Intl",
+    "countryCode": "BR"
+   },
+   "destinationCity": {
+    "code": "FCO",
+    "description": "Roma Fiumicino",
+    "countryCode": "IT"
+   },
+   "slices": [
+    {
+     "sliceId": "1",
+     "arrivalDateTime": "2027-02-11 09:20",
+     "departureDateTime": "2027-02-10 17:50",
+     "segments": [
+      {
+       "segmentId": "LA812020270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "8120",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "773",
+         "description": "Boeing 777-300"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 09:20",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "3"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "3"
+       },
+       "departureDateTime": "2027-02-10 17:50",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 690,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "LA812020270210U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 1,
+         "fareBasis": "ULAFF",
+         "cabinTypeCode": "2"
+        }
+       ]
+      }
+     ],
+     "duration": 690,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 0
+    },
+    {
+     "sliceId": "5",
+     "arrivalDateTime": "2027-02-11 13:55",
+     "departureDateTime": "2027-02-10 17:40",
+     "segments": [
+      {
+       "segmentId": "LA387420270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "3874",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 18:45",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 17:40",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 65,
+       "offers": [
+        {
+         "offerId": "LA387420270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB064920270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "649",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 13:55",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 11:30",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB064920270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB064920270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 975,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "6",
+     "arrivalDateTime": "2027-02-11 15:30",
+     "departureDateTime": "2027-02-10 17:40",
+     "segments": [
+      {
+       "segmentId": "LA387420270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "3874",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 18:45",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 17:40",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 65,
+       "offers": [
+        {
+         "offerId": "LA387420270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065120270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "651",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 15:30",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 13:05",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB065120270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065120270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1070,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "7",
+     "arrivalDateTime": "2027-02-11 13:55",
+     "departureDateTime": "2027-02-10 15:55",
+     "segments": [
+      {
+       "segmentId": "LA454820270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "4548",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 16:55",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 15:55",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 60,
+       "offers": [
+        {
+         "offerId": "LA454820270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB064920270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "649",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 13:55",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 11:30",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB064920270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB064920270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1080,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "8",
+     "arrivalDateTime": "2027-02-11 15:30",
+     "departureDateTime": "2027-02-10 15:55",
+     "segments": [
+      {
+       "segmentId": "LA454820270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "4548",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 16:55",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 15:55",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 60,
+       "offers": [
+        {
+         "offerId": "LA454820270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065120270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "651",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 15:30",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 13:05",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB065120270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065120270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1175,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "9",
+     "arrivalDateTime": "2027-02-11 18:10",
+     "departureDateTime": "2027-02-10 17:50",
+     "segments": [
+      {
+       "segmentId": "LA814620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "8146",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "773",
+         "description": "Boeing 777-300"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 06:20",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "3"
+       },
+       "arrival": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-10 17:50",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 570,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "LA814620270210U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 5,
+         "fareBasis": "ULAFF",
+         "cabinTypeCode": "2"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB053220270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "532",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 14:55",
+       "departure": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "departureDateTime": "2027-02-11 12:30",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 85,
+       "offers": [
+        {
+         "offerId": "IB053220270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 1,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB053220270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB053220270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 7,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065320270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "653",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 18:10",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 15:45",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "offers": [
+        {
+         "offerId": "IB065320270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065320270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 6,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB065320270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1220,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "10",
+     "arrivalDateTime": "2027-02-11 18:10",
+     "departureDateTime": "2027-02-10 17:40",
+     "segments": [
+      {
+       "segmentId": "LA387420270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "3874",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 18:45",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 17:40",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 65,
+       "offers": [
+        {
+         "offerId": "LA387420270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065320270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "653",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 18:10",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 15:45",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB065320270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065320270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 6,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB065320270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1230,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "11",
+     "arrivalDateTime": "2027-02-11 13:55",
+     "departureDateTime": "2027-02-10 13:20",
+     "segments": [
+      {
+       "segmentId": "LA336620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "3366",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-10 14:20",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "departureDateTime": "2027-02-10 13:20",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 60,
+       "offers": [
+        {
+         "offerId": "LA336620270210T",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "X",
+         "rbd": "T",
+         "remainingSeats": 7,
+         "fareBasis": "TLAFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB027620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "276",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "359",
+         "description": "Airbus A350-900"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 10:15",
+       "departure": {
+        "airport": {
+         "code": "GIG",
+         "description": "GALEAO A.C JOBIM INTL"
+        },
+        "city": {
+         "code": "RIO",
+         "description": "Rio de Janeiro",
+         "geolocation": {
+          "latitude": -22.9,
+          "longitude": -43.166666
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "2"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4S"
+       },
+       "departureDateTime": "2027-02-10 20:30",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 585,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB027620270210G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB027620270210X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB064920270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "649",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 13:55",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 11:30",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11003",
+         "description": "Mudança de terminal"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB064920270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB064920270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 1,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1235,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "12",
+     "arrivalDateTime": "2027-02-12 00:15",
+     "departureDateTime": "2027-02-10 22:40",
+     "segments": [
+      {
+       "segmentId": "LA814820270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "8148",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "789",
+         "description": "Boeing 787-9"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 11:20",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "3"
+       },
+       "arrival": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-10 22:40",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 580,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "LA814820270210U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "ULAFF",
+         "cabinTypeCode": "2"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB053420270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "534",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 19:10",
+       "departure": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "departureDateTime": "2027-02-11 16:45",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 85,
+       "offers": [
+        {
+         "offerId": "IB053420270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB053420270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB053420270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 8,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065720270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "657",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "321",
+         "description": "Airbus A321"
+        }
+       },
+       "arrivalDateTime": "2027-02-12 00:15",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 21:50",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 145,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "IB065720270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065720270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1295,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    },
+    {
+     "sliceId": "13",
+     "arrivalDateTime": "2027-02-11 19:30",
+     "departureDateTime": "2027-02-10 17:50",
+     "segments": [
+      {
+       "segmentId": "LA814620270210",
+       "flight": {
+        "marketingCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "operationalCarrier": {
+         "code": "LA",
+         "name": "LATAM"
+        },
+        "marketingFlightNumber": "8146",
+        "operationalDisclosure": "LA",
+        "aircraft": {
+         "code": "773",
+         "description": "Boeing 777-300"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 06:20",
+       "departure": {
+        "airport": {
+         "code": "GRU",
+         "description": "GUARULHOS INTL"
+        },
+        "city": {
+         "code": "SAO",
+         "description": "São Paulo",
+         "geolocation": {
+          "latitude": -23.416628,
+          "longitude": -46.467361
+         }
+        },
+        "country": {
+         "code": "BR",
+         "description": "Brasil"
+        },
+        "terminal": "3"
+       },
+       "arrival": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-10 17:50",
+       "overnight": true,
+       "waitingTime": 0,
+       "duration": 570,
+       "warnings": [
+        {
+         "code": "SSE_RPA_11001",
+         "description": "Voo noturno"
+        }
+       ],
+       "offers": [
+        {
+         "offerId": "LA814620270210U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 5,
+         "fareBasis": "ULAFF",
+         "cabinTypeCode": "2"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB053220270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "532",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "320",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 14:55",
+       "departure": {
+        "airport": {
+         "code": "LIS",
+         "description": "HUMBERTO DELGADO AIRPORT"
+        },
+        "city": {
+         "code": "LIS",
+         "description": "Lisboa",
+         "geolocation": {
+          "latitude": 38.766666,
+          "longitude": -9.133333
+         }
+        },
+        "country": {
+         "code": "PT",
+         "description": "Portugal"
+        },
+        "terminal": "1"
+       },
+       "arrival": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "departureDateTime": "2027-02-11 12:30",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 85,
+       "offers": [
+        {
+         "offerId": "IB053220270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 1,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB053220270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 8,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        },
+        {
+         "offerId": "IB053220270211X",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "XIB",
+         "rbd": "X",
+         "remainingSeats": 7,
+         "fareBasis": "XFFB4",
+         "cabinTypeCode": "5"
+        }
+       ]
+      },
+      {
+       "segmentId": "IB065520270211",
+       "flight": {
+        "marketingCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "operationalCarrier": {
+         "code": "IB",
+         "name": "Iberia"
+        },
+        "marketingFlightNumber": "655",
+        "operationalDisclosure": "IB",
+        "aircraft": {
+         "code": "32A",
+         "description": "Airbus A320"
+        }
+       },
+       "arrivalDateTime": "2027-02-11 19:30",
+       "departure": {
+        "airport": {
+         "code": "MAD",
+         "description": "ADOLFO SUAREZ BARAJAS"
+        },
+        "city": {
+         "code": "MAD",
+         "description": "Madrid",
+         "geolocation": {
+          "latitude": 40.466666,
+          "longitude": -3.566666
+         }
+        },
+        "country": {
+         "code": "ES",
+         "description": "Espanha"
+        },
+        "terminal": "4"
+       },
+       "arrival": {
+        "airport": {
+         "code": "FCO",
+         "description": "FIUMICINO"
+        },
+        "city": {
+         "code": "ROM",
+         "description": "Roma",
+         "geolocation": {
+          "latitude": 41.9,
+          "longitude": 12.483333
+         }
+        },
+        "country": {
+         "code": "IT",
+         "description": "Itália"
+        },
+        "terminal": "1"
+       },
+       "departureDateTime": "2027-02-11 17:05",
+       "overnight": false,
+       "waitingTime": 0,
+       "duration": 145,
+       "offers": [
+        {
+         "offerId": "IB065520270211U",
+         "bookingClass": "BUSINESS",
+         "bookingCode": "B",
+         "fareFamily": "U",
+         "rbd": "U",
+         "remainingSeats": 2,
+         "fareBasis": "UFF",
+         "cabinTypeCode": "2"
+        },
+        {
+         "offerId": "IB065520270211G",
+         "bookingClass": "ECONOMY",
+         "bookingCode": "E",
+         "fareFamily": "T",
+         "rbd": "G",
+         "remainingSeats": 5,
+         "fareBasis": "GFF",
+         "cabinTypeCode": "5"
+        }
+       ]
+      }
+     ],
+     "duration": 1300,
+     "overnight": true,
+     "provider": "AWS",
+     "stopsNumber": 2
+    }
+   ],
+   "provider": "AWS"
+  }
+ ],
+ "contextMetadata": {
+  "language": "pt",
+  "country": "US"
+ },
+ "fareFamilyConditions": [
+  {
+   "cabinType": "E",
+   "cabinDescription": "Economy",
+   "commercialCode": "XIB",
+   "commercialName": "Basic",
+   "commercialNameES": "Básica",
+   "priority": 20,
+   "conditions": [
+    {
+     "code": "CABINA",
+     "name": "Cabin",
+     "text": "Economy.",
+     "extendedInfo": {
+      "title": "Economy Cabin",
+      "message": "Economy.",
+      "code": "CA_Cabina_Turista_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EQMANO",
+     "name": "Hand baggage",
+     "text": "1 item max. 10 kg (56x40x25cm) included.",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Hand luggage: 1 item",
+      "message": "1 item max. 10 kg (56x40x25cm) and 1 personal accessory included, on flights operated by oneworld airlines. For all other airlines, check with the flight operator.",
+      "code": "CA_EQP_MANO_10KG",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EQBODEGA",
+     "name": "Baggage in hold",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Checked baggage not included",
+      "message": "With a fee.",
+      "code": "CA_0_PIEZAS",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTO",
+     "name": "Seat  selection",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Seat selection with a fee",
+      "message": "With a fee.",
+      "code": "CA_Asiento_Pago",
+      "conditionStatus": false,
+      "observationCode": "1"
+     }
+    },
+    {
+     "code": "ASIENTOXL",
+     "name": "Extra legroom seat",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Extra legroom seat with a fee",
+      "message": "With a fee.",
+      "code": "CA_Asiento_XL_Pago",
+      "conditionStatus": false,
+      "observationCode": "2"
+     }
+    },
+    {
+     "code": "ASIENTODELANTERO",
+     "name": "Front seat",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Front seat with a fee",
+      "message": "With a fee.",
+      "code": "CA_Asiento_Delantero_pago",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOPREFERENTE",
+     "name": "Preferred seat",
+     "text": "Not applicable.",
+     "extendedInfo": {
+      "title": "Preferred seat not applicable",
+      "message": "Not applicable.",
+      "code": "CA_Asiento_Preferente_NO_aplica",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EMBARQUE",
+     "name": "Priority Boarding.",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Priority boarding not included",
+      "message": "Not included.",
+      "code": "CA_Embarque_NO_Prioritario",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "CAMBIO",
+     "name": "Change",
+     "text": "Charge of €25/$40 and possible fare difference.",
+     "units": 40,
+     "extendedInfo": {
+      "title": "Flight change with a fee, with some exceptions",
+      "message": "Charge of €25/$40 and possible fare difference. Not allowed for no-shows.",
+      "code": "CA_RBD_2020_AZUL_CAMBIO",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "REEMBOLSO",
+     "name": "Refund (in each direction)",
+     "text": "Not allowed.",
+     "extendedInfo": {
+      "title": "Not allowed",
+      "message": "Not allowed.",
+      "code": "CA_Reembolso NO_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTTRACK",
+     "name": "Fast Track",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Track not included",
+      "message": "Not included.",
+      "code": "Fast Track NO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTLANE",
+     "name": "Fast Lane",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Lane not included",
+      "message": "Not included.",
+      "code": "Fast Lane NO",
+      "conditionStatus": false
+     }
+    }
+   ],
+   "observations": [
+    {
+     "observationCode": 1,
+     "observationText": "<a href=\"https://www.iberia.com/web/obsmenu.do?quadrigam=PRSEAT&menuId=EQUIDE\" class=\"links\" title=\"See seat booking prices\">More information about how to pre-book your seat</a>"
+    },
+    {
+     "observationCode": 2,
+     "observationText": "<a href=\"https://www.iberia.com/web/obsmenu.do?quadrigam=PRSEAT&menuId=EQUIDE\" class=\"links\" title=\"See seat booking prices\">More information about how to pre-book your seat</a>"
+    }
+   ],
+   "conditionsPriority": [
+    "EQPERSONAL",
+    "EQMANO",
+    "EQMANO10",
+    "EQMANO14",
+    "COMIDA",
+    "EQBODEGA",
+    "ASIENTO",
+    "ASIENTO24H",
+    "ASIENTOXL",
+    "ASIENTODELANTERO",
+    "ASIENTOPREFERENTE",
+    "EMBARQUE",
+    "TARJEMBANTIC",
+    "CAMBIO",
+    "REEMBOLSO",
+    "CHECKINDESK",
+    "FASTTRACK",
+    "FASTLANE",
+    "AEROPUERTO",
+    "AVIOSPLUS",
+    "PUNTUALIDAD"
+   ]
+  },
+  {
+   "cabinType": "E",
+   "cabinDescription": "Economy",
+   "commercialCode": "X",
+   "commercialName": "Comfort Other Airlines",
+   "commercialNameES": "Confort Otras Aerolíneas",
+   "priority": 20,
+   "conditions": [
+    {
+     "code": "CABINA",
+     "name": "Cabin",
+     "text": "Economy.",
+     "extendedInfo": {
+      "title": "Economy Cabin",
+      "message": "Economy.",
+      "code": "CA_Cabina_Turista_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EQMANO",
+     "name": "Hand baggage",
+     "text": "1 item max. 10 kg (56x40x25cm) included.",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Hand luggage: 1 item",
+      "message": "1 item max. 10 kg (56x40x25cm) and 1 personal accessory included, on flights operated by oneworld airlines. For all other airlines, check with the flight operator.",
+      "code": "CA_EQP_MANO_10KG",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EQBODEGA",
+     "name": "Baggage in hold",
+     "text": "1 item max. 23 kg and 158 cm included. Except American Airlines domestic flights",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Checked baggage: 1 item. Except American Airlines domestic flights",
+      "message": "1 item max. 23 kg and 158 cm included. Except American Airlines domestic flights",
+      "code": "CA_1_PIEZAS_AZUL",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTO",
+     "name": "Seat  selection",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Seat selection included",
+      "message": "Included.",
+      "code": "CA_Asiento_Gratuito_Confort",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTOXL",
+     "name": "Extra legroom seat",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Extra legroom seat with a fee",
+      "message": "With a fee.",
+      "code": "CA_Asiento_XL_Pago",
+      "conditionStatus": false,
+      "observationCode": "1"
+     }
+    },
+    {
+     "code": "ASIENTODELANTERO",
+     "name": "Front seat",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Front seat included",
+      "message": "Included. (On flights operated by the Iberia, Iberia Express and Air Nostrum).",
+      "code": "CA_Asiento_Delantero_Incluido_RE_OFF",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOPREFERENTE",
+     "name": "Preferred seat",
+     "text": "Not applicable.",
+     "extendedInfo": {
+      "title": "Preferred seat not applicable",
+      "message": "Not applicable.",
+      "code": "CA_Asiento_Preferente_NO_aplica",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EMBARQUE",
+     "name": "Priority Boarding.",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Priority boarding not included",
+      "message": "Not included.",
+      "code": "CA_Embarque_NO_Prioritario",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "CAMBIO",
+     "name": "Change",
+     "text": "Charge of €25/$40 and possible fare difference.",
+     "units": 40,
+     "extendedInfo": {
+      "title": "Flight change with a fee, with some exceptions",
+      "message": "Charge of €25/$40 and possible fare difference. Not allowed for no-shows.",
+      "code": "CA_RBD_2020_AZUL_CAMBIO",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "REEMBOLSO",
+     "name": "Refund (in each direction)",
+     "text": "Allowed at any time with a penalty of €25/40USD, except in the case of not showing up for the flight (no-show), which does not allow reimbursement",
+     "extendedInfo": {
+      "title": "Refund permitted at a cost",
+      "message": "Allowed at any time with a penalty of €25/USD40, except in the case of not showing up for the flight (no-show), which does not allow reimbursement",
+      "code": "CA_REEMBOLSO CON PENALTY 25EUR_40USD_NO_SHOW",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTTRACK",
+     "name": "Fast Track",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Track not included",
+      "message": "Not included.",
+      "code": "Fast Track NO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTLANE",
+     "name": "Fast Lane",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Lane not included",
+      "message": "Not included.",
+      "code": "Fast Lane NO",
+      "conditionStatus": false
+     }
+    }
+   ],
+   "observations": [
+    {
+     "observationCode": 1,
+     "observationText": "<a href=\"https://www.iberia.com/web/obsmenu.do?quadrigam=PRSEAT&menuId=EQUIDE\" class=\"links\" title=\"See seat booking prices\">More information about how to pre-book your seat</a>"
+    }
+   ],
+   "conditionsPriority": [
+    "EQPERSONAL",
+    "EQMANO",
+    "EQMANO10",
+    "EQMANO14",
+    "COMIDA",
+    "EQBODEGA",
+    "ASIENTO",
+    "ASIENTO24H",
+    "ASIENTOXL",
+    "ASIENTODELANTERO",
+    "ASIENTOPREFERENTE",
+    "EMBARQUE",
+    "TARJEMBANTIC",
+    "CAMBIO",
+    "REEMBOLSO",
+    "CHECKINDESK",
+    "FASTTRACK",
+    "FASTLANE",
+    "AEROPUERTO",
+    "AVIOSPLUS",
+    "PUNTUALIDAD"
+   ]
+  },
+  {
+   "cabinType": "E",
+   "cabinDescription": "Economy",
+   "commercialCode": "T",
+   "commercialName": "Comfort",
+   "commercialNameES": "Confort",
+   "priority": 30,
+   "conditions": [
+    {
+     "code": "CABINA",
+     "name": "Cabin",
+     "text": "Economy.",
+     "extendedInfo": {
+      "title": "Economy Cabin",
+      "message": "Economy.",
+      "code": "CA_Cabina_Turista_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EQMANO",
+     "name": "Hand baggage",
+     "text": "1 item max. 10 kg (56x40x25cm) included.",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Hand luggage: 1 item",
+      "message": "1 item max. 10 kg (56x40x25cm) and 1 personal accessory included, on flights operated by oneworld airlines. For all other airlines, check with the flight operator.",
+      "code": "CA_EQP_MANO_10KG",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EQBODEGA",
+     "name": "Baggage in hold",
+     "text": "1 item max. 23 kg and 158 cm included.",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Checked baggage: 1 item",
+      "message": "1 item max. 23 kg and 158 cm included.",
+      "code": "CA_1_PIEZAS",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTO",
+     "name": "Seat  selection",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Seat selection included",
+      "message": "Included.",
+      "code": "CA_Asiento_Gratuito_Confort",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTOXL",
+     "name": "Extra legroom seat",
+     "text": "With a fee.",
+     "extendedInfo": {
+      "title": "Extra legroom seat with a fee",
+      "message": "With a fee.",
+      "code": "CA_Asiento_XL_Pago",
+      "conditionStatus": false,
+      "observationCode": "1"
+     }
+    },
+    {
+     "code": "ASIENTODELANTERO",
+     "name": "Front seat",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Front seat included",
+      "message": "Included. (On flights operated by the Iberia, Iberia Express and Air Nostrum).",
+      "code": "CA_Asiento_Delantero_Incluido_RE_OFF",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOPREFERENTE",
+     "name": "Preferred seat",
+     "text": "Not applicable.",
+     "extendedInfo": {
+      "title": "Preferred seat not applicable",
+      "message": "Not applicable.",
+      "code": "CA_Asiento_Preferente_NO_aplica",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EMBARQUE",
+     "name": "Priority Boarding.",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Priority boarding not included",
+      "message": "Not included.",
+      "code": "CA_Embarque_NO_Prioritario",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "CAMBIO",
+     "name": "Change",
+     "text": "Allowed without a fee, with some exceptions.",
+     "extendedInfo": {
+      "title": "Flight change without a fee, with some exceptions",
+      "message": "Allowed without a fee. Not allowed for no-shows.",
+      "code": "CA_CAMBIO PERMITIDO_NO_SHOW_NO",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "REEMBOLSO",
+     "name": "Refund (in each direction)",
+     "text": "Allowed at any time with a penalty of €25/40USD, except in the case of not showing up for the flight (no-show), which does not allow reimbursement",
+     "extendedInfo": {
+      "title": "Refund permitted at a cost",
+      "message": "Allowed at any time with a penalty of €25/USD40, except in the case of not showing up for the flight (no-show), which does not allow reimbursement",
+      "code": "CA_REEMBOLSO CON PENALTY 25EUR_40USD_NO_SHOW",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTTRACK",
+     "name": "Fast Track",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Track not included",
+      "message": "Not included.",
+      "code": "Fast Track NO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTLANE",
+     "name": "Fast Lane",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Lane not included",
+      "message": "Not included.",
+      "code": "Fast Lane NO",
+      "conditionStatus": false
+     }
+    }
+   ],
+   "observations": [
+    {
+     "observationCode": 1,
+     "observationText": "<a href=\"https://www.iberia.com/web/obsmenu.do?quadrigam=PRSEAT&menuId=EQUIDE\" class=\"links\" title=\"See seat booking prices\">More information about how to pre-book your seat</a>"
+    }
+   ],
+   "conditionsPriority": [
+    "EQPERSONAL",
+    "EQMANO",
+    "EQMANO10",
+    "EQMANO14",
+    "COMIDA",
+    "EQBODEGA",
+    "ASIENTO",
+    "ASIENTO24H",
+    "ASIENTOXL",
+    "ASIENTODELANTERO",
+    "ASIENTOPREFERENTE",
+    "EMBARQUE",
+    "TARJEMBANTIC",
+    "CAMBIO",
+    "REEMBOLSO",
+    "CHECKINDESK",
+    "FASTTRACK",
+    "FASTLANE",
+    "AEROPUERTO",
+    "AVIOSPLUS",
+    "PUNTUALIDAD"
+   ]
+  },
+  {
+   "cabinType": "B",
+   "cabinDescription": "Business",
+   "commercialCode": "U",
+   "commercialName": "Business Comfort",
+   "commercialNameES": "Business Confort",
+   "priority": 50,
+   "conditions": [
+    {
+     "code": "CABINA",
+     "name": "Cabin",
+     "text": "Business.",
+     "extendedInfo": {
+      "title": "Business Cabin",
+      "message": "Business.",
+      "code": "CA_Cabina_Busines_RE",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "EQMANO",
+     "name": "Hand baggage",
+     "text": "2 items max. 14 kg (56x40x25cm) included.",
+     "units": 2,
+     "extendedInfo": {
+      "title": "Hand luggage: 2 items",
+      "message": "2 items max. 14 kg (56x40x25cm) and 1 personal accessory included, on flights operated by oneworld airlines. For all other airlines, check with the flight operator.",
+      "code": "CA_EQP_MANO_BUSINESS",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EQBODEGA",
+     "name": "Baggage in hold",
+     "text": "2 items max. 23 kg and 158 cm each included.",
+     "units": 2,
+     "extendedInfo": {
+      "title": "Checked baggage: 2 items",
+      "message": "2 items max. 23 kg and 158 cm each included.",
+      "code": "CA_2_PIEZAS",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "ASIENTO",
+     "name": "Seat  selection",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Seat selection included",
+      "message": "Included.",
+      "code": "CA_Asiento_Gratuito_No_Destacado",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOXL",
+     "name": "Extra legroom seat",
+     "text": "Not applicable.",
+     "extendedInfo": {
+      "title": "Extra legroom seat not applicable",
+      "message": "Not applicable.",
+      "code": "CA_Asiento_XL_No_Aplica",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTODELANTERO",
+     "name": "Front seat",
+     "text": "Not applicable.",
+     "extendedInfo": {
+      "title": "Front seat not applicable",
+      "message": "Not applicable.",
+      "code": "CA_Asiento_Delantero_NO_aplcia",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "ASIENTOPREFERENTE",
+     "name": "Preferred seat",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Preferred seat included",
+      "message": "Included.",
+      "code": "CA_Asiento_Preferente_Incluido",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "EMBARQUE",
+     "name": "Priority Boarding.",
+     "text": "Included (Group 1).",
+     "units": 1,
+     "extendedInfo": {
+      "title": "Group 1 priority boarding",
+      "message": "Included (Group 1).",
+      "code": "CA_Embarque_Prioritario_grupo_1",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "CAMBIO",
+     "name": "Change",
+     "text": "Permitted before the departure of the flight with a fee of €25/$40. Only permitted on IB, YW, I2 and BA flights (except VY flights)",
+     "units": 2,
+     "extendedInfo": {
+      "title": "Change permitted at a cost",
+      "message": "Permitted before the departure of the flight with a fee of €25/$40. Only permitted on IB, YW, I2 and BA flights (except VY flights)",
+      "code": "CA_RBD_2020_BUSINESS_CAMBIO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "REEMBOLSO",
+     "name": "Refund (in each direction)",
+     "text": "Permitted with a fee of €25/$40 up to 24 hours before the departure of the first flight on the ticket, provided this does not include a VY flight. Refunds only permitted on flights with codes IB, YW, I2 and BA, unless the code for one leg is IB and the code for another leg belongs to another partner in the programme.",
+     "extendedInfo": {
+      "title": "Refund permitted at a cost",
+      "message": "Permitted with a fee of €25/$40 up to 24 hours before the departure of the first flight on the ticket, provided this does not include a VY flight. Refunds only permitted on flights with codes IB, YW, I2 and BA, unless the code for one leg is IB and the code for another leg belongs to another partner in the programme.",
+      "code": "CA_RBD_2020_BUSINESS_REEMBOLSO",
+      "conditionStatus": false
+     }
+    },
+    {
+     "code": "FASTTRACK",
+     "name": "Fast Track",
+     "text": "Included.",
+     "extendedInfo": {
+      "title": "Fast Track included.",
+      "message": "Included.",
+      "code": "Fast Track SI",
+      "conditionStatus": true
+     }
+    },
+    {
+     "code": "FASTLANE",
+     "name": "Fast Lane",
+     "text": "Not included.",
+     "extendedInfo": {
+      "title": "Fast Lane not included",
+      "message": "Not included.",
+      "code": "Fast Lane NO",
+      "conditionStatus": false
+     }
+    }
+   ],
+   "observations": [],
+   "conditionsPriority": [
+    "EQPERSONAL",
+    "EQMANO",
+    "EQMANO10",
+    "EQMANO14",
+    "COMIDA",
+    "EQBODEGA",
+    "ASIENTO",
+    "ASIENTO24H",
+    "ASIENTOXL",
+    "ASIENTODELANTERO",
+    "ASIENTOPREFERENTE",
+    "EMBARQUE",
+    "TARJEMBANTIC",
+    "CAMBIO",
+    "REEMBOLSO",
+    "CHECKINDESK",
+    "FASTTRACK",
+    "FASTLANE",
+    "AEROPUERTO",
+    "AVIOSPLUS",
+    "PUNTUALIDAD"
+   ]
+  }
+ ],
+ "relatedContent": [],
+ "provider": "AWS",
+ "incompatibleCabinClasses": [],
+ "flightRatio": "Largo Radio"
+}

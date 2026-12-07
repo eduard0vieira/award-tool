@@ -21,6 +21,9 @@ the 406 in `docs/CONTEXT.md`).
 | `iberia-real-plus1.json`, `iberia-real-plus30.json` | Iberia, the same route 1 and 30 days later | `npm run recon:iberia` (logged-in session) |
 | `iberia-monthly-0.json` | Iberia, monthly calendar | saved by hand from a real response |
 | `iberia-availability-gru-fco-connection.json` | Iberia, day availability for GRU→FCO on 2026-12-12: three British Airways connections via London, a route the calendar does not price | `npx tsx scripts/recon-iberia-connection.ts GRU MAD FCO 2026-12-12` (logged-in session) |
+| `iberia-availability-gru-fco-2027-02-10.json` | Iberia, day availability for GRU→FCO on 2027-02-10: a LATAM nonstop in business and LATAM + Iberia connections via Rio, Lisbon and Madrid, with no price | `npx tsx scripts/drive-iberia.ts GRU FCO 2027-02-10` (logged-in session) |
+| `iberia-fare-gru-fco-connection-economy.json` | Iberia, `/fare` for slice 5 of that day (GRU→GIG→MAD→FCO in economy): 53,250 Avios + 118.50 USD and the Avios & Money options | the same session, after picking a fare on every leg |
+| `iberia-fare-gru-fco-direct-business.json` | Iberia, `/fare` for slice 1 (LATAM nonstop in business): 153,500 Avios + 29.40 USD | the same session, the call replayed from the page |
 | `tap-miles-gru-fco.json` | TAP Miles&Go, signed-in miles search GRU→FCO on 2027-03-15: 11 itineraries via LIS, Y and C offers | `npx tsx scripts/recon-tap-miles.ts GRU FCO 2027-03-15` (bot profile) |
 | `tap-miles-gru-fra-star.json` | TAP Miles&Go, `starAlliance=true` GRU→FRA on 2027-03-15, with a LH leg via LHR | `npx tsx scripts/measure-tap-miles.ts GRU FRA 2027-03-15 1 5000 star` |
 | `tap-miles-no-itinerary.json` | TAP Miles&Go, error 931 for a day outside the schedule | `npx tsx scripts/measure-tap-miles.ts GRU FCO 2027-12-20 1` |
