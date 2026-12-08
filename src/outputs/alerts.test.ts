@@ -69,6 +69,11 @@ describe("portal route of an alert", () => {
     );
   });
 
+  test("sends the connecting airports as the portal's conexaoVia, and nothing for a direct flight", () => {
+    assert.equal(portalRoute({ ...request, connections: ["MIA", "DFW", "JFK"] }).conexaoVia, "MIA, DFW, JFK");
+    assert.equal("conexaoVia" in portalRoute(request), false);
+  });
+
   test("names the airline from the source, or one per operator", () => {
     assert.deepEqual(portalAirlines("QR"), ["Qatar Airways"]);
     assert.deepEqual(portalAirlines("SMILES", ["AA", "G3", "AA"]), ["American Airlines", "GOL"]);

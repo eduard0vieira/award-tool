@@ -17,6 +17,7 @@ export function alertRequestFrom(request: CreateAlertDto): AlertRequest {
     returnText: request.returnText ?? "",
     ...(request.tip && { tip: request.tip }),
     ...(request.operators && { operators: request.operators }),
+    ...(request.connections?.length && { connections: request.connections }),
     ...(request.programs?.length && {
       partners: request.programs.map(({ name, miles, milesMax, unit }) => ({ name, miles, unit, ...(milesMax && milesMax > miles && { milesMax }) })),
     }),

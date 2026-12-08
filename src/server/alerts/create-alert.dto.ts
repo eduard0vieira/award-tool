@@ -101,4 +101,12 @@ export class CreateAlertDto {
   @ValidateNested({ each: true })
   @Type(() => PartnerValueDto)
   programs?: PartnerValueDto[];
+
+  // Airports the flight connects at, e.g. ["MIA", "DFW"]: the portal shows
+  // "Conexão em Miami (MIA) ou Dallas (DFW)" on the card and in the caption.
+  @IsOptional()
+  @IsArray({ message: "O campo connections deve ser uma lista de aeroportos." })
+  @ArrayMaxSize(4, { message: "O alerta aceita no máximo 4 aeroportos de conexão." })
+  @Matches(/^[A-Z]{3}$/, { each: true, message: "Cada conexão deve ser um código de aeroporto como MIA." })
+  connections?: string[];
 }

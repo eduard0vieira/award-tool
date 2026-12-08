@@ -50,6 +50,7 @@ export type AlertRequest = {
   outboundText: string; // "Mmm YYYY: DD, DD", the format the portal parses
   returnText: string;
   tip?: string;
+  connections?: string[]; // IATA codes of the connecting airports
   // Other programs for the same flight, in absolute miles or Avios.
   partners?: { name: string; miles: number; milesMax?: number; unit: string }[];
 };
@@ -180,6 +181,7 @@ export function portalRoute(request: AlertRequest) {
     datasIdaText: request.outboundText || "",
     datasVoltaText: request.returnText || "",
     ...(request.tip && { puloDoGato: request.tip }),
+    ...(request.connections?.length && { conexaoVia: request.connections.join(", ") }),
   };
 }
 
@@ -261,6 +263,10 @@ export async function generateAlert(
     // An older portal build ignores the tip, and an upgrade alert without it reads as a plain business fare.
     if (request.tip && !alert.caption.includes(request.tip.trim())) {
       throw new Error("Portal: legenda gerada sem a explicação. Atualize o build do portal (npm run build) e gere o alerta novamente.");
+    }
+    // A portal build from before connections ignores conexaoVia, and the alert would sell the flight as direct.
+    if (request.connections?.length && !request.connections.every((code) => alert.caption.includes(`(${code})`) && alert.caption.includes("Conexão em"))) {
+      throw new Error("Portal: alerta gerado sem a conexão. Atualize o build do portal (npm run build) e gere o alerta novamente.");
     }
     // A return caption only when the portal split the alert into an outbound card
     // and a return card, sent as two messages. One card already shows both
