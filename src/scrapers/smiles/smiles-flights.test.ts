@@ -30,6 +30,13 @@ describe("Smiles flight filter", () => {
     assert.notDeepEqual(report, buildSmilesReport([congener]));
   });
 
+  test("each day carries the connection of the flight it quotes", () => {
+    const economy = filterSmilesFlights(days, {}).sections.find((section) => section.label === "Econômica")!;
+    const cheapest = days[0]!.flights.filter((flight) => flight.cabin === "economy").reduce((a, b) => (a.miles <= b.miles ? a : b));
+    assert.deepEqual(economy.days[0]!.connections, cheapest.connections);
+    assert.ok(cheapest.connections!.length > 0);
+  });
+
   test("keeps only flights whose every leg is flown by the chosen airlines", () => {
     const onlyAf = filterSmilesFlights(days, { carriers: ["AF"] });
     const kept = days[0]!.flights.filter((flight) => flight.carriers?.every((carrier) => carrier.code === "AF"));

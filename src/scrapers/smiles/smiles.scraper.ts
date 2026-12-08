@@ -133,6 +133,7 @@ export type SmilesFlightDetail = {
   arrivalTime: string;
   arrivalAirport: string;
   connectingAirports: string; // "BSB" or "BSB, GIG"
+  connections: string[];
   durationMinutes: number;
   flightNumbers: string; // "1454, 7462"
   aircraft: string; // "738, 73G"
@@ -155,6 +156,19 @@ function operatingCarriers(legs: RawLeg[]): SmilesCarrier[] | null {
     carriers.push({ code, name });
   }
   return carriers.length > 0 ? carriers : null;
+}
+
+// Partner flights come without `airportStop`, so the stops are read from the
+// legs. A change of airport (lands at JFK, leaves from LGA) lists both.
+function legConnections(legs: RawLeg[], stops: number, context: string): string[] {
+  if (legs.length !== stops + 1) {
+    throw new Error(`Smiles: ${legs.length} trechos para ${stops} conexões (${context}). Possível mudança no formato da API.`);
+  }
+  const airports = legs.flatMap((leg, index) => [
+    ...(index > 0 ? [requireText(leg.departure?.airport?.code, `legList[${index}].departure.airport.code`, context)] : []),
+    ...(index < legs.length - 1 ? [requireText(leg.arrival?.airport?.code, `legList[${index}].arrival.airport.code`, context)] : []),
+  ]);
+  return [...new Set(airports)];
 }
 
 // `miles: null` means the day is on the calendar without a fare, i.e. no
@@ -271,6 +285,7 @@ function joinLegs(legs: RawLeg[], pick: (leg: RawLeg) => unknown): string {
 
 function extractDetail(raw: RawFlight, context: string): SmilesFlightDetail {
   const legs = Array.isArray(raw.legList) ? raw.legList : [];
+  const connections = legConnections(legs, requireNumber(raw.stops, "stops", context), context);
   const [departureDate, departureTime] = splitDateTime(raw.departure?.date, "departure.date", context);
   const [arrivalDate, arrivalTime] = splitDateTime(raw.arrival?.date, "arrival.date", context);
   const hours = typeof raw.duration?.hours === "number" ? raw.duration.hours : 0;
@@ -283,8 +298,8 @@ function extractDetail(raw: RawFlight, context: string): SmilesFlightDetail {
     arrivalDate,
     arrivalTime,
     arrivalAirport: requireText(raw.arrival?.airport?.code, "arrival.airport.code", context),
-    // A nonstop flight has no stop: an empty string is the right absence here.
-    connectingAirports: typeof raw.airportStop === "string" ? raw.airportStop : "",
+    connectingAirports: connections.join(", "),
+    connections,
     durationMinutes: hours * 60 + minutes,
     flightNumbers: joinLegs(legs, (leg) => leg.flightNumber),
     aircraft: joinLegs(legs, (leg) => leg.equipment),
@@ -1131,10 +1146,11 @@ const SMILES_CABINS = [
 
 // `carriers`: who flies the flight quoted that day, null when a leg did not say.
 // Absent only when the flights came without operators.
-export type SmilesSectionDay = { date: string; valueK: number; seats: number; carriers?: SmilesCarrier[] | null; link?: string };
+// `connections`: where that flight connects, empty when direct; absent in searches saved before it was kept.
+export type SmilesSectionDay = { date: string; valueK: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[]; link?: string };
 export type SmilesSection = LabeledSection<SmilesSectionDay> & { emptyReason?: string };
 
-type ReportFlight = { cabin: SmilesCabin; miles: number; seats: number; carriers?: SmilesCarrier[] | null };
+type ReportFlight = { cabin: SmilesCabin; miles: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[] };
 
 // The site's own one-way search for that day, every cabin.
 export function smilesBookingLink(route: SmilesRoute, date: string): string {
@@ -1184,6 +1200,7 @@ export function buildSmilesReport(
         const cheapest = flights.reduce((a, b) => (a.miles <= b.miles ? a : b));
         const quoted: SmilesSectionDay = { date: day.date, valueK: Math.round(cheapest.miles / 10) / 100, seats: cheapest.seats };
         if (cheapest.carriers !== undefined) quoted.carriers = cheapest.carriers;
+        if (cheapest.connections !== undefined) quoted.connections = cheapest.connections;
         if (route) quoted.link = smilesBookingLink(route, day.date);
         return quoted;
       })

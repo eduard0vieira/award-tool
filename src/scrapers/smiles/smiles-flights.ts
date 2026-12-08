@@ -10,7 +10,14 @@ import {
 
 // What a finished search keeps of each flight: enough to filter it and rebuild
 // the report with the same rules, nothing the spreadsheet already has.
-export type StoredSmilesFlight = { cabin: SmilesCabin; miles: number; seats: number; stops: number; carriers: SmilesCarrier[] | null };
+export type StoredSmilesFlight = {
+  cabin: SmilesCabin;
+  miles: number;
+  seats: number;
+  stops: number;
+  carriers: SmilesCarrier[] | null;
+  connections?: string[]; // absent in searches saved before it was kept
+};
 export type StoredSmilesDay = { date: string; flights: StoredSmilesFlight[] };
 
 export type MilesRange = { min?: number | null | undefined; max?: number | null | undefined };
@@ -36,6 +43,7 @@ export function storedSmilesDays(days: SmilesDayResponse[]): StoredSmilesDay[] {
       seats: flight.seats,
       stops: flight.stops,
       carriers: flight.detail.operatingCarriers,
+      connections: flight.detail.connections,
     })),
   }));
 }
