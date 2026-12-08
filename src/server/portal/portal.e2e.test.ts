@@ -149,7 +149,9 @@ describe("portal endpoints", () => {
       method: "POST",
       body: JSON.stringify({ source: "LATAM", origin: "GRU", destination: "SCL", cabinClass: "Executiva", outboundText: "Dez 2026: 07 (7)", connections: ["LIM"] }),
     });
-    assert.deepEqual(await response.json(), { matchedRoutes: 0, lastSentUpdated: false, programsUpdated: false });
+    const body = await response.json();
+    assert.equal(body.matchedRoutes, 0);
+    assert.match(body.warning, /lá este trecho está como voo direto, e o alerta saiu como via LIM/);
     assert.equal(store.recorded.at(-1)!.routeId, null);
   });
 

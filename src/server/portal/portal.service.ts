@@ -85,9 +85,8 @@ export class PortalService {
       const route = portalRoute(alertRequestFrom(request));
       const key = routeKey({ origin: route.origemSigla, destination: route.destinoSigla, airline: route.companhia, cabin: route.classe });
       const connections = connectionsOf(route.conexaoVia ?? "");
-      const matches = (await this.store.readRoutes()).filter(
-        (candidate) => routeKey(candidate) === key && sameConnections(candidate.connections, connections),
-      );
+      const sameRoute = (await this.store.readRoutes()).filter((candidate) => routeKey(candidate) === key);
+      const matches = sameRoute.filter((candidate) => sameConnections(candidate.connections, connections));
       const sentAt = new Date().toISOString();
       await this.store.recordSent({
         routeId: matches[0]?.id ?? null,
@@ -104,7 +103,19 @@ export class PortalService {
         group: groupOf(route.classe),
         note: `Marcado como enviado no bot por ${who(actor)}`,
       });
-      if (matches.length === 0) return { matchedRoutes: 0, lastSentUpdated: false, programsUpdated: false };
+      if (matches.length === 0) {
+        const describe = (codes: string[]) => (codes.length > 0 ? `via ${codes.join(", ")}` : "voo direto");
+        return {
+          matchedRoutes: 0,
+          lastSentUpdated: false,
+          programsUpdated: false,
+          ...(sameRoute.length > 0 && {
+            warning:
+              `Registrado só no histórico do portal: lá este trecho está como ${[...new Set(sameRoute.map((candidate) => describe(candidate.connections)))].join(" e ")}, ` +
+              `e o alerta saiu como ${describe(connections)}. Escreva a conexão igual à do portal para contar em Reenvios.`,
+          }),
+        };
+      }
       const ids = matches.map((match) => match.id);
       const warnings: string[] = [];
       // The send is already in the log, which is what the resend list reads; only

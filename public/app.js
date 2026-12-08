@@ -3812,9 +3812,10 @@ function appendMarkSent(block, request) {
       if (!response.ok || !body) throw new Error(body?.error || "O servidor não registrou o envio.");
       setIconLabel(button, "check", "Enviado");
       status.textContent =
-        body.matchedRoutes > 0
-          ? body.warning || (body.programsUpdated ? "Registrado no portal de alertas, com os valores dos programas atualizados no trecho." : "Registrado no portal de alertas.")
-          : "Registrado no histórico do portal. Trecho, companhia e cabine sem cadastro no portal: fora de Reenvios e sem atualização de valores.";
+        body.warning ||
+        (body.matchedRoutes > 0
+          ? (body.programsUpdated ? "Registrado no portal de alertas, com os valores dos programas atualizados no trecho." : "Registrado no portal de alertas.")
+          : "Registrado no histórico do portal. Trecho, companhia e cabine sem cadastro no portal: fora de Reenvios e sem atualização de valores.");
     } catch (err) {
       button.disabled = false;
       status.textContent = err.message;
