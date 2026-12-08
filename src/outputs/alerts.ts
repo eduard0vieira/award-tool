@@ -185,6 +185,12 @@ export function portalRoute(request: AlertRequest) {
   };
 }
 
+// An airport the portal has no city for comes out as the bare code: "Conexão em XYZ".
+export function captionNamesConnections(caption: string, connections: string[]): boolean {
+  const line = caption.split("\n").find((text) => text.includes("Conexão em"));
+  return line != null && connections.every((code) => new RegExp(`\\b${code}\\b`).test(line));
+}
+
 function slug(text: string): string {
   return text
     .normalize("NFD")
@@ -265,7 +271,7 @@ export async function generateAlert(
       throw new Error("Portal: legenda gerada sem a explicação. Atualize o build do portal (npm run build) e gere o alerta novamente.");
     }
     // A portal build from before connections ignores conexaoVia, and the alert would sell the flight as direct.
-    if (request.connections?.length && !request.connections.every((code) => alert.caption.includes(`(${code})`) && alert.caption.includes("Conexão em"))) {
+    if (request.connections?.length && !captionNamesConnections(alert.caption, request.connections)) {
       throw new Error("Portal: alerta gerado sem a conexão. Atualize o build do portal (npm run build) e gere o alerta novamente.");
     }
     // A return caption only when the portal split the alert into an outbound card

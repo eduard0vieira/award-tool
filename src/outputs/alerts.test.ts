@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { mirrorCaption, operatorsAirline, portalAirlines, portalRoute } from "./alerts.ts";
+import { captionNamesConnections, mirrorCaption, operatorsAirline, portalAirlines, portalRoute } from "./alerts.ts";
 
 describe("return caption", () => {
   // The outbound caption exactly as the portal's ?render page wrote it.
@@ -72,6 +72,13 @@ describe("portal route of an alert", () => {
   test("sends the connecting airports as the portal's conexaoVia, and nothing for a direct flight", () => {
     assert.equal(portalRoute({ ...request, connections: ["MIA", "DFW", "JFK"] }).conexaoVia, "MIA, DFW, JFK");
     assert.equal("conexaoVia" in portalRoute(request), false);
+  });
+
+  test("finds the connections in the caption, with or without the city", () => {
+    const caption = "✈️ *São Paulo (GRU) 🇧🇷 - Orlando (MCO)* 🇺🇸\n🚨 *Classe Executiva American Airlines*\n📍 Conexão em Miami (MIA) ou XYZ\n";
+    assert.equal(captionNamesConnections(caption, ["MIA", "XYZ"]), true);
+    assert.equal(captionNamesConnections(caption, ["MIA", "DFW"]), false);
+    assert.equal(captionNamesConnections("✈️ *São Paulo (GRU) - Miami (MIA)*\n", ["MIA"]), false);
   });
 
   test("names the airline from the source, or one per operator", () => {
