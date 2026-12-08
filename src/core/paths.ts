@@ -17,5 +17,6 @@ export const SESSION_SECRET_FILE = path.join(ROOT_DIR, ".session-secret");
 export const DATABASE_FILE = path.join(ROOT_DIR, "data", "bot.db");
 export const SEATSPY_ROUTES_FILE = path.join(ROOT_DIR, "data", "seatspy-routes.json");
 
-// The alerts portal is another repository, a sibling of this one.
-export const PORTAL_DIST_DIR = path.join(ROOT_DIR, "..", "vcc-alertas-portal", "dist");
+// The alerts portal is another repository, a sibling of this one. The variable
+// points to another build of it, e.g. a worktree, without touching that checkout.
+export const PORTAL_DIST_DIR = process.env.PORTAL_DIST_DIR || path.join(ROOT_DIR, "..", "vcc-alertas-portal", "dist");

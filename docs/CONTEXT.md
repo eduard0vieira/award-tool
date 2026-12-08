@@ -333,6 +333,7 @@ SMILES_MAX_INTERVAL_MS                            # slowest Smiles pace after re
 AA_CHROME_PROFILE, AA_CDP_PORT                    # the bot Chrome's profile/port
 PORTAL_SUPABASE_URL, PORTAL_SUPABASE_KEY          # the alert portal's Supabase (Reenvios)
 PORTAL_EMAIL, PORTAL_PASSWORD                     # a person's portal login, typed by that person
+PORTAL_DIST_DIR                                   # another portal build for the alerts (../vcc-alertas-portal/dist)
 SEATS_AERO_API_KEY                                # Seats Aero Partner API (shared quota with the portal)
 SEATSAERO_MAX_TRIP_CALLS, SEATSAERO_MAX_CLUB_CALLS # /trips calls per leg: airline check (30), Smiles club price (40)
 ```
