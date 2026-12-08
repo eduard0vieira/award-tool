@@ -3116,6 +3116,47 @@ function aaOperatorPicker(origin, destination, onChange) {
   return { field, initial: suggested };
 }
 
+const MAX_CONNECTIONS = 4;
+
+function parseConnections(text) {
+  const codes = [...new Set(text.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean))];
+  const invalid = codes.filter((code) => !/^[A-Z]{3}$/.test(code));
+  if (invalid.length > 0) throw new Error(`Conexão "${invalid.join(", ")}" não é código de aeroporto. Escreva como MIA, DFW.`);
+  if (codes.length > MAX_CONNECTIONS) throw new Error(`No máximo ${MAX_CONNECTIONS} aeroportos de conexão no alerta.`);
+  return codes;
+}
+
+// Where the flight connects, typed here or suggested by the search; empty is a
+// direct flight. The portal prints "Conexão em Miami (MIA) ou Dallas (DFW)" on
+// the card and in the caption.
+function connectionField(card, bar, suggestion = null) {
+  const field = document.createElement("label");
+  field.className = "alert-operator alert-connection";
+  field.append("Conexão em");
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "voo direto";
+  input.size = 14;
+  input.autocapitalize = "characters";
+  input.value = suggestion?.codes.join(", ") ?? "";
+  input.setAttribute("aria-label", "Aeroportos de conexão, como MIA, DFW. Vazio para voo direto");
+  const hint = document.createElement("span");
+  hint.className = "alert-operator-hint";
+  hint.textContent = suggestion?.note ?? "";
+  input.addEventListener("input", () => {
+    hint.textContent = "";
+    card.root.dispatchEvent(new CustomEvent("alert-dates-changed"));
+  });
+  field.append(input, hint);
+  bar.appendChild(field);
+  bar.connections = () => parseConnections(input.value);
+}
+
+function withConnections(request, bar) {
+  const connections = bar.connections?.() ?? [];
+  return connections.length > 0 ? { ...request, connections } : request;
+}
+
 function showAlertButtons(card, source, origin, destination, options) {
   const withData = options.filter((option) => hasDays(option.outbound) || hasDays(option.inbound));
   if (withData.length === 0) return;
@@ -3156,7 +3197,8 @@ function showAlertButtons(card, source, origin, destination, options) {
         };
         const partners = bar.partnersFor?.(option.cabinClass) ?? [];
         if (partners.length > 0) request.programs = partners;
-        showGeneratedAlert(card, await requestAlert(request), request);
+        const withConnection = withConnections(request, bar);
+        showGeneratedAlert(card, await requestAlert(withConnection), withConnection);
         setAlertButtonState(button, buttonLabel, "done");
       } catch (err) {
         setAlertButtonState(button, buttonLabel, "idle");
@@ -3183,6 +3225,7 @@ function showAlertButtons(card, source, origin, destination, options) {
     bar.operator = picker.initial;
     bar.appendChild(picker.field);
   }
+  connectionField(card, bar);
   showPartnerPrograms(card, bar, source, origin, destination, withData);
   return bar;
 }
@@ -4049,7 +4092,8 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
         outboundText: hasDays(outbound) ? outbound.text : "",
         returnText: hasDays(inbound) ? inbound.text : "",
       };
-      showGeneratedAlert(card, await requestAlert(request), request);
+      const withConnection = withConnections(request, bar);
+      showGeneratedAlert(card, await requestAlert(withConnection), withConnection);
       setAlertButtonState(button, cabinClass, "done");
     } catch (err) {
       setAlertButtonState(button, cabinClass, "idle");
@@ -4062,6 +4106,7 @@ function showLatamAlertButton(card, origin, destination, legs, confirmation, cab
     if (!button.disabled) setAlertButtonState(button, cabinClass, "idle");
   });
   bar.appendChild(button);
+  connectionField(card, bar);
   card.root.querySelector(".job-header").after(bar);
 }
 

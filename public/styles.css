@@ -1146,6 +1146,16 @@ input[type="number"] {
   font-size: var(--text-sm);
 }
 
+.alert-operator + .alert-connection {
+  margin-left: 0;
+}
+
+.alert-connection input {
+  height: 32px;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+}
+
 .alert-operator-hint {
   font-size: var(--text-xs);
 }
