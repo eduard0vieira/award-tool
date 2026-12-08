@@ -16,7 +16,7 @@ export type StoredSmilesFlight = {
   seats: number;
   stops: number;
   carriers: SmilesCarrier[] | null;
-  connections?: string[]; // absent in searches saved before it was kept
+  connections?: string[] | null; // absent in searches saved before it was kept
 };
 export type StoredSmilesDay = { date: string; flights: StoredSmilesFlight[] };
 

@@ -71,18 +71,20 @@ describe("Smiles response parser", () => {
 
   test("reads a partner flight's connection from its legs, where airportStop is missing", () => {
     const flights = readSmilesResponse(fixture("smiles-real-partners.json"), "2026-12-07")!.flights;
-    const viaMia = flights.find((flight) => flight.detail.flightNumbers.includes(",") && flight.detail.connections.includes("MIA"));
+    const viaMia = flights.find((flight) => flight.detail.flightNumbers.includes(",") && flight.detail.connections?.includes("MIA"));
     assert.deepEqual(viaMia?.detail.connections, ["MIA"]);
     assert.equal(viaMia?.detail.connectingAirports, "MIA");
-    assert.ok(flights.some((flight) => flight.detail.connections.join() === "JFK,LGA"), "a change of airport lists both");
+    assert.ok(flights.some((flight) => flight.detail.connections?.join() === "JFK,LGA"), "a change of airport lists both");
   });
 
-  test("refuses a flight whose legs do not match its stops", () => {
+  test("marks the connection unknown when the legs do not match the stops, keeping the flight", () => {
     const raw = JSON.parse(fixture("smiles-real-partners.json"));
     const flight = raw.requestedFlightSegmentList[0].flightList[0];
     flight.legList = flight.legList.slice(0, 1);
     raw.requestedFlightSegmentList[0].flightList = [flight];
-    assert.throws(() => readSmilesResponse(JSON.stringify(raw), "2026-12-07"), /1 trechos para 1 conexões/);
+    const [parsed] = readSmilesResponse(JSON.stringify(raw), "2026-12-07")!.flights;
+    assert.equal(parsed!.detail.connections, null);
+    assert.equal(parsed!.detail.connectingAirports, "não informado");
   });
 
   test("marks the operator unknown instead of guessing when a leg does not say", () => {

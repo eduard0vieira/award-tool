@@ -133,7 +133,7 @@ export type SmilesFlightDetail = {
   arrivalTime: string;
   arrivalAirport: string;
   connectingAirports: string; // "BSB" or "BSB, GIG"
-  connections: string[];
+  connections: string[] | null;
   durationMinutes: number;
   flightNumbers: string; // "1454, 7462"
   aircraft: string; // "738, 73G"
@@ -159,15 +159,15 @@ function operatingCarriers(legs: RawLeg[]): SmilesCarrier[] | null {
 }
 
 // Partner flights come without `airportStop`, so the stops are read from the
-// legs. A change of airport (lands at JFK, leaves from LGA) lists both.
-function legConnections(legs: RawLeg[], stops: number, context: string): string[] {
-  if (legs.length !== stops + 1) {
-    throw new Error(`Smiles: ${legs.length} trechos para ${stops} conexões (${context}). Possível mudança no formato da API.`);
-  }
-  const airports = legs.flatMap((leg, index) => [
-    ...(index > 0 ? [requireText(leg.departure?.airport?.code, `legList[${index}].departure.airport.code`, context)] : []),
-    ...(index < legs.length - 1 ? [requireText(leg.arrival?.airport?.code, `legList[${index}].arrival.airport.code`, context)] : []),
+// legs. A change of airport (lands at JFK, leaves from LGA) lists both. Null
+// when the legs do not add up: the connection is unknown, never "direct".
+function legConnections(legs: RawLeg[], stops: number): string[] | null {
+  if (legs.length !== stops + 1) return null;
+  const airports: unknown[] = legs.flatMap((leg, index) => [
+    ...(index > 0 ? [leg.departure?.airport?.code] : []),
+    ...(index < legs.length - 1 ? [leg.arrival?.airport?.code] : []),
   ]);
+  if (!airports.every((code): code is string => typeof code === "string" && code !== "")) return null;
   return [...new Set(airports)];
 }
 
@@ -285,7 +285,7 @@ function joinLegs(legs: RawLeg[], pick: (leg: RawLeg) => unknown): string {
 
 function extractDetail(raw: RawFlight, context: string): SmilesFlightDetail {
   const legs = Array.isArray(raw.legList) ? raw.legList : [];
-  const connections = legConnections(legs, requireNumber(raw.stops, "stops", context), context);
+  const connections = legConnections(legs, requireNumber(raw.stops, "stops", context));
   const [departureDate, departureTime] = splitDateTime(raw.departure?.date, "departure.date", context);
   const [arrivalDate, arrivalTime] = splitDateTime(raw.arrival?.date, "arrival.date", context);
   const hours = typeof raw.duration?.hours === "number" ? raw.duration.hours : 0;
@@ -298,7 +298,7 @@ function extractDetail(raw: RawFlight, context: string): SmilesFlightDetail {
     arrivalDate,
     arrivalTime,
     arrivalAirport: requireText(raw.arrival?.airport?.code, "arrival.airport.code", context),
-    connectingAirports: connections.join(", "),
+    connectingAirports: connections?.join(", ") ?? "não informado",
     connections,
     durationMinutes: hours * 60 + minutes,
     flightNumbers: joinLegs(legs, (leg) => leg.flightNumber),
@@ -335,6 +335,10 @@ function extractFlight(raw: RawFlight, date: string, onLog: OnLog): SmilesFlight
   const dataSource = requireText(raw.sourceGDS, "sourceGDS", context);
   const fare = club ? "SMILES_CLUB" : "SMILES";
 
+  const detail = extractDetail(raw, context);
+  if (detail.connections === null) {
+    onLog(`Smiles: ${context} com trechos que não fecham com as ${String(raw.stops)} conexões; conexão do voo fica como não informada.`);
+  }
   return {
     cabin,
     stops: requireNumber(raw.stops, "stops", context),
@@ -345,7 +349,7 @@ function extractFlight(raw: RawFlight, date: string, onLog: OnLog): SmilesFlight
     feeReais: feeOf(chosen, dataSource, context, onLog),
     airline: requireText(raw.airline?.name, "airline.name", context),
     dataSource,
-    detail: extractDetail(raw, context),
+    detail,
   };
 }
 
@@ -1146,11 +1150,11 @@ const SMILES_CABINS = [
 
 // `carriers`: who flies the flight quoted that day, null when a leg did not say.
 // Absent only when the flights came without operators.
-// `connections`: where that flight connects, empty when direct; absent in searches saved before it was kept.
-export type SmilesSectionDay = { date: string; valueK: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[]; link?: string };
+// `connections`: where that flight connects, empty when direct, null when its legs did not say; absent in searches saved before it was kept.
+export type SmilesSectionDay = { date: string; valueK: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[] | null; link?: string };
 export type SmilesSection = LabeledSection<SmilesSectionDay> & { emptyReason?: string };
 
-type ReportFlight = { cabin: SmilesCabin; miles: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[] };
+type ReportFlight = { cabin: SmilesCabin; miles: number; seats: number; carriers?: SmilesCarrier[] | null; connections?: string[] | null };
 
 // The site's own one-way search for that day, every cabin.
 export function smilesBookingLink(route: SmilesRoute, date: string): string {
