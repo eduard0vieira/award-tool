@@ -144,6 +144,15 @@ describe("portal endpoints", () => {
     ]);
   });
 
+  test("does not log an alert with a connection against the direct route", async () => {
+    const response = await server.call("/api/portal/sent", {
+      method: "POST",
+      body: JSON.stringify({ source: "LATAM", origin: "GRU", destination: "SCL", cabinClass: "Executiva", outboundText: "Dez 2026: 07 (7)", connections: ["LIM"] }),
+    });
+    assert.deepEqual(await response.json(), { matchedRoutes: 0, lastSentUpdated: false, programsUpdated: false });
+    assert.equal(store.recorded.at(-1)!.routeId, null);
+  });
+
   test("logs an alert with no portal route without a route id", async () => {
     const response = await server.call("/api/portal/sent", {
       method: "POST",

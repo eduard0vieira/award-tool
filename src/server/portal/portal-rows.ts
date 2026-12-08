@@ -16,6 +16,9 @@ export type PortalRoute = {
   roundTrip: boolean;
   dateTexts: DateText[];
   programs: PortalProgram[];
+  // Empty for a direct-flight route. The portal keeps a direct and a "via CDG"
+  // route for the same airline and cabin as two routes.
+  connections: string[];
 };
 
 export type PortalRouteKey = Pick<PortalRoute, "origin" | "destination" | "airline" | "cabin">;
@@ -116,7 +119,17 @@ export function readPortalRoute(row: Row): PortalRoute {
     roundTrip: hasText(inbound),
     dateTexts,
     programs: readPrograms(row, context),
+    connections: connectionsOf(optionalText(row, "conexao_via", context) ?? ""),
   };
+}
+
+// The portal's own reading of conexao_via (conexoesDe in its conexao.js): "doh, ist" is DOH and IST.
+export function connectionsOf(text: string): string[] {
+  return [...new Set(text.toUpperCase().split(/[^A-Z]+/).filter((code) => code.length === 3))];
+}
+
+export function sameConnections(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((code) => b.includes(code));
 }
 
 export function readSentLogRow(row: Row): SentLogRow {

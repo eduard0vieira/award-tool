@@ -5,7 +5,7 @@ import { CreateAlertDto } from "../alerts/create-alert.dto.ts";
 import type { Actor } from "../auth/actor.ts";
 import { PrismaService } from "../db/prisma.service.ts";
 import { partnerPrograms, type PartnerProgram } from "./partner-programs.ts";
-import { routeKey } from "./portal-rows.ts";
+import { connectionsOf, routeKey, sameConnections } from "./portal-rows.ts";
 import { PORTAL_STORE, PortalError, PortalNotConfiguredError, type PortalGroup, type PortalStore } from "./portal-store.ts";
 import { buildResendList, type ResendList } from "./resend-list.ts";
 
@@ -84,7 +84,10 @@ export class PortalService {
     return this.attempt(async () => {
       const route = portalRoute(alertRequestFrom(request));
       const key = routeKey({ origin: route.origemSigla, destination: route.destinoSigla, airline: route.companhia, cabin: route.classe });
-      const matches = (await this.store.readRoutes()).filter((candidate) => routeKey(candidate) === key);
+      const connections = connectionsOf(route.conexaoVia ?? "");
+      const matches = (await this.store.readRoutes()).filter(
+        (candidate) => routeKey(candidate) === key && sameConnections(candidate.connections, connections),
+      );
       const sentAt = new Date().toISOString();
       await this.store.recordSent({
         routeId: matches[0]?.id ?? null,
@@ -94,6 +97,7 @@ export class PortalService {
           companhia: route.companhia,
           classe: route.classe,
           programas: route.programas,
+          ...(route.conexaoVia && { conexaoVia: route.conexaoVia }),
         },
         outboundText: route.datasIdaText,
         returnText: route.datasVoltaText,
