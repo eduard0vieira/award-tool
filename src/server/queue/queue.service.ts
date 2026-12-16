@@ -23,6 +23,7 @@ const LANES: Record<string, string> = {
   "latam-pairs": "latam",
   "google-latam": "latam",
   qatar: "qatar",
+  iberia: "iberia",
   seatsaero: "seatsaero",
 };
 

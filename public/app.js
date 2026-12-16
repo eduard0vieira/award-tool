@@ -1276,6 +1276,8 @@ const LEG_BODIES_BY_SOURCE = {
   "tap-showcase": ([options]) => [{ ...options, origin: "BR", destination: "EU" }],
   smiles: ([origin, destination, ceilings, roundTrip, period, guided]) => withReturn({ origin, destination, ceilings, period, ...(guided && { guided: true }) }, roundTrip),
   qatar: ([origin, destination, ceiling, roundTrip]) => withReturn({ origin, destination, ceiling }, roundTrip),
+  iberia: ([origin, destination, ceiling, roundTrip, detailDays, maxStops, cabin]) =>
+    withReturn({ origin, destination, ceiling, detailDays, maxStops, cabins: cabin ? [cabin] : [] }, roundTrip),
   seatsaero: ([origin, destination, options, roundTrip]) => withReturn({ ...options, origin, destination }, roundTrip),
   aa: ([origin, destination, cabin, maxStops, ceiling, roundTrip, passengers, countSeats]) =>
     withReturn({ origin, destination, cabin, maxStops, ceiling, passengers, countSeats }, roundTrip),
@@ -4611,17 +4613,16 @@ async function startIberiaSearch(origin, destination, ceilingAvios, roundTrip, d
   }
 }
 
-iberiaForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function iberiaArgs() {
   clearNotice(iberiaNotice);
   const origin = iberiaOriginInput.value.trim().toUpperCase();
   const destination = iberiaDestinationInput.value.trim().toUpperCase();
   if (!origin || !destination) {
     showNotice(iberiaNotice, "Preencha origem e destino.");
-    return;
+    return null;
   }
   const ceilingK = parseFloat(iberiaCeilingInput.value);
-  startIberiaSearch(
+  return [
     origin,
     destination,
     Number.isFinite(ceilingK) && ceilingK > 0 ? Math.round(ceilingK * 1000) : null,
@@ -4629,7 +4630,13 @@ iberiaForm.addEventListener("submit", (event) => {
     Number(iberiaDetailDaysSelect.value) || 0,
     iberiaStopsSelect.value === "" ? null : Number(iberiaStopsSelect.value),
     iberiaCabinSelect.value,
-  );
+  ];
+}
+
+iberiaForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const args = iberiaArgs();
+  if (args) startIberiaSearch(...args);
 });
 
 function aaArgs() {
@@ -5214,6 +5221,7 @@ const QUEUE_ARGS_BY_SOURCE = {
   "tap-showcase": [tapShowcaseArgs, tapNotice],
   aa: [aaArgs, aaNotice],
   qatar: [qatarArgs, qatarNotice],
+  iberia: [iberiaArgs, iberiaNotice],
   seatsaero: [seatsaeroArgs, seatsaeroNotice],
   latam: [latamArgs, latamNotice],
   "latam-pairs": [latamPairsArgs, latamNotice],
@@ -5258,7 +5266,7 @@ function queueLabel(source, args) {
     return `${PROGRAM_LABELS[program] || program} (SeatSpy) ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}`;
   }
   const [origin, destination] = args;
-  const roundTrip = source === "latam" || (source === "aa" ? args[5] : args[source === "smiles" || source === "qatar" ? 3 : 2]);
+  const roundTrip = source === "latam" || (source === "aa" ? args[5] : args[source === "smiles" || source === "qatar" || source === "iberia" ? 3 : 2]);
   const detail = source === "aa" ? `, ${AA_CABIN_LABELS[args[2]] || args[2]}` : "";
   return `${PROGRAM_LABELS[source] || PROGRAM_LABELS[PROGRAM_BY_SOURCE[source]] || source} ${origin} → ${destination}${roundTrip ? ", ida e volta" : ""}${detail}`;
 }
